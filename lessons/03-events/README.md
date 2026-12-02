@@ -120,7 +120,7 @@ The text appears while the switch is on and disappears when it's off. Your app i
 
 ### Try a stateless event too
 
-Make a second rule with **Heartbeat** as the condition. A good action to try is **Send MQTT publish message**, if you have an MQTT broker (set it up under **System -> MQTT**). The camera then publishes a message every time your app sends a heartbeat. The IoT track, coming soon, goes much further with this.
+Make a second rule with **Heartbeat** as the condition. A good action to try is **Send MQTT publish message**, if you have an MQTT broker (set it up under **System -> MQTT**). The camera then publishes a message every time your app sends a heartbeat. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) goes much further with this.
 
 ## How the code works
 

@@ -20,7 +20,7 @@
       "title": "IoT and integrations",
       "summary": "Send camera data to MQTT and Home Assistant, take commands back, and build a REST API with a live dashboard.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/",
-      "status": "soon"
+      "lessons": "5 lessons"
     },
     {
       "title": "Overlays and video",
