@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">
   <meta property="og:title" content="Events the camera can act on | ACAP Foundations">
   <meta property="og:description" content="Send your own events, then use the camera&#39;s built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.">
-  <link rel="stylesheet" href="../assets/base.css">
-  <link rel="stylesheet" href="../assets/tutorial.css">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=8caa4debcd">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -95,7 +95,7 @@ tut_events[3074087]: Heartbeat 2</code></pre></div>
 <li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong>. Choose the video channel and type <code>Switch is ON</code>.</li>
 <li>Click <strong>Save</strong>.</li>
 </ol>
-<p><figure><img src="images/rule.webp" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure></p>
+<p><figure><img src="images/rule.webp?v=e3a9eb6d31" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure></p>
 <p>Now open the live view and flip the switch:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_events Switch yes
 cam.sh set tut_events Switch no</code></pre></div>
@@ -168,6 +168,6 @@ ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error
     <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
     <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
   </footer>
-  <script src="../assets/tutorial.js"></script>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
 </body>
 </html>
