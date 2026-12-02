@@ -546,3 +546,161 @@ main.lesson {
     transition: none;
   }
 }
+
+/* Sequence diagrams: ```sequence in Markdown */
+.seq {
+  margin: 0 0 1rem;
+  padding: 1rem 0.75rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow-x: auto;
+}
+.seq-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--lanes), minmax(11rem, 1fr));
+  row-gap: 0.4rem;
+  min-width: calc(var(--lanes) * 11rem);
+}
+.seq-lane {
+  grid-row: 1;
+  justify-self: center;
+  margin-bottom: 0.6rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--c);
+  border-radius: 0.6rem;
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+}
+.seq code {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.seq-lane small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.seq-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--bg);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.seq-msg {
+  padding: 0.15rem 0;
+}
+.seq-label {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0 0.75rem 0.2rem;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.seq-arrow {
+  position: relative;
+  height: 0;
+  border-top: 2px solid var(--text);
+  margin: 0 calc(100% / (2 * var(--span)));
+}
+.seq-msg.reply .seq-arrow {
+  border-top-style: dashed;
+  border-top-color: var(--muted);
+}
+.seq-arrow::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  border: 5px solid transparent;
+}
+.seq-msg.right .seq-arrow::after {
+  right: -2px;
+  border-left: 9px solid var(--text);
+  border-right: 0;
+}
+.seq-msg.left .seq-arrow::after {
+  left: -2px;
+  border-right: 9px solid var(--text);
+  border-left: 0;
+}
+.seq-msg.reply.right .seq-arrow::after {
+  border-left-color: var(--muted);
+}
+.seq-msg.reply.left .seq-arrow::after {
+  border-right-color: var(--muted);
+}
+.seq-note {
+  justify-self: center;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  max-width: 95%;
+  margin: 0.2rem 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+  font-size: 0.86rem;
+}
+.seq-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.seq-divider::before,
+.seq-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--border);
+}
+.seq-divider span {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+/* Diagrams drawn as SVG in a lesson's images folder, themed here */
+.diagram {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.diagram-svg .frame { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+.diagram-svg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.diagram-svg .t { fill: var(--text); font-weight: 700; font-size: 16px; }
+.diagram-svg .s { fill: var(--muted); font-size: 13.5px; }
+.diagram-svg .k { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.diagram-svg .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.diagram-svg .route-page { stroke: var(--c); fill: none; stroke-width: 2.5; }
+.diagram-svg .route-api { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+.diagram-svg .blocked { stroke: #ef4444; fill: none; stroke-width: 2; stroke-dasharray: 6 5; }
+.diagram-svg .page-text { fill: var(--c); font-weight: 600; }
+.diagram-svg .api-text { fill: var(--accent); font-weight: 600; }
+.diagram-svg .blocked-text { fill: #ef4444; font-weight: 600; }
+.diagram-svg .head-page { fill: var(--c); }
+.diagram-svg .head-api { fill: var(--accent); }
+.diagram-svg .lock { fill: none; stroke: var(--text); stroke-width: 1.8; }

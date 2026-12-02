@@ -66,10 +66,10 @@ jobs:
 
       - name: Images must be WebP
         run: |
-          others=$(find lessons site docs -path '*/images/*' -type f ! -name '*.webp')
+          others=$(find lessons site docs -path '*/images/*' -type f ! -name '*.webp' ! -name '*.svg')
           if [ -n "$others" ]; then
             echo "$others"
-            echo "Only WebP images are allowed in lessons and on the site" >&2
+            echo "Lesson images must be WebP (screenshots) or SVG (diagrams)" >&2
             exit 1
           fi
 

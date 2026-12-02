@@ -70,7 +70,7 @@ function tabs(markdown, render) {
   });
 }
 
-function markdownRenderer(linkMap) {
+function markdownRenderer(linkMap, imageDir = null) {
   const marked = new Marked({ gfm: true });
   marked.use({
     renderer: {
@@ -95,10 +95,21 @@ function markdownRenderer(linkMap) {
         return `<a href="${esc(target)}"${title ? ` title="${esc(title)}"` : ""}${external ? ' target="_blank" rel="noopener"' : ""}>${text}</a>`;
       },
       image({ href, title, text }) {
+        // A diagram drawn as images/name.svg is embedded, so it follows the
+        // light and dark theme. The .webp next to it is what GitHub shows.
+        const svg = imageDir && /^images\/[\w-]+\.webp$/.test(href) && path.join(imageDir, href.replace(/\.webp$/, ".svg"));
+        if (svg && fs.existsSync(svg)) {
+          const inline = fs
+            .readFileSync(svg, "utf8")
+            .replace(/<style>[\s\S]*?<\/style>/, "")
+            .replace(/<svg /, '<svg class="diagram-svg" ');
+          return `<figure class="diagram">${inline}${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
+        }
         return `<figure><img src="${esc(href)}" alt="${esc(text)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
       },
       code({ text, lang }) {
         if (lang === "tree") return renderTree(text);
+        if (lang === "sequence") return renderSequence(text);
         const label = lang ? `<span class="lang">${esc(lang)}</span>` : "";
         return `<div class="code">${label}<button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>${esc(text)}</code></pre></div>\n`;
       },
@@ -138,6 +149,79 @@ function renderTree(text) {
     })
     .join("");
   return `<ul class="tree" aria-label="Folder structure">${html}</ul>\n`;
+}
+
+// A ```sequence block describes who talks to whom, one step per line:
+//   Browser | Camera | App [listens on 127.0.0.1:2300]
+//   # Opening the page                   (a divider with a title)
+//   Browser -> Camera: GET /index.html
+//   Camera: checks the login             (a note on one participant)
+//   App --> Browser: the answer          (--> is a reply, drawn dashed)
+// The first line names the participants in order; [text] is a subtitle.
+// Text in `backticks` is shown as code.
+function renderSequence(text) {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lanes = lines
+    .shift()
+    .split("|")
+    .map((l) => {
+      const m = l.trim().match(/^(.*?)\s*(?:\[(.*)\])?$/);
+      return { name: m[1], sub: m[2] || "" };
+    });
+  const names = lanes.map((l) => l.name).sort((x, y) => y.length - x.length);
+  // Returns [lane index, rest of the text] when text starts with a participant name.
+  const startsWithLane = (t) => {
+    const name = names.find((nm) => t.startsWith(nm));
+    return name ? [lanes.findIndex((l) => l.name === name), t.slice(name.length).trim()] : null;
+  };
+  const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+  const steps = [];
+  let number = 0;
+  for (const line of lines) {
+    const fail = () => {
+      throw new Error(`sequence: cannot read "${line}" (participants: ${lanes.map((l) => l.name).join(", ")})`);
+    };
+    if (line.startsWith("#")) {
+      steps.push({ kind: "divider", label: line.replace(/^#\s*/, "") });
+      continue;
+    }
+    const from = startsWithLane(line) || fail();
+    const arrow = from[1].match(/^(-->|->)\s*(.*)$/);
+    if (arrow) {
+      const to = startsWithLane(arrow[2]) || fail();
+      if (!to[1].startsWith(":")) fail();
+      steps.push({ kind: "message", from: from[0], to: to[0], reply: arrow[1] === "-->", label: to[1].slice(1).trim(), n: ++number });
+    } else if (from[1].startsWith(":")) {
+      steps.push({ kind: "note", at: from[0], label: from[1].slice(1).trim(), n: ++number });
+    } else {
+      fail();
+    }
+  }
+  const n = lanes.length;
+  const lifelines = lanes
+    .map((_, i) => `linear-gradient(var(--border), var(--border)) calc(${(i + 0.5) / n} * 100% - 1px) 0 / 2px 100% no-repeat`)
+    .join(", ");
+  const head = lanes
+    .map((l, i) => `<div class="seq-lane" style="grid-column:${i + 1}">${inline(l.name)}${l.sub ? `<small>${inline(l.sub)}</small>` : ""}</div>`)
+    .join("");
+  const body = steps
+    .map((st) => {
+      if (st.kind === "divider") return `<div class="seq-divider" style="grid-column:1 / -1"><span>${inline(st.label)}</span></div>`;
+      const num = `<span class="seq-num">${st.n}</span>`;
+      if (st.kind === "note") {
+        return `<div class="seq-note" style="grid-column:${st.at + 1}">${num}<span>${inline(st.label)}</span></div>`;
+      }
+      const a = Math.min(st.from, st.to);
+      const b = Math.max(st.from, st.to);
+      const dir = st.to > st.from ? "right" : "left";
+      return `<div class="seq-msg ${dir}${st.reply ? " reply" : ""}" style="grid-column:${a + 1} / ${b + 2};--span:${b - a + 1}"><div class="seq-label">${num}<span>${inline(st.label)}</span></div><div class="seq-arrow"></div></div>`;
+    })
+    .join("");
+  const plain = steps
+    .filter((st) => st.kind !== "divider")
+    .map((st) => `${st.n}. ${st.kind === "note" ? `${lanes[st.at].name}: ` : `${lanes[st.from].name} to ${lanes[st.to].name}: `}${st.label.replace(/`/g, "")}`)
+    .join(" ");
+  return `<figure class="seq" style="--lanes:${n}" role="img" aria-label="${esc(plain)}"><div class="seq-grid" style="background:${lifelines}">${head}${body}</div></figure>\n`;
 }
 
 function loadLessons() {
@@ -245,6 +329,21 @@ function sidebar(lessons, current, depth, sections = []) {
     </aside>`;
 }
 
+async function renderDiagrams() {
+  const { default: sharp } = await import("sharp");
+  for (const name of fs.readdirSync(path.join(ROOT, "lessons"))) {
+    const dir = path.join(ROOT, "lessons", name, "images");
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".svg"))) {
+      const svg = path.join(dir, file);
+      const webp = svg.replace(/\.svg$/, ".webp");
+      if (fs.existsSync(webp) && fs.statSync(webp).mtimeMs >= fs.statSync(svg).mtimeMs) continue;
+      await sharp(svg, { density: 192 }).flatten({ background: "#ffffff" }).webp({ quality: 90 }).toFile(webp);
+      console.log("rendered", path.relative(ROOT, webp));
+    }
+  }
+}
+
 function build() {
   const lessons = loadLessons();
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -257,7 +356,7 @@ function build() {
 
   // Lesson pages
   lessons.forEach((lesson, i) => {
-    const render = markdownRenderer(linkMapper(lesson.name));
+    const render = markdownRenderer(linkMapper(lesson.name), lesson.dir);
     const content = render(lesson.body);
     const sections = [...content.matchAll(/<h2 id="([^"]+)"><a [^>]*>#<\/a>(.*?)<\/h2>/g)].map((m) => ({
       id: m[1],
@@ -387,4 +486,5 @@ function checkLinks() {
   }
 }
 
+await renderDiagrams();
 build();

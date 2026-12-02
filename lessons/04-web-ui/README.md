@@ -21,15 +21,7 @@ Parameters (lesson 2) get you a settings form for free. When you want more, like
 
 That takes two pieces:
 
-```text
- Browser                         Camera
- ───────                         ──────────────────────────────────────────
- /local/tut_webui/index.html ──> camera web server ──> app/html/index.html  (static file)
-
- /local/tut_webui/api/status ──> camera web server ──> checks login (admin)
-                                                    └─> 127.0.0.1:2300/api/status
-                                                          (your app answers with JSON)
-```
+![The browser talks only to the camera's web server. Page requests are answered from your web files; API calls go through the login check to your app on 127.0.0.1:2300. The network can't reach port 2300 directly.](images/how-it-works.webp)
 
 1. **Static files** in `app/html/` are served by the camera itself. The manifest's `settingPage` makes the app's **Open** button point at `index.html`.
 2. **The API** is a tiny web server inside your app, listening only on `127.0.0.1` (the camera itself). The camera's **reverse proxy** forwards `/local/tut_webui/api/...` to it, **but only after the user has logged in** with the right access level.

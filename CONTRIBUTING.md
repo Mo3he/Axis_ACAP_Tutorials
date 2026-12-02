@@ -27,6 +27,8 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 - Every code block has a language. Explain each new API the first time it appears.
 - Callouts use GitHub syntax (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`, `> [!IMPORTANT]`).
 - OS or runtime specific steps go in tabs: `<!-- tabs:os -->`, then a `### Windows` / `### macOS` / `### Linux` heading per tab, then `<!-- /tabs -->`.
+- Folder layouts use a fenced block with the language `tree`: the usual box-drawing tree, four characters per level, names ending in `/` are folders, and a description after two or more spaces. Start a description with `(built)` for output the build creates. The site draws it with icons; GitHub shows the text.
+- Who-talks-to-whom diagrams use a fenced block with the language `sequence`. The first line lists the participants, `Browser | Camera [checks the login] | App` (text in brackets is a subtitle); then one step per line: `A -> B: label` for a request, `B --> A: label` for a reply, `A: label` for a note, `# Title` for a divider. See lesson 4.
 
 ## App conventions
 
@@ -38,7 +40,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 ## Images
 
-Images are **WebP only**, cropped to what matters, and never show live video or anything private. Camera UI screenshots come from `tools/screenshots.mjs`, which writes WebP directly:
+Diagrams are drawn as SVG (`images/name.svg`, see lesson 4) and linked in the Markdown as `images/name.webp`: the site embeds the SVG so it follows the light and dark theme, and `npm run site` renders the WebP copy that GitHub shows. All other images are **WebP only**, cropped to what matters, and never show live video or anything private. Camera UI screenshots come from `tools/screenshots.mjs`, which writes WebP directly:
 
 ```sh
 npm ci
