@@ -24,9 +24,9 @@
     },
     {
       "title": "Overlays and video",
-      "summary": "Draw text and graphics on the live video: clocks, sensor values, and the boxes from your object detector.",
+      "summary": "Draw text, live readings, graphics and the boxes from an object detector on the live video.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/",
-      "status": "soon"
+      "lessons": "4 lessons"
     }
   ]
 }
