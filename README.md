@@ -73,8 +73,8 @@ The tools read these environment variables:
 | `CAM_INSECURE` | `cam.sh` | `1` accepts a self-signed HTTPS certificate |
 | `RUNTIME` | `build.sh` | Force `docker` or `podman` |
 | `ARCH` | `build.sh` | `aarch64` (default) or `armv7hf` |
-| `VENDOR` | `build.sh` | Your name or company, replacing the placeholder in the manifests |
-| `VENDOR_ID` | `build.sh` | Your vendor ID (on AXIS OS 13, from your Developer Mode app) |
+| `VENDOR` | `build.sh` | Your vendor name, exactly as on your Axis account (checked when signing) |
+| `VENDOR_ID` | `build.sh` | Your vendor ID (checked by Developer Mode on AXIS OS 13, and when signing) |
 
 Lesson 0 puts these in a `camera.env` file, which is ignored by Git.
 
@@ -129,7 +129,7 @@ GitHub Actions builds every lesson, checks that `docs/` matches the Markdown, an
 
 ### Releases
 
-Release packages carry the maintainer's vendor details, so they can be signed:
+Release packages carry the maintainer's vendor name and vendor ID, both of which the Axis signing service checks:
 
 ```sh
 VENDOR=moshe@mohome.net VENDOR_ID=70ee172dd9 ./build-all.sh

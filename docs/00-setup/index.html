@@ -126,9 +126,15 @@ cd Axis_ACAP_Tutorials</code></pre></div>
 </li>
 <li><p><strong>Install it</strong> under <strong>Apps -&gt; Add app</strong> on the camera.</p>
 </li>
-<li><p><strong>Note your vendor ID.</strong> Open <code>https://&lt;camera address&gt;/developer_mode/index.html</code>. It shows a <code>vendorId</code> of ten letters and digits. Your apps must use this ID, or the camera refuses to install them. The lesson apps have a placeholder ID (<code>0000000000</code>), and every lesson&#39;s <code>build.sh</code> replaces it with yours when <code>VENDOR_ID</code> is set. Add it to your <code>camera.env</code> file from step 4:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR_ID=0123abcdef   # your vendorId</code></pre></div>
-<p>If you already installed lesson apps with another vendor ID, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
+<li><p><strong>Note your vendor name and vendor ID.</strong> Open <code>https://&lt;camera address&gt;/developer_mode/index.html</code>. It shows the <code>vendor</code> (your name or company, as registered with Axis) and the <code>vendorId</code> (ten letters and digits). Your apps must carry both:</p>
+<ul>
+<li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
+<li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
+</ul>
+<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. Add both to your <code>camera.env</code> file from step 4, exactly as the Developer Mode page shows them:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor, exactly as on the Developer Mode page
+export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
+<p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
 </li>
 </ol>
 <div class="callout warning"><strong>Warning</strong><p><strong>Removing the Developer Mode app removes all your unsigned apps</strong> from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.</p>
@@ -140,7 +146,7 @@ cd Axis_ACAP_Tutorials</code></pre></div>
 export CAM=192.168.0.90           # your camera&#39;s IP address
 export CAM_USER=root              # an administrator account
 export CAM_PASS=&#39;your-password&#39;
-export VENDOR=&#39;Your Name&#39;         # shown as the app&#39;s maker on the camera
+export VENDOR=&#39;Your Name&#39;         # your name or company, shown as the app&#39;s maker
 export PATH=&quot;$PWD/tools:$PATH&quot;    # so cam.sh works from any folder
 END</code></pre></div>
 <p>Then load it:</p>

@@ -105,7 +105,7 @@
 <li><strong><code>friendlyName</code></strong> is what people see in the web interface.</li>
 <li><strong><code>runMode</code></strong> decides what happens when the program ends. <code>never</code> means &quot;run once and stop&quot;, which suits this app: it prints a few lines and exits. Apps that should keep running use <code>respawn</code>, and the camera restarts them if they stop. You&#39;ll see that in lesson 2.</li>
 <li><strong><code>compatibleOsVersions</code></strong> lists the AXIS OS versions the app may be installed on.</li>
-<li><strong><code>vendor</code></strong>, <strong><code>vendorId</code></strong> and <strong><code>vendorUrl</code></strong> say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial&#39;s. <code>build.sh</code> fills in <code>VENDOR</code> and <code>VENDOR_ID</code> from your <code>camera.env</code>. On AXIS OS 13 the <code>vendorId</code> must match your Developer Mode app (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>), and when you later have an app signed by Axis, it&#39;s the ID of your Axis vendor account.</li>
+<li><strong><code>vendor</code></strong>, <strong><code>vendorId</code></strong> and <strong><code>vendorUrl</code></strong> say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial&#39;s. <code>build.sh</code> fills in <code>VENDOR</code> and <code>VENDOR_ID</code> from your <code>camera.env</code>. On AXIS OS 13 the <code>vendorId</code> must match your Developer Mode app (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>). When you later have an app signed by Axis, the signing service checks that both <code>vendor</code> and <code>vendorId</code> match your Axis vendor account, so use the exact values from your account for both.</li>
 </ul>
 <h2 id="build-it"><a class="anchor" href="#build-it" aria-hidden="true">#</a>Build it</h2>
 <p>Go into the lesson folder and run its build script:</p>
@@ -205,7 +205,7 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh remove tut_hello
 cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap</code></pre></div>
 </details><details>
-<summary>Install fails on AXIS OS 13</summary><p>Either Developer Mode is not installed, or the app&#39;s <code>vendorId</code> doesn&#39;t match it. Check <code>https://&lt;camera address&gt;/developer_mode/index.html</code>, put that ID in <code>camera.env</code> as <code>export VENDOR_ID=...</code>, run <code>source camera.env</code> and build again.</p>
+<summary>Install fails on AXIS OS 13</summary><p>Either Developer Mode is not installed, or the app&#39;s <code>vendorId</code> doesn&#39;t match it. Check <code>https://&lt;camera address&gt;/developer_mode/index.html</code>, put the <code>vendorId</code> (and the <code>vendor</code> name) it shows in <code>camera.env</code> as <code>export VENDOR_ID=...</code> and <code>export VENDOR=&#39;...&#39;</code>, run <code>source camera.env</code> and build again.</p>
 </details><details>
 <summary>Install fails on AXIS OS 11 or 12</summary><p>Make sure <strong>Apps -&gt; Allow unsigned apps</strong> is on. If it is, check the architecture: an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera. <code>cam.sh info</code> tells you which one you have.</p>
 </details><details>

@@ -154,13 +154,19 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
 
 3. **Install it** under **Apps -> Add app** on the camera.
 
-4. **Note your vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows a `vendorId` of ten letters and digits. Your apps must use this ID, or the camera refuses to install them. The lesson apps have a placeholder ID (`0000000000`), and every lesson's `build.sh` replaces it with yours when `VENDOR_ID` is set. Add it to your `camera.env` file from step 4:
+4. **Note your vendor name and vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows the `vendor` (your name or company, as registered with Axis) and the `vendorId` (ten letters and digits). Your apps must carry both:
+
+   - The camera only installs unsigned apps whose `vendorId` matches the Developer Mode app.
+   - When you later have an app signed by Axis, the signing service checks that **both** the `vendor` name and the `vendorId` match your Axis account.
+
+   The lesson apps have placeholders (`Your name` and `0000000000`). Every lesson's `build.sh` replaces them with yours when `VENDOR` and `VENDOR_ID` are set. Add both to your `camera.env` file from step 4, exactly as the Developer Mode page shows them:
 
    ```sh
-   export VENDOR_ID=0123abcdef   # your vendorId
+   export VENDOR='Your Company'   # vendor, exactly as on the Developer Mode page
+   export VENDOR_ID=0123abcdef    # vendorId
    ```
 
-   If you already installed lesson apps with another vendor ID, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
+   If you already installed lesson apps with other vendor details, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
 
 > [!WARNING]
 > **Removing the Developer Mode app removes all your unsigned apps** from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.
@@ -176,7 +182,7 @@ cat > camera.env << 'END'
 export CAM=192.168.0.90           # your camera's IP address
 export CAM_USER=root              # an administrator account
 export CAM_PASS='your-password'
-export VENDOR='Your Name'         # shown as the app's maker on the camera
+export VENDOR='Your Name'         # your name or company, shown as the app's maker
 export PATH="$PWD/tools:$PATH"    # so cam.sh works from any folder
 END
 ```

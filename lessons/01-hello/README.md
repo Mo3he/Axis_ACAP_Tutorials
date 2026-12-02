@@ -70,7 +70,7 @@ Here is the manifest:
 - **`friendlyName`** is what people see in the web interface.
 - **`runMode`** decides what happens when the program ends. `never` means "run once and stop", which suits this app: it prints a few lines and exits. Apps that should keep running use `respawn`, and the camera restarts them if they stop. You'll see that in lesson 2.
 - **`compatibleOsVersions`** lists the AXIS OS versions the app may be installed on.
-- **`vendor`**, **`vendorId`** and **`vendorUrl`** say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial's. `build.sh` fills in `VENDOR` and `VENDOR_ID` from your `camera.env`. On AXIS OS 13 the `vendorId` must match your Developer Mode app (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)), and when you later have an app signed by Axis, it's the ID of your Axis vendor account.
+- **`vendor`**, **`vendorId`** and **`vendorUrl`** say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial's. `build.sh` fills in `VENDOR` and `VENDOR_ID` from your `camera.env`. On AXIS OS 13 the `vendorId` must match your Developer Mode app (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)). When you later have an app signed by Axis, the signing service checks that both `vendor` and `vendorId` match your Axis vendor account, so use the exact values from your account for both.
 
 ## Build it
 
@@ -253,7 +253,7 @@ cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 <details>
 <summary>Install fails on AXIS OS 13</summary>
 
-Either Developer Mode is not installed, or the app's `vendorId` doesn't match it. Check `https://<camera address>/developer_mode/index.html`, put that ID in `camera.env` as `export VENDOR_ID=...`, run `source camera.env` and build again.
+Either Developer Mode is not installed, or the app's `vendorId` doesn't match it. Check `https://<camera address>/developer_mode/index.html`, put the `vendorId` (and the `vendor` name) it shows in `camera.env` as `export VENDOR_ID=...` and `export VENDOR='...'`, run `source camera.env` and build again.
 
 </details>
 
