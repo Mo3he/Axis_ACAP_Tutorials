@@ -177,7 +177,7 @@ start tut_hello: OK
 | `info` | `GET /axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,...` |
 | `list` | `GET /axis-cgi/applications/list.cgi` |
 | `install <file>` | `POST /axis-cgi/applications/upload.cgi` with the file as form field `packfil` |
-| `start`, `stop`, `restart`, `remove <app>` | `GET /axis-cgi/applications/control.cgi?action=start&package=<app>` |
+| `start`, `stop`, `restart`, `remove <app>` | `GET /axis-cgi/applications/control.cgi?action=<command>&package=<app>` |
 | `logs <app>`, `follow <app>` | `GET /axis-cgi/admin/systemlog.cgi`, then keep the lines that mention the app (`follow` repeats every 2 seconds) |
 | `params <app>` | `GET /axis-cgi/param.cgi?action=list&group=root.<app>` |
 | `set <app> <name> <value>` | `GET /axis-cgi/param.cgi?action=update&root.<app>.<name>=<value>` |
