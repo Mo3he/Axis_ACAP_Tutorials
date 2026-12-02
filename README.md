@@ -32,7 +32,7 @@ After the foundations, pick a **track**, each in its own repository:
 
 | Track | Topics |
 | --- | --- |
-| [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) (coming soon) | Video frames, AI models on the accelerator, object detection, acting on detections, training your own YOLOv5 model |
+| [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) | Video frames, AI models on the accelerator, object detection, acting on detections |
 | [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) (coming soon) | MQTT, Home Assistant, commands, REST API and dashboard |
 | [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) (coming soon) | Text and graphics on the live video, drawing detections |
 

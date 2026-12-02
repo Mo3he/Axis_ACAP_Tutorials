@@ -26,6 +26,7 @@ const BASE = `${SCHEME}://${CAM}`;
 const UI = `${BASE}/camera/index.html#`;
 
 async function save(page, locatorOrBox, file, { padding = 12 } = {}) {
+  await settle(page);
   await hideNotifications(page);
   const box = typeof locatorOrBox.boundingBox === "function" ? await locatorOrBox.boundingBox() : locatorOrBox;
   if (!box) throw new Error(`nothing to capture for ${file}`);
@@ -48,6 +49,12 @@ async function save(page, locatorOrBox, file, { padding = 12 } = {}) {
   const out = path.join(ROOT, file);
   await sharp(await page.screenshot({ clip })).webp({ quality: 85 }).toFile(out);
   console.log("saved", path.relative(ROOT, out));
+}
+
+// Dialogs fade and grow in; a shot taken mid-animation is see-through.
+async function settle(page) {
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+  await page.waitForTimeout(400);
 }
 
 // Notifications from the camera (tips, warnings) can cover what we want to show.

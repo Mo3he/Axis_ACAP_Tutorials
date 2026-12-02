@@ -703,4 +703,8 @@ main.lesson {
 .diagram-svg .blocked-text { fill: #ef4444; font-weight: 600; }
 .diagram-svg .head-page { fill: var(--c); }
 .diagram-svg .head-api { fill: var(--accent); }
+.diagram-svg .on { fill: var(--c); }
+.diagram-svg .on-soft { fill: var(--c); fill-opacity: 0.14; stroke: var(--c); stroke-width: 1.5; }
+.diagram-svg .guide { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+.diagram-svg .axis { stroke: var(--border); stroke-width: 1.5; }
 .diagram-svg .lock { fill: none; stroke: var(--text); stroke-width: 1.8; }
