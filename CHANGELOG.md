@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Lesson 4's web UI app (1.0.1) runs on AXIS OS 11 too: it no longer uses a GLib function that AXIS OS 11 lacks. Tested on an ARTPEC-7 device with AXIS OS 11.11, where every foundations lesson passes.
+- The learning hub and lesson 0 say which cameras the overlays track needs.
+
 ## Documentation updates, second review, December 2026
 
 - Fixed for all AXIS OS versions: an install for the wrong architecture fails with `Error: 5`, not `Error: 10` as `cam.sh` said, and the Developer Mode page is at `/local/developer_mode/index.html` (Developer Mode also runs on AXIS OS 12.11). `cam.sh install` now explains error codes 2, 5, 10, 27 and 53, and lesson 1 lists them.

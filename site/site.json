@@ -24,7 +24,7 @@
     },
     {
       "title": "Overlays and video",
-      "summary": "Draw text, live readings, graphics and the boxes from an object detector on the live video.",
+      "summary": "Draw text, live readings, graphics and the boxes from an object detector on the live video. Needs an ARTPEC-7, -8 or -9 camera for lessons 1 to 3.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/",
       "lessons": "4 lessons"
     }

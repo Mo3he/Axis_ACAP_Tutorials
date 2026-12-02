@@ -34,15 +34,15 @@ After the foundations, pick a **track**, each in its own repository:
 | --- | --- |
 | [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) | Video frames, AI models on the accelerator, object detection, acting on detections, training your own YOLOv5 detector |
 | IoT and integrations (coming soon) | MQTT, Home Assistant, commands, REST API and dashboard |
-| [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections |
+| [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections (ARTPEC-7, -8 or -9 camera) |
 
 ## Compatibility
 
 | | |
 | --- | --- |
-| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. |
+| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. AXIS OS 11.11 works too: it installs the apps even though their manifests ask for 12.10 or newer. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. Also AXIS P7304 (ARTPEC-7, `armv7hf`) with AXIS OS 11.11. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
