@@ -98,6 +98,7 @@ function markdownRenderer(linkMap) {
         return `<figure><img src="${esc(href)}" alt="${esc(text)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
       },
       code({ text, lang }) {
+        if (lang === "tree") return renderTree(text);
         const label = lang ? `<span class="lang">${esc(lang)}</span>` : "";
         return `<div class="code">${label}<button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>${esc(text)}</code></pre></div>\n`;
       },
@@ -105,6 +106,38 @@ function markdownRenderer(linkMap) {
   });
   const render = (md) => marked.parse(tabs(md, (inner) => marked.parse(inner)));
   return render;
+}
+
+const TREE_ICONS = {
+  folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+  file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg>',
+  package: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11zm0 2.2 6.6 3.3L12 10.8 5.4 7.5zM5 9.2l6 3v7.4l-6-3zm8 10.4v-7.4l6-3v7.4z"/></svg>',
+};
+
+// A ```tree block is the usual box-drawing tree (readable as-is on GitHub):
+//   name/          description
+//   ├── child      description
+// Each level is four characters wide. Names ending in "/" are folders. A
+// description starting with "(built)" marks output you don't edit.
+function renderTree(text) {
+  const rows = text
+    .replace(/\n$/, "")
+    .split("\n")
+    .map((line) => {
+      const prefix = line.match(/^[│├└─\s]*/)[0];
+      const [, name, desc = ""] = line.slice(prefix.length).match(/^(\S+(?: \S+)*?)(?:\s{2,}(.*))?$/) || [, line.trim()];
+      return { depth: Math.round(prefix.length / 4), name, desc };
+    });
+  const html = rows
+    .map(({ depth, name, desc }) => {
+      const folder = name.endsWith("/");
+      const built = /^\(built\)\s*/.test(desc);
+      const kind = folder ? "folder" : name.endsWith(".eap") ? "package" : "file";
+      const text = desc.replace(/^\(built\)\s*/, "");
+      return `<li class="${kind}${built ? " built" : ""}" style="--d:${depth}"><span class="tree-name"><span class="tree-indent"></span>${TREE_ICONS[kind]}<code>${esc(name)}</code></span><span class="tree-desc">${esc(text)}${built ? ' <em>created by the build</em>' : ""}</span></li>`;
+    })
+    .join("");
+  return `<ul class="tree" aria-label="Folder structure">${html}</ul>\n`;
 }
 
 function loadLessons() {
@@ -193,12 +226,17 @@ ${body}
 `;
 }
 
-function sidebar(lessons, current, depth) {
+function sidebar(lessons, current, depth, sections = []) {
   const up = depth ? "../" : "";
   const items = lessons
     .map((l) => {
-      const here = l.name === current ? ' aria-current="page"' : "";
-      return `<li><a href="${up}${l.name}/"${here}><span class="num">${l.number}</span>${esc(l.meta.title || l.name)}</a></li>`;
+      const here = l.name === current;
+      const link = `<a href="${up}${l.name}/"${here ? ' aria-current="page"' : ""}><span class="num">${l.number}</span>${esc(l.meta.title || l.name)}</a>`;
+      const toc =
+        here && sections.length
+          ? `<ol class="toc">${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join("")}</ol>`
+          : "";
+      return `<li${here ? ' class="current"' : ""}>${link}${toc}</li>`;
     })
     .join("");
   return `<aside class="lesson-nav" aria-label="Lessons">
@@ -220,6 +258,11 @@ function build() {
   // Lesson pages
   lessons.forEach((lesson, i) => {
     const render = markdownRenderer(linkMapper(lesson.name));
+    const content = render(lesson.body);
+    const sections = [...content.matchAll(/<h2 id="([^"]+)"><a [^>]*>#<\/a>(.*?)<\/h2>/g)].map((m) => ({
+      id: m[1],
+      title: m[2].replace(/<[^>]+>/g, ""),
+    }));
     const prev = lessons[i - 1];
     const next = lessons[i + 1];
     const meta = lesson.meta;
@@ -242,9 +285,9 @@ function build() {
   </header>
   </div></div>
   <main class="wrap lesson">
-    ${sidebar(lessons, lesson.name, 1)}
+    ${sidebar(lessons, lesson.name, 1, sections)}
     <article class="prose">
-${render(lesson.body)}
+${content}
       ${pager}
     </article>
   </main>`;

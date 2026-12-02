@@ -24,11 +24,14 @@ This lesson's app has a setting called **Bug** that switches on a real bug. You'
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 ```sh
-./build.sh 05-debugging
-tools/cam.sh install out/Tutorial_Debugging_1_0_0_aarch64.eap
-tools/cam.sh start tut_debug
-tools/cam.sh follow tut_debug
+cd ../05-debugging
+./build.sh
+cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
+cam.sh start tut_debug
+cam.sh follow tut_debug
 ```
 
 ```text
@@ -37,17 +40,17 @@ tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C
 ```
 
-Keep `follow` running in one terminal, and change settings from a second one. (Remember to set `CAM`, `CAM_USER` and `CAM_PASS` there too.)
+Keep `follow` running in one terminal, and change settings from a second one. (Run `source camera.env` in the top tutorial folder there too.)
 
 > [!TIP]
-> `tools/cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.
+> `cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.
 
 ## Log levels and a verbose mode
 
 The app logs a `LOG_DEBUG` line every tick, but you haven't seen any. Turn on the **Verbose** setting:
 
 ```sh
-tools/cam.sh set tut_debug Verbose yes
+cam.sh set tut_debug Verbose yes
 ```
 
 ```text
@@ -70,12 +73,12 @@ Use the levels consistently and the log stays readable:
 | `LOG_INFO` | Important, normal events: started, connected, settings changed |
 | `LOG_DEBUG` | Detail you only want while hunting a problem |
 
-Switch Verbose off again before you continue: `tools/cam.sh set tut_debug Verbose no`.
+Switch Verbose off again before you continue: `cam.sh set tut_debug Verbose no`.
 
 ## Bug 1: the crash
 
 ```sh
-tools/cam.sh set tut_debug Bug crash
+cam.sh set tut_debug Bug crash
 ```
 
 ```text
@@ -126,7 +129,7 @@ This is the most common way to find a bug on a device: **log before and after th
 ## Bug 2: the error exit
 
 ```sh
-tools/cam.sh set tut_debug Bug exit
+cam.sh set tut_debug Bug exit
 ```
 
 ```text
@@ -141,7 +144,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 ## Bug 3: the hang
 
 ```sh
-tools/cam.sh set tut_debug Bug stuck
+cam.sh set tut_debug Bug stuck
 ```
 
 ```text
@@ -151,7 +154,7 @@ tut_debug[3093412]: Entering a loop that never ends...
 Then nothing. No crash, no restart. The Apps page still says **Running**. Now try to change a setting:
 
 ```sh
-tools/cam.sh set tut_debug Bug none
+cam.sh set tut_debug Bug none
 ```
 
 ```text
@@ -164,7 +167,7 @@ That's the clue. The camera's parameter service tried to tell the app about the 
 Restart it:
 
 ```sh
-tools/cam.sh restart tut_debug
+cam.sh restart tut_debug
 ```
 
 It takes about **40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
@@ -179,7 +182,7 @@ How hangs happen in real apps:
 > [!TIP]
 > A regular `LOG_DEBUG` "tick" line, like this app's, makes hangs obvious: when the ticks stop, the main loop is stuck.
 
-Set the bug back to normal before you leave: `tools/cam.sh set tut_debug Bug none` and `tools/cam.sh restart tut_debug`.
+Set the bug back to normal before you leave: `cam.sh set tut_debug Bug none` and `cam.sh restart tut_debug`.
 
 ## Going further: gdb
 
@@ -199,7 +202,7 @@ The official [remote debug example](https://github.com/AxisCommunications/acap-n
 ## If something goes wrong
 
 <details>
-<summary><code>tools/cam.sh set</code> hangs for a long time</summary>
+<summary><code>cam.sh set</code> hangs for a long time</summary>
 
 That happens when the app is stuck (bug 3): the camera waits for the app to answer before giving up. Restart the app.
 

@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li class="current"><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on">Make a rule: show text on the video while the switch is on</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -73,12 +73,14 @@
 <div class="callout tip"><strong>Tip</strong><p><strong>Which kind should I use?</strong> If it has a <em>state</em> that lasts (a door is open, a person is in the zone, a temperature is too high), use a <strong>stateful</strong> event. If it&#39;s a moment (a button was pressed, a car crossed a line, a barcode was read), use a <strong>stateless</strong> event.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./build.sh 03-events
-tools/cam.sh install out/Tutorial_Events_1_0_0_aarch64.eap
-tools/cam.sh start tut_events
-tools/cam.sh set tut_events HeartbeatSeconds 5
-tools/cam.sh set tut_events Switch yes
-tools/cam.sh logs tut_events</code></pre></div>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
+./build.sh
+cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
+cam.sh start tut_events
+cam.sh set tut_events HeartbeatSeconds 5
+cam.sh set tut_events Switch yes
+cam.sh logs tut_events</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3074087]: Switch is now OFF
 tut_events[3074087]: Heartbeat every 5 s
 tut_events[3074087]: Switch is now ON
@@ -95,8 +97,8 @@ tut_events[3074087]: Heartbeat 2</code></pre></div>
 </ol>
 <p><figure><img src="images/rule.webp" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure></p>
 <p>Now open the live view and flip the switch:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_events Switch yes
-tools/cam.sh set tut_events Switch no</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_events Switch yes
+cam.sh set tut_events Switch no</code></pre></div>
 <p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the camera&#39;s own features.</p>
 <div class="callout tip"><strong>Tip</strong><p>No live view handy? Use the action <strong>Flash status LED while the rule is active</strong> instead, and watch the LED on the camera.</p>
 </div>

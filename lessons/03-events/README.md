@@ -33,13 +33,16 @@ This lesson's app sends two events:
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 ```sh
-./build.sh 03-events
-tools/cam.sh install out/Tutorial_Events_1_0_0_aarch64.eap
-tools/cam.sh start tut_events
-tools/cam.sh set tut_events HeartbeatSeconds 5
-tools/cam.sh set tut_events Switch yes
-tools/cam.sh logs tut_events
+cd ../03-events
+./build.sh
+cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
+cam.sh start tut_events
+cam.sh set tut_events HeartbeatSeconds 5
+cam.sh set tut_events Switch yes
+cam.sh logs tut_events
 ```
 
 ```text
@@ -65,8 +68,8 @@ The log only shows that the app *sent* the events. To see the camera *use* them,
 Now open the live view and flip the switch:
 
 ```sh
-tools/cam.sh set tut_events Switch yes
-tools/cam.sh set tut_events Switch no
+cam.sh set tut_events Switch yes
+cam.sh set tut_events Switch no
 ```
 
 The text appears while the switch is on and disappears when it's off. Your app is now driving the camera's own features.

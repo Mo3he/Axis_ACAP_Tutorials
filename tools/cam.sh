@@ -2,15 +2,15 @@
 #
 # Talk to an Axis camera over VAPIX with curl: install apps, start and stop
 # them, read their logs and change their settings. Works the same on Linux,
-# macOS and Windows (Git Bash or WSL). Windows PowerShell users: tools/cam.ps1.
+# macOS and Windows (inside WSL).
 #
 #   export CAM=192.168.0.90 CAM_USER=root CAM_PASS=secret
-#   tools/cam.sh info
-#   tools/cam.sh allow-unsigned
-#   tools/cam.sh install out/tut_hello_1_0_0_aarch64.eap
-#   tools/cam.sh start tut_hello
-#   tools/cam.sh logs tut_hello
-#   tools/cam.sh set tut_hello Threshold 60
+#   cam.sh info
+#   cam.sh allow-unsigned
+#   cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
+#   cam.sh start tut_hello
+#   cam.sh logs tut_hello
+#   cam.sh set tut_hello Threshold 60
 
 set -eu
 
@@ -105,7 +105,12 @@ install)
 	[ $# -eq 1 ] || usage_error
 	[ -f "$1" ] || fail "No such file: $1"
 	result=$(api -F "packfil=@$1" "$BASE/axis-cgi/applications/upload.cgi")
+	case "$result" in
+	*"Error: 27"*) result="$result (an app with the same appName but other vendor details is installed; remove it first with: cam.sh remove <appName>)" ;;
+	*"Error: 10"*) result="$result (the package is not valid for this camera: check the architecture with cam.sh info)" ;;
+	esac
 	echo "install $(basename "$1"): $result"
+	case "$result" in OK*) ;; *) exit 1 ;; esac
 	;;
 start | stop | restart | remove)
 	[ $# -eq 1 ] || usage_error

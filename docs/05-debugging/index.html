@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li class="current"><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#log-levels-and-a-verbose-mode">Log levels and a verbose mode</a></li><li><a href="#bug-1-the-crash">Bug 1: the crash</a></li><li><a href="#bug-2-the-error-exit">Bug 2: the error exit</a></li><li><a href="#bug-3-the-hang">Bug 3: the hang</a></li><li><a href="#going-further-gdb">Going further: gdb</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -52,19 +52,21 @@
 <p>Your app runs on a device with no screen and no debugger attached. Most of the time, <strong>the log is all you have</strong>. The good news: when you know what to look for, the log tells you a lot more than your own <code>syslog</code> lines. The kernel and <strong>systemd</strong>, the service manager that starts and stops apps, report every crash and restart.</p>
 <p>This lesson&#39;s app has a setting called <strong>Bug</strong> that switches on a real bug. You&#39;ll switch each one on, read what happens, and learn to recognize it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./build.sh 05-debugging
-tools/cam.sh install out/Tutorial_Debugging_1_0_0_aarch64.eap
-tools/cam.sh start tut_debug
-tools/cam.sh follow tut_debug</code></pre></div>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
+./build.sh
+cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
+cam.sh start tut_debug
+cam.sh follow tut_debug</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
-<p>Keep <code>follow</code> running in one terminal, and change settings from a second one. (Remember to set <code>CAM</code>, <code>CAM_USER</code> and <code>CAM_PASS</code> there too.)</p>
-<div class="callout tip"><strong>Tip</strong><p><code>tools/cam.sh logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
+<p>Keep <code>follow</code> running in one terminal, and change settings from a second one. (Run <code>source camera.env</code> in the top tutorial folder there too.)</p>
+<div class="callout tip"><strong>Tip</strong><p><code>cam.sh logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
 </div>
 <h2 id="log-levels-and-a-verbose-mode"><a class="anchor" href="#log-levels-and-a-verbose-mode" aria-hidden="true">#</a>Log levels and a verbose mode</h2>
 <p>The app logs a <code>LOG_DEBUG</code> line every tick, but you haven&#39;t seen any. Turn on the <strong>Verbose</strong> setting:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_debug Verbose yes</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose yes</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
 tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <p>The code uses <code>setlogmask</code> to drop messages below a chosen level before they&#39;re sent:</p>
@@ -94,9 +96,9 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <td>Detail you only want while hunting a problem</td>
 </tr>
 </tbody></table>
-<p>Switch Verbose off again before you continue: <code>tools/cam.sh set tut_debug Verbose no</code>.</p>
+<p>Switch Verbose off again before you continue: <code>cam.sh set tut_debug Verbose no</code>.</p>
 <h2 id="bug-1-the-crash"><a class="anchor" href="#bug-1-the-crash" aria-hidden="true">#</a>Bug 1: the crash</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_debug Bug crash</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug crash</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3090731]: Looking up the &#39;garage&#39; sensor...
 kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 dbg-cgi[1560]: Core dump ID: Axis-P3288_1796196897_3090731.core
@@ -129,22 +131,22 @@ if (!sensor) {
 }</code></pre></div>
 <p>This is the most common way to find a bug on a device: <strong>log before and after the risky part, then read where the log stops.</strong></p>
 <h2 id="bug-2-the-error-exit"><a class="anchor" href="#bug-2-the-error-exit" aria-hidden="true">#</a>Bug 2: the error exit</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_debug Bug exit</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug exit</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
 systemd[1]: sdktut_debug.service: Main process exited, code=exited, status=1/FAILURE
 systemd[1]: sdktut_debug.service: Failed with result &#39;exit-code&#39;.
 systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 14.</code></pre></div>
 <p><code>code=exited, status=1/FAILURE</code> means the app ended <em>on purpose</em> by returning or calling <code>exit()</code> with a non-zero code. Unlike a crash, the app had a chance to say why, so the line just before it is the answer. <strong>Always log the reason before exiting with an error.</strong></p>
 <h2 id="bug-3-the-hang"><a class="anchor" href="#bug-3-the-hang" aria-hidden="true">#</a>Bug 3: the hang</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_debug Bug stuck</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug stuck</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3093412]: Entering a loop that never ends...</code></pre></div>
 <p>Then nothing. No crash, no restart. The Apps page still says <strong>Running</strong>. Now try to change a setting:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh set tut_debug Bug none</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug none</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
   string:&#39;root.Tut_debug.Bug&#39; string:&#39;none&#39; : Did not receive a reply.</code></pre></div>
 <p>That&#39;s the clue. The camera&#39;s parameter service tried to tell the app about the change and got no answer, because the app&#39;s <strong>main loop is stuck</strong> and can&#39;t process anything: not timers, not settings, not web requests, not even the request to stop.</p>
 <p>Restart it:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh restart tut_debug</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh restart tut_debug</code></pre></div>
 <p>It takes about <strong>40 seconds</strong>. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can&#39;t react to the polite request.</p>
 <p>How hangs happen in real apps:</p>
 <ul>
@@ -155,7 +157,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 </ul>
 <div class="callout tip"><strong>Tip</strong><p>A regular <code>LOG_DEBUG</code> &quot;tick&quot; line, like this app&#39;s, makes hangs obvious: when the ticks stop, the main loop is stuck.</p>
 </div>
-<p>Set the bug back to normal before you leave: <code>tools/cam.sh set tut_debug Bug none</code> and <code>tools/cam.sh restart tut_debug</code>.</p>
+<p>Set the bug back to normal before you leave: <code>cam.sh set tut_debug Bug none</code> and <code>cam.sh restart tut_debug</code>.</p>
 <h2 id="going-further-gdb"><a class="anchor" href="#going-further-gdb" aria-hidden="true">#</a>Going further: gdb</h2>
 <p>When the log isn&#39;t enough, you can attach a debugger to the app <strong>on the camera</strong> and step through the code line by line. This needs:</p>
 <ul>
@@ -171,7 +173,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>tools/cam.sh set</code> hangs for a long time</summary><p>That happens when the app is stuck (bug 3): the camera waits for the app to answer before giving up. Restart the app.</p>
+<summary><code>cam.sh set</code> hangs for a long time</summary><p>That happens when the app is stuck (bug 3): the camera waits for the app to answer before giving up. Restart the app.</p>
 </details><details>
 <summary>The log shows <code>Last message '...' repeated 1 times, suppressed by syslog-ng</code></summary><p>The system log merges identical lines that arrive in a burst. It&#39;s harmless, but it means a line may appear fewer times than your app logged it.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

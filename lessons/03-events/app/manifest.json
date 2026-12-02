@@ -4,9 +4,9 @@
     "setup": {
       "appName": "tut_events",
       "friendlyName": "Tutorial Events",
-      "vendor": "moshe@mohome.net",
-      "vendorId": "70ee172dd9",
-      "vendorUrl": "https://github.com/Mo3he/Axis_ACAP_Tutorials",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
       "version": "1.0.0",
       "runMode": "respawn",
       "compatibleOsVersions": [

@@ -70,4 +70,23 @@
     }
     if (saved) selectTab(group, saved);
   });
+
+  // Highlight the section being read in the sidebar.
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".lesson-nav .toc a"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var headings = tocLinks.map(function (a) {
+      return document.getElementById(a.getAttribute("href").slice(1));
+    });
+    var mark = function () {
+      var current = 0;
+      headings.forEach(function (h, i) {
+        if (h && h.getBoundingClientRect().top < 120) current = i;
+      });
+      tocLinks.forEach(function (a, i) {
+        a.classList.toggle("active", i === current);
+      });
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+  }
 })();

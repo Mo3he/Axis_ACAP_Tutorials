@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build every lesson
-        run: ARCH=${{ matrix.arch }} ./build.sh all
+        run: ARCHES=${{ matrix.arch }} ./build-all.sh
 
       - name: Verify packages
         run: |

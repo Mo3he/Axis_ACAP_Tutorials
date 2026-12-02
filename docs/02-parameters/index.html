@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -57,19 +57,21 @@
 ]</code></pre></div>
 <p>The <code>type</code> controls both what&#39;s allowed and how the web interface shows the setting: <code>bool</code> becomes a checkbox, <code>int</code> a number field with its limits, <code>string</code> a text box. The form also splits the name into words, so <code>IntervalSeconds</code> is shown as &quot;Interval seconds&quot;. Other types include <code>enum</code> (a drop-down, used in lesson 5) and <code>password</code>, which hides its value.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./build.sh 02-parameters
-tools/cam.sh install out/Tutorial_Parameters_1_0_0_aarch64.eap
-tools/cam.sh start tut_params
-tools/cam.sh logs tut_params</code></pre></div>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
+./build.sh
+cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
+cam.sh start tut_params
+cam.sh logs tut_params</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
 tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters</code></pre></div>
 <p>This app&#39;s manifest uses <code>&quot;runMode&quot;: &quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
 <h2 id="change-a-setting-while-it-runs"><a class="anchor" href="#change-a-setting-while-it-runs" aria-hidden="true">#</a>Change a setting while it runs</h2>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="command-line" aria-selected="true">Command line</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="command-line"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/cam.sh params tut_params
-tools/cam.sh set tut_params IntervalSeconds 2
-tools/cam.sh set tut_params Message &#39;Changed from cam.sh&#39;
-tools/cam.sh follow tut_params</code></pre></div>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="command-line" aria-selected="true">Command line</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="command-line"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params tut_params
+cam.sh set tut_params IntervalSeconds 2
+cam.sh set tut_params Message &#39;Changed from cam.sh&#39;
+cam.sh follow tut_params</code></pre></div>
 <p><code>follow</code> keeps printing new log lines. Press <strong>Ctrl+C</strong> to stop watching.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
@@ -132,7 +134,7 @@ g_main_loop_run(loop);</code></pre></div>
 <details>
 <summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_idle_add</code>, as above.</p>
 </details><details>
-<summary><code>tools/cam.sh set</code> takes a long time</summary><p>Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.</p>
+<summary><code>cam.sh set</code> takes a long time</summary><p>Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.</p>
 </details><details>
 <summary>A setting with a line break breaks the next install</summary><p>AXIS OS lets you <em>store</em> a line break in a parameter, but can&#39;t read it back when the app is reinstalled, so the upgrade fails. If your app saves user text into a parameter (lesson 4 does), strip line breaks first.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

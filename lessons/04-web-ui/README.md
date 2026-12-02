@@ -48,10 +48,13 @@ That takes two pieces:
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 ```sh
-./build.sh 04-web-ui
-tools/cam.sh install out/Tutorial_Web_UI_1_0_0_aarch64.eap
-tools/cam.sh start tut_webui
+cd ../04-web-ui
+./build.sh
+cam.sh install build/Tutorial_Web_UI_1_0_0_aarch64.eap
+cam.sh start tut_webui
 ```
 
 Now go to **Apps** on the camera's web page and click **Open** on **Tutorial Web UI**. The **Open** button is there because the manifest has a `settingPage`.

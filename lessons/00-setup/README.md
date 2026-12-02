@@ -110,17 +110,21 @@ No Git? Run `sudo apt install -y git` on Linux and WSL, or `xcode-select --insta
 
 The folder looks like this:
 
-```text
+```tree
 Axis_ACAP_Tutorials/
-├── build.sh            builds a lesson into an installable package
-├── tools/cam.sh        installs apps on the camera and reads their logs
+├── tools/
+│   └── cam.sh          installs apps on the camera and reads their logs
 └── lessons/
-    ├── 01-hello/
-    │   ├── Dockerfile  how to build this lesson
-    │   └── app/        the app: manifest.json, Makefile, main.c
+    ├── 01-hello/       one lesson = one complete app
+    │   ├── README.md   the lesson text
+    │   ├── build.sh    builds the app
+    │   ├── Dockerfile  the build recipe build.sh uses
+    │   └── app/        the app itself: manifest.json, LICENSE, Makefile, main.c
     ├── 02-parameters/
     └── ...
 ```
+
+Each lesson folder is complete on its own. When you want to start your own app later, copy a lesson folder and change it.
 
 ## 3. Allow your own apps on the camera
 
@@ -141,7 +145,7 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
 1. **Collect two values from the camera:** its **serial number** and its **Owner Authentication Key (OAK)**. The quickest way is the camera tool (set it up in step 4 first):
 
    ```sh
-   tools/cam.sh devmode-info
+   cam.sh devmode-info
    ```
 
    The camera needs direct internet access to return the OAK.
@@ -150,13 +154,13 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
 
 3. **Install it** under **Apps -> Add app** on the camera.
 
-4. **Note your vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows a `vendorId`. Your apps must use this ID or the camera refuses to install them. The build script sets it for you when you pass `VENDOR_ID`:
+4. **Note your vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows a `vendorId` of ten letters and digits. Your apps must use this ID, or the camera refuses to install them. The lesson apps have a placeholder ID (`0000000000`), and every lesson's `build.sh` replaces it with yours when `VENDOR_ID` is set. Add it to your `camera.env` file from step 4:
 
    ```sh
-   VENDOR_ID=yourid ./build.sh 01-hello
+   export VENDOR_ID=0123abcdef   # your vendorId
    ```
 
-   To avoid typing it every time, add `export VENDOR_ID=yourid` to your shell profile (`~/.bashrc` or `~/.zshrc`).
+   If you already installed lesson apps with another vendor ID, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
 
 > [!WARNING]
 > **Removing the Developer Mode app removes all your unsigned apps** from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.
@@ -165,18 +169,30 @@ Read more in Axis' [Developer Mode announcement](https://www.axis.com/for-develo
 
 ## 4. Tell the tools where your camera is
 
-The camera tool, `tools/cam.sh`, reads the camera's address and an admin account from three environment variables. Set them in your terminal:
+The camera tool, `cam.sh`, reads the camera's address and an admin account from environment variables. Keep them in a small file called `camera.env` in the top tutorial folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:
 
 ```sh
-export CAM=192.168.0.90       # your camera's IP address
-export CAM_USER=root          # an administrator account
+cat > camera.env << 'END'
+export CAM=192.168.0.90           # your camera's IP address
+export CAM_USER=root              # an administrator account
 export CAM_PASS='your-password'
+export VENDOR='Your Name'         # shown as the app's maker on the camera
+export PATH="$PWD/tools:$PATH"    # so cam.sh works from any folder
+END
 ```
 
-Then ask the camera about itself:
+Then load it:
 
 ```sh
-tools/cam.sh info
+source camera.env
+```
+
+`camera.env` is listed in `.gitignore`, so your password never ends up in Git. Each time you open a new terminal, go to the top tutorial folder and run `source camera.env` again.
+
+Now ask the camera about itself:
+
+```sh
+cam.sh info
 ```
 
 ```text
@@ -189,18 +205,15 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes
 
 Note two of these values:
 
-- **Architecture** (`aarch64` or `armv7hf`). The build script builds `aarch64` unless you tell it otherwise, so on an `armv7hf` camera build with `ARCH=armv7hf ./build.sh ...`.
+- **Architecture** (`aarch64` or `armv7hf`). The lessons build for `aarch64` unless you tell them otherwise. On an `armv7hf` camera, add `export ARCH=armv7hf` to `camera.env`.
 - **Soc**, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.
-
-> [!TIP]
-> These variables last until you close the terminal. To keep them, put the three `export` lines in a file such as `~/.camrc` and run `source ~/.camrc` when you start working. Never commit passwords to Git.
 
 ## What you should have now
 
 - [ ] `docker run --rm hello-world` or `podman run --rm docker.io/library/hello-world` prints the hello message
 - [ ] The tutorial code is on your computer
 - [ ] The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)
-- [ ] `tools/cam.sh info` prints your camera's details
+- [ ] `cam.sh info` prints your camera's details
 
 All four done? Go on to [lesson 1](../01-hello/README.md) and build your first app.
 
@@ -235,14 +248,14 @@ The clock of the Podman or Docker virtual machine has drifted, usually after you
 </details>
 
 <details>
-<summary><code>tools/cam.sh info</code> prints <code>curl: (22) ... 401</code></summary>
+<summary><code>cam.sh info</code> prints <code>curl: (22) ... 401</code></summary>
 
 Wrong user name or password, or the account is not an administrator. Check `CAM_USER` and `CAM_PASS`. If the password contains special characters, keep it in single quotes.
 
 </details>
 
 <details>
-<summary><code>tools/cam.sh info</code> hangs or prints <code>Could not connect</code></summary>
+<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary>
 
 Your computer can't reach the camera. Check the IP address, and that you can open `http://<camera address>` in a browser.
 

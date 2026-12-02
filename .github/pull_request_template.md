@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] `./build.sh` succeeds for both architectures
+- [ ] `./build-all.sh` succeeds for both architectures
 - [ ] `CHANGELOG.md` updated when behavior changes
 - [ ] Settings page verified on a device without `param.cgi`, when settings changed
 - [ ] No credentials, keys, or `.eap` files committed

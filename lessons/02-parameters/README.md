@@ -33,11 +33,14 @@ The `type` controls both what's allowed and how the web interface shows the sett
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 ```sh
-./build.sh 02-parameters
-tools/cam.sh install out/Tutorial_Parameters_1_0_0_aarch64.eap
-tools/cam.sh start tut_params
-tools/cam.sh logs tut_params
+cd ../02-parameters
+./build.sh
+cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
+cam.sh start tut_params
+cam.sh logs tut_params
 ```
 
 ```text
@@ -54,10 +57,10 @@ This app's manifest uses `"runMode": "respawn"`, so it keeps running until you s
 ### Command line
 
 ```sh
-tools/cam.sh params tut_params
-tools/cam.sh set tut_params IntervalSeconds 2
-tools/cam.sh set tut_params Message 'Changed from cam.sh'
-tools/cam.sh follow tut_params
+cam.sh params tut_params
+cam.sh set tut_params IntervalSeconds 2
+cam.sh set tut_params Message 'Changed from cam.sh'
+cam.sh follow tut_params
 ```
 
 `follow` keeps printing new log lines. Press **Ctrl+C** to stop watching.
@@ -168,7 +171,7 @@ The callback probably calls `ax_parameter_get` or another `ax_parameter_*` funct
 </details>
 
 <details>
-<summary><code>tools/cam.sh set</code> takes a long time</summary>
+<summary><code>cam.sh set</code> takes a long time</summary>
 
 Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.
 

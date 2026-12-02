@@ -1,9 +1,0 @@
-# Lessons only need their own folder and LICENSE; keep the build context small.
-.git
-node_modules
-docs
-out
-site
-tools
-**/.DS_Store
-**/images
