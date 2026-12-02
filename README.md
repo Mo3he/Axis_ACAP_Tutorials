@@ -40,7 +40,7 @@ After the foundations, pick a **track**, each in its own repository:
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |
 | Inputs, outputs and serial (coming soon) | Digital inputs and outputs, relays and the serial port |
 | Web apps (coming soon) | Settings pages and dashboards behind the camera's login |
-| From lesson to product (coming soon) | Signing, licenses, updates and publishing |
+| From lesson to product (coming soon) | Versions, signing with Axis, license keys and updates |
 
 ## Compatibility
 
