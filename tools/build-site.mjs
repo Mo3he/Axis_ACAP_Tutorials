@@ -260,6 +260,14 @@ const ICONS = {
   moon: '<svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
 };
 
+// Back link, one level up: lesson -> this set's start page; a track's start
+// page -> the tutorials home; the tutorials home -> the project hub.
+function crumbFor(depth) {
+  if (depth) return ["../", config.shortTitle];
+  const isHub = !config.hub || config.hub.repo === config.repo;
+  return isHub ? [`${SITE}/#learn`, "All projects"] : [`${SITE}/${config.hub.repo.split("/")[1]}/`, "All tutorials"];
+}
+
 function page({ title, description, depth, body, canonical }) {
   const up = depth ? "../" : "";
   return `<!DOCTYPE html>
@@ -280,7 +288,7 @@ function page({ title, description, depth, body, canonical }) {
 <body>
   <div class="top"><div class="wrap">
   <nav>
-    <a class="crumb" href="${SITE}/#learn">&larr; All projects &middot; Learn ACAP</a>
+    <a class="crumb" href="${crumbFor(depth)[0]}">&larr; ${esc(crumbFor(depth)[1])}</a>
     <div class="links">
       ${config.hub && config.repo !== config.hub.repo ? `<a href="${SITE}/${config.hub.repo.split("/")[1]}/" class="opt">All tutorials</a>` : ""}
       <a href="/about/" class="opt">About &amp; contact</a>
