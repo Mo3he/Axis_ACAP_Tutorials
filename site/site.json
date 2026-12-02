@@ -1,6 +1,8 @@
 {
   "repo": "Mo3he/Axis_ACAP_Tutorials",
-  "hub": { "repo": "Mo3he/Axis_ACAP_Tutorials" },
+  "hub": {
+    "repo": "Mo3he/Axis_ACAP_Tutorials"
+  },
   "title": "Learn ACAP: build your own apps for Axis cameras",
   "shortTitle": "ACAP Foundations",
   "kicker": "Learn ACAP · Free tutorials",
@@ -27,6 +29,36 @@
       "summary": "Draw text, live readings, graphics and the boxes from an object detector on the live video. Needs an ARTPEC-7, -8 or -9 camera for lessons 1 to 3.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/",
       "lessons": "4 lessons"
+    },
+    {
+      "title": "Scene metadata",
+      "summary": "Use what the camera's own analytics see: objects, their class and position, from the Device Data Hub, without running a model yourself.",
+      "status": "soon"
+    },
+    {
+      "title": "Audio",
+      "summary": "Capture and play sound with PipeWire, on cameras with a microphone or speaker: levels, alerts and announcements.",
+      "status": "soon"
+    },
+    {
+      "title": "PTZ",
+      "summary": "Move pan, tilt and zoom cameras from your app: presets, smooth moves, and following what you detect.",
+      "status": "soon"
+    },
+    {
+      "title": "Inputs, outputs and serial",
+      "summary": "Read buttons and sensors on the camera's inputs, switch relays on its outputs, and talk to RS-485 devices over the serial port.",
+      "status": "soon"
+    },
+    {
+      "title": "Web apps",
+      "summary": "Build full settings pages and dashboards for your app, with a web server behind the camera's login and a modern front end.",
+      "status": "soon"
+    },
+    {
+      "title": "From lesson to product",
+      "summary": "Turn an app into a product: versions, signing, licenses, updates, and publishing through the ACAP Service Portal.",
+      "status": "soon"
     }
   ]
 }
