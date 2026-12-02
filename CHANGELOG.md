@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0
+## Documentation updates, December 2026
 
 - Every `cam.sh` command has its `curl` request next to it, and `cam.sh` prints each request it sends; lesson 1 lists the VAPIX API behind every command.
 - Lesson 0: the code lives in `~/acap`, `camera.env` works from any folder, the camera tool is set up before the steps that use it, and the AXIS OS versions the lessons are tested on are stated.
