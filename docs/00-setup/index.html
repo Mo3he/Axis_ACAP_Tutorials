@@ -91,7 +91,7 @@
 </li>
 <li><p>Install a runtime:</p>
 <ul>
-<li><strong>Docker Desktop:</strong> install <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noopener">Docker Desktop</a> and start it. Open <strong>Settings</strong> (the gear icon) <strong>-&gt; WSL integration</strong>, pick <strong>Ubuntu</strong> under <strong>Enable integration with additional distros</strong>, and click <strong>Apply &amp; Restart Engine</strong>. You don&#39;t need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.</li>
+<li><strong>Docker Desktop:</strong> install <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noopener">Docker Desktop</a> and start it. Open <strong>Settings</strong> (the gear icon) <strong>-&gt; Resources -&gt; WSL integration</strong>, pick <strong>Ubuntu</strong> under <strong>Enable integration with additional distros</strong>, and click <strong>Apply &amp; Restart Engine</strong>. You don&#39;t need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.</li>
 <li><strong>Docker Engine inside Ubuntu</strong> (free for everyone): inside the Ubuntu window, run <code>sudo apt update &amp;&amp; sudo apt install -y docker.io docker-buildx</code>, then <code>sudo usermod -aG docker &quot;$USER&quot;</code>. Close the Ubuntu window and open it again so the group change takes effect. Don&#39;t combine this with Docker Desktop&#39;s WSL integration: pick one.</li>
 <li><strong>Podman:</strong> inside the Ubuntu window, run <code>sudo apt update &amp;&amp; sudo apt install -y podman</code>.</li>
 </ul>
@@ -130,28 +130,34 @@ sudo usermod -aG docker &quot;$USER&quot;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="podman" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>podman run --rm docker.io/library/hello-world</code></pre></div>
 </div></div><p>You should see a &quot;Hello from Docker!&quot; message (Podman prints the same text).</p>
 <h2 id="2-get-the-tutorial-code"><a class="anchor" href="#2-get-the-tutorial-code" aria-hidden="true">#</a>2. Get the tutorial code</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
+<p>The lessons use a folder called <code>acap</code> in your home folder for all the tutorial code:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap
+cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
 cd Axis_ACAP_Tutorials</code></pre></div>
 <p>No Git? Run <code>sudo apt install -y git</code> on Linux and WSL, or <code>xcode-select --install</code> on macOS.</p>
 <p>The folder looks like this:</p>
 <ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>Axis_ACAP_Tutorials/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>tools/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>cam.sh</code></span><span class="tree-desc">installs apps on the camera and reads their logs</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>lessons/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>01-hello/</code></span><span class="tree-desc">one lesson = one complete app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>README.md</code></span><span class="tree-desc">the lesson text</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc">builds the app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">the build recipe build.sh uses</span></li><li class="folder" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc">the app itself: manifest.json, LICENSE, Makefile, main.c</span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>02-parameters/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>...</code></span><span class="tree-desc"></span></li></ul>
 <p>Each lesson folder is complete on its own. When you want to start your own app later, copy a lesson folder and change it.</p>
 <h2 id="3-tell-the-tools-where-your-camera-is"><a class="anchor" href="#3-tell-the-tools-where-your-camera-is" aria-hidden="true">#</a>3. Tell the tools where your camera is</h2>
-<p>The camera tool, <code>cam.sh</code>, reads the camera&#39;s address and an admin account from environment variables. Keep them in a small file called <code>camera.env</code> in the top tutorial folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:</p>
+<p>The camera tool, <code>cam.sh</code>, reads the camera&#39;s address and an admin account from environment variables. Keep them in a small file called <code>camera.env</code> in the <code>Axis_ACAP_Tutorials</code> folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cat &gt; camera.env &lt;&lt; &#39;END&#39;
 export CAM=192.168.0.90           # your camera&#39;s IP address
 export CAM_USER=root              # an administrator account
 export CAM_PASS=&#39;your-password&#39;
 export VENDOR=&#39;Your Name&#39;         # your name or company, shown as the app&#39;s maker
-export PATH=&quot;$PWD/tools:$PATH&quot;    # so cam.sh works from any folder
+export PATH=&quot;$HOME/acap/Axis_ACAP_Tutorials/tools:$PATH&quot;   # so cam.sh works from any folder
 END</code></pre></div>
 <p>Then load it:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source camera.env</code></pre></div>
-<p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, go to the top tutorial folder and run <code>source camera.env</code> again.</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>If you cloned the code somewhere else, change <code>~/acap</code> in both places.</p>
 <p>Now ask the camera about itself:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh info</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture&quot;</code></pre></div>
+  &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,\
+Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&quot;</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&#39;
 Brand.ProdFullName=AXIS P3288-LV Dome Camera
 Properties.Firmware.Version=12.11.77
@@ -159,20 +165,21 @@ Properties.System.Soc=Axis Artpec-9
 Properties.System.Architecture=aarch64
 Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <p>The first line is the request <code>cam.sh</code> sent. <code>cam.sh</code> is a thin wrapper around <code>curl</code> and <strong>VAPIX</strong>, the camera&#39;s HTTP API: it prints every request before it runs it, with the password hidden, so you always see what really happens. You can run any of them yourself with your password in place of <code>****</code>. <a href="../01-hello/">Lesson 1</a> lists them all, under <em>What cam.sh runs</em>.</p>
-<p>Note two of these values:</p>
+<p><code>EmbeddedDevelopment=yes</code> means the device can run ACAP apps at all. Note two more of these values:</p>
 <ul>
 <li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export ARCH=armv7hf</code> to <code>camera.env</code>.</li>
 <li><strong>Soc</strong>, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.</li>
 </ul>
 <h2 id="4-allow-your-own-apps-on-the-camera"><a class="anchor" href="#4-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>4. Allow your own apps on the camera</h2>
+<p>The lessons are written and tested for <strong>AXIS OS 12.10 or newer</strong>. Older versions may work, but the lessons don&#39;t cover them; if you can, upgrade AXIS OS first.</p>
 <p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
-<h3 id="axis-os-11-and-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-11-and-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 11 and 12: allow unsigned apps</h3>
+<h3 id="axis-os-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 12: allow unsigned apps</h3>
 <ol>
 <li>Open the camera&#39;s web page and log in as an administrator.</li>
 <li>Go to <strong>Apps</strong>.</li>
 <li>Turn on <strong>Allow unsigned apps</strong>.</li>
 </ol>
-<p><figure><img src="images/allow-unsigned.webp?v=f71ae946b0" alt="The Apps page toolbar with the Allow unsigned apps switch turned on" loading="lazy"></figure></p>
+<figure><img src="images/allow-unsigned.webp?v=f71ae946b0" alt="The Apps page toolbar with the Allow unsigned apps switch turned on" loading="lazy"></figure>
 <p>Or from the command line:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh allow-unsigned</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
@@ -199,15 +206,16 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
 <li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
 <li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
 </ul>
-<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. Add both to your <code>camera.env</code> file from step 3, exactly as the Developer Mode page shows them:</p>
+<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>, exactly as the Developer Mode page shows them:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor, exactly as on the Developer Mode page
 export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
+<p>Then load the file again: <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code>.</p>
 <p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
 </li>
 </ol>
 <div class="callout warning"><strong>Warning</strong><p><strong>Removing the Developer Mode app removes all your unsigned apps</strong> from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.</p>
 </div>
-<p>Read more in Axis&#39; <a href="https://www.axis.com/for-developers/news/acap-developer-mode" target="_blank" rel="noopener">Developer Mode announcement</a> and the <a href="https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode" target="_blank" rel="noopener">Developer Mode guide</a>.</p>
+<p>Read more in Axis&#39;s <a href="https://www.axis.com/for-developers/news/acap-developer-mode" target="_blank" rel="noopener">Developer Mode announcement</a> and the <a href="https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode" target="_blank" rel="noopener">Developer Mode guide</a>.</p>
 <h2 id="what-you-should-have-now"><a class="anchor" href="#what-you-should-have-now" aria-hidden="true">#</a>What you should have now</h2>
 <ul>
 <li><input disabled="" type="checkbox"> <code>docker run --rm hello-world</code> or <code>podman run --rm docker.io/library/hello-world</code> prints the hello message</li>
@@ -220,7 +228,9 @@ export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
 <details>
 <summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary><p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl --shutdown</code> in PowerShell).</p>
 </details><details>
-<summary><code>Cannot connect to Podman</code> on macOS or Windows</summary><p>The Podman virtual machine is not running. Start it with <code>podman machine start</code>.</p>
+<summary><code>/usr/bin/env: 'sh\r': No such file or directory</code></summary><p>The code was cloned with Windows line endings, which happens when you clone it with Git for Windows instead of inside Ubuntu. Delete the folder and clone it again from the Ubuntu window, as in step 2.</p>
+</details><details>
+<summary><code>Cannot connect to Podman</code> on macOS</summary><p>The Podman virtual machine is not running. Start it with <code>podman machine start</code>.</p>
 </details><details>
 <summary>Podman asks which registry to use for an image</summary><p>Always use full image names, such as <code>docker.io/library/hello-world</code>. The tutorial Dockerfiles already do.</p>
 </details><details>

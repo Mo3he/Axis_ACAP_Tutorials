@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li class="current"><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on">Make a rule: show text on the video while the switch is on</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li class="current"><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on">Make a rule: show text on the video while the switch is on</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -93,13 +93,18 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
   --data-urlencode root.tut_events.Switch=yes
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_events</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3074087]: Switch is now OFF
-tut_events[3074087]: Heartbeat every 5 s
-tut_events[3074087]: Switch is now ON
-tut_events[3074087]: Heartbeat 1
-tut_events[3074087]: Heartbeat 2</code></pre></div>
-<p>The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3326053]: Switch is now OFF
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Switch is now OFF
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Switch is now ON
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Heartbeat 1
+tut_events[3326053]: Heartbeat 2</code></pre></div>
+<p>The app logs its settings each time one changes, so the first lines repeat as you set <code>HeartbeatSeconds</code> and then <code>Switch</code>. The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
 <h2 id="make-a-rule-show-text-on-the-video-while-the-switch-is-on"><a class="anchor" href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on" aria-hidden="true">#</a>Make a rule: show text on the video while the switch is on</h2>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Tutorial switch</code>.</li>
@@ -107,7 +112,7 @@ tut_events[3074087]: Heartbeat 2</code></pre></div>
 <li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong>. Choose the video channel and type <code>Switch is ON</code>.</li>
 <li>Click <strong>Save</strong>.</li>
 </ol>
-<p><figure><img src="images/rule.webp?v=e3a9eb6d31" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure></p>
+<figure><img src="images/rule.webp?v=e3a9eb6d31" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure>
 <p>Now open the live view and flip the switch:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_events Switch yes
 cam.sh set tut_events Switch no</code></pre></div>
@@ -118,10 +123,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 </div></div><p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the camera&#39;s own features.</p>
 <div class="callout tip"><strong>Tip</strong><p>No live view handy? Use the action <strong>Flash status LED while the rule is active</strong> instead, and watch the LED on the camera.</p>
 </div>
-<div class="callout note"><strong>Note</strong><p>&quot;Use overlay text&quot; only shows text if the live view has a text overlay that uses the <code>#D</code> modifier. If nothing appears, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
-</div>
 <h3 id="try-a-stateless-event-too"><a class="anchor" href="#try-a-stateless-event-too" aria-hidden="true">#</a>Try a stateless event too</h3>
-<p>Make a second rule with <strong>Heartbeat</strong> as the condition. A good action to try is <strong>Send MQTT publish message</strong>, if you have an MQTT broker (set it up under <strong>System -&gt; MQTT</strong>). The camera then publishes a message every time your app sends a heartbeat. The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> goes much further with this.</p>
+<p>Make a second rule with <strong>Heartbeat</strong> as the condition. A good action to try is <strong>Send MQTT publish message</strong>, if you have an MQTT broker (set it up under <strong>System -&gt; MQTT</strong>). The camera then publishes a message every time your app sends a heartbeat. The IoT track, coming soon, goes much further with this.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/03-events/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-topic-where-the-event-lives"><a class="anchor" href="#1-a-topic-where-the-event-lives" aria-hidden="true">#</a>1. A topic: where the event lives</h3>
@@ -130,7 +133,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 <p><code>new_topic()</code> builds it, and gives each level a <strong>nice name</strong>: the text people see in the rule editor.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;topic0&quot;, &quot;tnsaxis&quot;, &quot;CameraApplicationPlatform&quot;,
                                      AX_VALUE_TYPE_STRING, NULL);
-ax_event_key_value_set_add_key_value(set, &quot;topic1&quot;, &quot;tnsaxis&quot;, APP_NAME, AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_key_value(set, &quot;topic1&quot;, &quot;tnsaxis&quot;, APP_NAME,
+                                     AX_VALUE_TYPE_STRING, NULL);
 ax_event_key_value_set_add_nice_names(set, &quot;topic1&quot;, &quot;tnsaxis&quot;, APP_NAME, APP_LABEL, NULL);
 ax_event_key_value_set_add_key_value(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, event, AX_VALUE_TYPE_STRING, NULL);
 ax_event_key_value_set_add_nice_names(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, event, label, NULL);</code></pre></div>
@@ -162,7 +166,7 @@ ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error
 </details><details>
 <summary>The rule never triggers</summary><p>Check that <strong>Invert this condition</strong> is off, then flip the switch off and on again: the rule reacts to changes.</p>
 </details><details>
-<summary>The overlay text doesn't show</summary><p>Add a text overlay with <code>#D</code> in it under <strong>Video -&gt; Overlays</strong>, as in the note above.</p>
+<summary>The overlay text doesn't show</summary><p>Add a text overlay with <code>#D</code> in it under <strong>Video -&gt; Overlays</strong>, as described before the rule steps.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>Your app can be configured and can talk to the rest of the camera. In <a href="../04-web-ui/">lesson 4</a> it gets its own <strong>web page</strong>.</p>
 

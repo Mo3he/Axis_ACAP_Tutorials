@@ -33,7 +33,7 @@ After the foundations, pick a **track**, each in its own repository:
 | Track | Topics |
 | --- | --- |
 | [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) | Video frames, AI models on the accelerator, object detection, acting on detections, training your own YOLOv5 detector |
-| [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) (coming soon) | MQTT, Home Assistant, commands, REST API and dashboard |
+| IoT and integrations (coming soon) | MQTT, Home Assistant, commands, REST API and dashboard |
 | [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections |
 
 ## Compatibility
@@ -42,7 +42,7 @@ After the foundations, pick a **track**, each in its own repository:
 | --- | --- |
 | AXIS OS | 12.10 and newer. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11 |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11. The AXIS OS 13 Developer Mode steps follow Axis's documentation; we have not tested them on AXIS OS 13 yet. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
@@ -130,14 +130,14 @@ GitHub Actions builds every lesson, checks that `docs/` matches the Markdown, an
 
 ### Releases
 
-Release packages carry the maintainer's vendor name and vendor ID, both of which the Axis signing service checks:
+For maintainers only. Release packages carry the maintainer's own vendor name and vendor ID, both of which the Axis signing service checks:
 
 ```sh
-VENDOR=moshe@mohome.net VENDOR_ID=70ee172dd9 ./build-all.sh
+VENDOR='<maintainer vendor>' VENDOR_ID=<maintainer vendorId> ./build-all.sh
 tools/devtest.sh out 'user:password@camera1' 'https://user:password@camera2'
 ```
 
-The packages and `out/device-tests.json` go on a draft GitHub release, which `acap-sign.sh` in the portfolio repository signs and publishes. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a lesson or a new track.
+The packages and `out/device-tests.json` go on a draft GitHub release, which the maintainer's signing tools sign and publish. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a lesson or a new track.
 
 ## Links
 

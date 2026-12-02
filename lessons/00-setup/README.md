@@ -44,7 +44,7 @@ On Windows the tutorials run inside **WSL 2** (Windows Subsystem for Linux), a r
 
 2. Restart when asked, then open **Ubuntu** from the Start menu and pick a username and password.
 3. Install a runtime:
-   - **Docker Desktop:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) and start it. Open **Settings** (the gear icon) **-> WSL integration**, pick **Ubuntu** under **Enable integration with additional distros**, and click **Apply & Restart Engine**. You don't need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.
+   - **Docker Desktop:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) and start it. Open **Settings** (the gear icon) **-> Resources -> WSL integration**, pick **Ubuntu** under **Enable integration with additional distros**, and click **Apply & Restart Engine**. You don't need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.
    - **Docker Engine inside Ubuntu** (free for everyone): inside the Ubuntu window, run `sudo apt update && sudo apt install -y docker.io docker-buildx`, then `sudo usermod -aG docker "$USER"`. Close the Ubuntu window and open it again so the group change takes effect. Don't combine this with Docker Desktop's WSL integration: pick one.
    - **Podman:** inside the Ubuntu window, run `sudo apt update && sudo apt install -y podman`.
 4. From now on, type every command in the **Ubuntu** window, not in PowerShell.
@@ -110,7 +110,11 @@ You should see a "Hello from Docker!" message (Podman prints the same text).
 
 ## 2. Get the tutorial code
 
+The lessons use a folder called `acap` in your home folder for all the tutorial code:
+
 ```sh
+mkdir -p ~/acap
+cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
 cd Axis_ACAP_Tutorials
 ```
@@ -137,7 +141,7 @@ Each lesson folder is complete on its own. When you want to start your own app l
 
 ## 3. Tell the tools where your camera is
 
-The camera tool, `cam.sh`, reads the camera's address and an admin account from environment variables. Keep them in a small file called `camera.env` in the top tutorial folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:
+The camera tool, `cam.sh`, reads the camera's address and an admin account from environment variables. Keep them in a small file called `camera.env` in the `Axis_ACAP_Tutorials` folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:
 
 ```sh
 cat > camera.env << 'END'
@@ -145,17 +149,23 @@ export CAM=192.168.0.90           # your camera's IP address
 export CAM_USER=root              # an administrator account
 export CAM_PASS='your-password'
 export VENDOR='Your Name'         # your name or company, shown as the app's maker
-export PATH="$PWD/tools:$PATH"    # so cam.sh works from any folder
+export PATH="$HOME/acap/Axis_ACAP_Tutorials/tools:$PATH"   # so cam.sh works from any folder
 END
 ```
 
 Then load it:
 
 ```sh
-source camera.env
+source ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
 
-`camera.env` is listed in `.gitignore`, so your password never ends up in Git. Each time you open a new terminal, go to the top tutorial folder and run `source camera.env` again.
+`camera.env` is listed in `.gitignore`, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:
+
+```sh
+source ~/acap/Axis_ACAP_Tutorials/camera.env
+```
+
+If you cloned the code somewhere else, change `~/acap` in both places.
 
 Now ask the camera about itself:
 
@@ -170,7 +180,8 @@ cam.sh info
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture"
+  "http://$CAM/axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,Properties.Firmware.Version,\
+Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment"
 ```
 <!-- /tabs -->
 
@@ -185,16 +196,18 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes
 
 The first line is the request `cam.sh` sent. `cam.sh` is a thin wrapper around `curl` and **VAPIX**, the camera's HTTP API: it prints every request before it runs it, with the password hidden, so you always see what really happens. You can run any of them yourself with your password in place of `****`. [Lesson 1](../01-hello/README.md) lists them all, under *What cam.sh runs*.
 
-Note two of these values:
+`EmbeddedDevelopment=yes` means the device can run ACAP apps at all. Note two more of these values:
 
 - **Architecture** (`aarch64` or `armv7hf`). The lessons build for `aarch64` unless you tell them otherwise. On an `armv7hf` camera, add `export ARCH=armv7hf` to `camera.env`.
 - **Soc**, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.
 
 ## 4. Allow your own apps on the camera
 
+The lessons are written and tested for **AXIS OS 12.10 or newer**. Older versions may work, but the lessons don't cover them; if you can, upgrade AXIS OS first.
+
 Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: `Properties.Firmware.Version` in the `cam.sh info` output above (or **System -> About** on the camera's web page).
 
-### AXIS OS 11 and 12: allow unsigned apps
+### AXIS OS 12: allow unsigned apps
 
 1. Open the camera's web page and log in as an administrator.
 2. Go to **Apps**.
@@ -249,19 +262,21 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
    - The camera only installs unsigned apps whose `vendorId` matches the Developer Mode app.
    - When you later have an app signed by Axis, the signing service checks that **both** the `vendor` name and the `vendorId` match your Axis account.
 
-   The lesson apps have placeholders (`Your name` and `0000000000`). Every lesson's `build.sh` replaces them with yours when `VENDOR` and `VENDOR_ID` are set. Add both to your `camera.env` file from step 3, exactly as the Developer Mode page shows them:
+   The lesson apps have placeholders (`Your name` and `0000000000`). Every lesson's `build.sh` replaces them with yours when `VENDOR` and `VENDOR_ID` are set. In your `camera.env` from step 3, change the `VENDOR` line and add `VENDOR_ID`, exactly as the Developer Mode page shows them:
 
    ```sh
    export VENDOR='Your Company'   # vendor, exactly as on the Developer Mode page
    export VENDOR_ID=0123abcdef    # vendorId
    ```
 
+   Then load the file again: `source ~/acap/Axis_ACAP_Tutorials/camera.env`.
+
    If you already installed lesson apps with other vendor details, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
 
 > [!WARNING]
 > **Removing the Developer Mode app removes all your unsigned apps** from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.
 
-Read more in Axis' [Developer Mode announcement](https://www.axis.com/for-developers/news/acap-developer-mode) and the [Developer Mode guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode).
+Read more in Axis's [Developer Mode announcement](https://www.axis.com/for-developers/news/acap-developer-mode) and the [Developer Mode guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode).
 
 ## What you should have now
 
@@ -282,7 +297,14 @@ Your user is not in the `docker` group yet. Run `sudo usermod -aG docker "$USER"
 </details>
 
 <details>
-<summary><code>Cannot connect to Podman</code> on macOS or Windows</summary>
+<summary><code>/usr/bin/env: 'sh\r': No such file or directory</code></summary>
+
+The code was cloned with Windows line endings, which happens when you clone it with Git for Windows instead of inside Ubuntu. Delete the folder and clone it again from the Ubuntu window, as in step 2.
+
+</details>
+
+<details>
+<summary><code>Cannot connect to Podman</code> on macOS</summary>
 
 The Podman virtual machine is not running. Start it with `podman machine start`.
 

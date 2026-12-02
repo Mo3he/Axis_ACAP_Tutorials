@@ -58,7 +58,7 @@ tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C
 ```
 
-Keep `follow` running in one terminal, and change settings from a second one. (Run `source camera.env` in the top tutorial folder there too.)
+Keep `follow` running in one terminal, and change settings from a second one. (Run `source ~/acap/Axis_ACAP_Tutorials/camera.env` there too.)
 
 > [!TIP]
 > `cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.
@@ -137,6 +137,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 <!-- /tabs -->
 
 ```text
+tut_debug[3090731]: root.Tut_debug.Bug changed to 'crash'
 tut_debug[3090731]: Looking up the 'garage' sensor...
 kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 dbg-cgi[1560]: Core dump ID: Axis-P3288_1796196897_3090731.core
@@ -152,7 +153,7 @@ How to read it:
 
 - **`fatal signal 11`** and **`status=11/SEGV`**: a *segmentation fault*. The program touched memory it doesn't own, almost always a `NULL` pointer or a pointer to freed memory.
 - **`Core dump ID`**: the camera saved a snapshot of the crashed program (a *core dump*). Axis support can use it, and you can open it with gdb (see the end of this lesson).
-- **`Scheduled restart job, restart counter is at 6`**: because the app uses `runMode: respawn`, systemd restarts it. It crashes again, and again. This is a **crash loop**.
+- **`Scheduled restart job, restart counter is at 6`**: because the app uses `runMode: respawn`, systemd restarts it. It crashes again, and again. This is a **crash loop**. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.
 - **The process ID changes** every time (`3090731`, `3090758`, ...). In a healthy app it stays the same.
 
 > [!WARNING]
@@ -228,7 +229,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 tut_debug[3093412]: Entering a loop that never ends...
 ```
 
-Then nothing. No crash, no restart. The Apps page still says **Running**. Now try to change a setting:
+Then nothing. No crash, no restart. The Apps page still says **Running**. Now try to change a setting. This time the command takes about 20 seconds to answer: that wait is the first symptom.
 
 <!-- tabs:install -->
 ### cam.sh
@@ -269,7 +270,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-It takes about **40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
+It takes **20 to 40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
 
 How hangs happen in real apps:
 
@@ -305,7 +306,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 When the log isn't enough, you can attach a debugger to the app **on the camera** and step through the code line by line. This needs:
 
-- **Developer Mode** on AXIS OS 13 (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)). It creates an SSH account for each of your apps, named `acap-<appName>`, for example `acap-tut_debug`. Give it a password under **System -> Accounts -> SSH accounts**.
+- **SSH as your app's user.** On AXIS OS 13, Developer Mode (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)) creates an SSH account for each of your apps, named `acap-<appName>`, for example `acap-tut_debug`. Under **System -> Accounts -> SSH accounts**, switch on **Enable SSH**, then give that account a password. On AXIS OS 12, app SSH accounts need Axis's `axis-unlock-acap-devmode` certificate instead; see Axis's [device setup guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/).
 - A `gdbserver` built for the camera, running next to your app, and gdb on your computer.
 
 The official [remote debug example](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example) walks through it step by step, including how to build `gdbserver` and connect from VS Code. This lesson's `Makefile` already builds with `-g`, so gdb can show source lines.
@@ -334,4 +335,4 @@ The system log merges identical lines that arrive in a burst. It's harmless, but
 
 ## Next
 
-That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** on the [start page](../../README.md) and build something real.
+That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) or [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/).

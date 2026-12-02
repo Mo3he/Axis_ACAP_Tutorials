@@ -66,17 +66,24 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
+## What you should see
+
 ```text
-tut_events[3074087]: Switch is now OFF
-tut_events[3074087]: Heartbeat every 5 s
-tut_events[3074087]: Switch is now ON
-tut_events[3074087]: Heartbeat 1
-tut_events[3074087]: Heartbeat 2
+tut_events[3326053]: Switch is now OFF
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Switch is now OFF
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Switch is now ON
+tut_events[3326053]: Heartbeat every 5 s
+tut_events[3326053]: Heartbeat 1
+tut_events[3326053]: Heartbeat 2
 ```
 
-The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+The app logs its settings each time one changes, so the first lines repeat as you set `HeartbeatSeconds` and then `Switch`. The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
 
 ## Make a rule: show text on the video while the switch is on
+
+The overlay text action fills in a text overlay that contains the `#D` code. Add one first: go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it. (Without it, the rule works but nothing appears on the video.)
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Tutorial switch`.
@@ -111,12 +118,9 @@ The text appears while the switch is on and disappears when it's off. Your app i
 > [!TIP]
 > No live view handy? Use the action **Flash status LED while the rule is active** instead, and watch the LED on the camera.
 
-> [!NOTE]
-> "Use overlay text" only shows text if the live view has a text overlay that uses the `#D` modifier. If nothing appears, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
-
 ### Try a stateless event too
 
-Make a second rule with **Heartbeat** as the condition. A good action to try is **Send MQTT publish message**, if you have an MQTT broker (set it up under **System -> MQTT**). The camera then publishes a message every time your app sends a heartbeat. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) goes much further with this.
+Make a second rule with **Heartbeat** as the condition. A good action to try is **Send MQTT publish message**, if you have an MQTT broker (set it up under **System -> MQTT**). The camera then publishes a message every time your app sends a heartbeat. The IoT track, coming soon, goes much further with this.
 
 ## How the code works
 
@@ -135,7 +139,8 @@ tnsaxis:CameraApplicationPlatform / tut_events / Switch
 ```c
 ax_event_key_value_set_add_key_value(set, "topic0", "tnsaxis", "CameraApplicationPlatform",
                                      AX_VALUE_TYPE_STRING, NULL);
-ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", APP_NAME, AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", APP_NAME,
+                                     AX_VALUE_TYPE_STRING, NULL);
 ax_event_key_value_set_add_nice_names(set, "topic1", "tnsaxis", APP_NAME, APP_LABEL, NULL);
 ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", event, AX_VALUE_TYPE_STRING, NULL);
 ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", event, label, NULL);
@@ -194,7 +199,7 @@ Check that **Invert this condition** is off, then flip the switch off and on aga
 <details>
 <summary>The overlay text doesn't show</summary>
 
-Add a text overlay with `#D` in it under **Video -> Overlays**, as in the note above.
+Add a text overlay with `#D` in it under **Video -> Overlays**, as described before the rule steps.
 
 </details>
 

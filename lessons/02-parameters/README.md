@@ -106,21 +106,23 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
    ![The Settings dialog for Tutorial Parameters with Enabled, Interval seconds and Message](images/settings.webp)
 
-3. Change **Message** and **IntervalSeconds**, and save.
+3. Change **Message** and **Interval seconds**, and save.
 4. Open the **App log** from the same menu.
 <!-- /tabs -->
 
 ## What you should see
 
 ```text
-tut_params[3066912]: root.Tut_params.IntervalSeconds changed to '2'
-tut_params[3066912]: root.Tut_params.Message changed to 'Changed from cam.sh'
-tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=2 Message='Changed from cam.sh'
-tut_params[3066912]: Changed from cam.sh
-tut_params[3066912]: Changed from cam.sh
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
+tut_params[3325491]: root.Tut_params.IntervalSeconds changed to '2'
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message='Hello from parameters'
+tut_params[3325491]: root.Tut_params.Message changed to 'Changed from cam.sh'
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message='Changed from cam.sh'
+tut_params[3325491]: Changed from cam.sh
+tut_params[3325491]: Changed from cam.sh
 ```
 
-The app picked up the new values immediately, without restarting: the process ID stays the same.
+Each change arrives on its own and is applied at once, without restarting: the process ID stays the same.
 
 > [!NOTE]
 > Look at the full parameter name: **`root.Tut_params.Message`**. The camera keeps every app's settings in a group named after the `appName`, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; `param.cgi` accepts it in any case.

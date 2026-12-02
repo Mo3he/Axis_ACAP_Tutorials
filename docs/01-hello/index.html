@@ -114,18 +114,20 @@
 <p>The first build downloads the ACAP SDK image (about 2 GB), so give it a few minutes. When it&#39;s done, you have a package:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Package:
 build/Tutorial_Hello_1_0_0_aarch64.eap</code></pre></div>
-<p>The file name is the <code>friendlyName</code>, the <code>version</code> and the architecture. An <code>.eap</code> file is a compressed archive with your program, the manifest and the license, ready to install.</p>
+<p>The file name is the <code>friendlyName</code> (spaces become <code>_</code>), the <code>version</code> and the architecture. An <code>.eap</code> file is a compressed archive with your program, the manifest and the license, ready to install.</p>
 <h3 id="what-build-sh-runs"><a class="anchor" href="#what-build-sh-runs" aria-hidden="true">#</a>What build.sh runs</h3>
 <p><code>build.sh</code> only saves you typing. These are the two commands it runs, and you can run them yourself:</p>
 <div class="tabs" data-group="runtime"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="docker" aria-selected="true">Docker</button><button type="button" role="tab" data-tab="podman" aria-selected="false">Podman</button></div><div class="tab-panel" role="tabpanel" data-tab="docker"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker build --platform linux/amd64 --tag tut-hello .
+rm -rf build
 docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="podman" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>podman build --platform linux/amd64 --tag tut-hello .
+rm -rf build
 podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build</code></pre></div>
 </div></div><ol>
 <li><strong><code>build</code></strong> follows the <code>Dockerfile</code>: it starts the Axis SDK, copies <code>app/</code> in and runs <code>acap-build</code>. The result is a container <em>image</em> called <code>tut-hello</code>, with the finished app in its <code>/opt/app</code> folder.</li>
-<li><strong><code>create</code> and <code>cp</code></strong> make a container from that image and copy <code>/opt/app</code> out to <code>./build</code> on your computer. The <code>.eap</code> is in there, next to the compiled program and some build files.</li>
+<li><strong><code>rm</code>, <code>create</code> and <code>cp</code></strong> remove the old <code>build</code> folder (otherwise <code>cp</code> would put the new one <em>inside</em> it), make a container from the image, and copy <code>/opt/app</code> out to <code>./build</code> on your computer. The <code>.eap</code> is in there, next to the compiled program and some build files.</li>
 </ol>
-<p><code>--platform linux/amd64</code> is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. <code>build.sh</code> also adds <code>--build-arg</code> options for the architecture and your vendor details, and removes the temporary container afterwards.</p>
+<p><code>--platform linux/amd64</code> is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. <code>build.sh</code> also adds <code>--build-arg</code> options for the architecture and your vendor details, names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: <code>docker ps -a</code> (or <code>podman ps -a</code>) lists it, and <code>docker container prune</code> removes stopped ones.</p>
 <h2 id="install-and-run-it"><a class="anchor" href="#install-and-run-it" aria-hidden="true">#</a>Install and run it</h2>
 <p>You can do this with <code>cam.sh</code>, with plain <code>curl</code>, or with the camera&#39;s web page. Try each once; after that, use whichever you like.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
@@ -148,11 +150,11 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><p>Click <strong>Add app</strong>, pick <code>build/Tutorial_Hello_1_0_0_aarch64.eap</code> in the lesson folder and click <strong>Install</strong>.</p>
 </li>
 <li><p>Find <strong>Tutorial Hello</strong> in the list and switch it on to start it.</p>
-<p><figure><img src="images/app-card.webp?v=b202a34bd3" alt="The Tutorial Hello app in the Apps list, with its on/off switch and menu button" loading="lazy"></figure></p>
+<figure><img src="images/app-card.webp?v=b202a34bd3" alt="The Tutorial Hello app in the Apps list, with its on/off switch and menu button" loading="lazy"></figure>
 <p>The warning triangle next to the name means the app is <strong>unsigned</strong>. That&#39;s expected for apps you build yourself.</p>
 </li>
 <li><p>Open the app&#39;s menu (the three dots) and choose <strong>App log</strong>. The log opens in a new browser tab.</p>
-<p><figure><img src="images/app-menu.webp?v=e8f074e69e" alt="The app menu with Open-source license, App log and Delete" loading="lazy"></figure></p>
+<figure><img src="images/app-menu.webp?v=e8f074e69e" alt="The app menu with Open-source license, App log and Delete" loading="lazy"></figure>
 </li>
 </ol>
 </div></div><h3 id="what-cam-sh-runs"><a class="anchor" href="#what-cam-sh-runs" aria-hidden="true">#</a>What cam.sh runs</h3>
@@ -263,7 +265,7 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 </details><details>
 <summary>Build fails with <code>tar: ... Error is not recoverable</code></summary><p>The <code>friendlyName</code> contains a character that can&#39;t be in a file name, most often a colon (<code>:</code>). Use letters, digits, spaces, <code>-</code> and <code>_</code> only.</p>
 </details><details>
-<summary>Install fails with <code>Error: 27</code></summary><p>An app with the same <code>appName</code> is already installed, but with different vendor details, for example after you set <code>VENDOR</code> or <code>VENDOR_ID</code>. The camera won&#39;t replace an app with one from another vendor. Remove the old one first, then install again:</p>
+<summary>Install fails with <code>Error: 27</code></summary><p>An app with the same <code>appName</code> is already installed, but with different vendor details: for example after you set <code>VENDOR</code> or <code>VENDOR_ID</code>, or when the signed package from the releases page is installed. The camera won&#39;t replace an app with one from another vendor. Remove the old one first, then install again:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh remove tut_hello
 cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
@@ -271,9 +273,9 @@ cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap</code></pre></div>
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
 </div></div></details><details>
-<summary>Install fails on AXIS OS 13</summary><p>Either Developer Mode is not installed, or the app&#39;s <code>vendorId</code> doesn&#39;t match it. Check <code>https://&lt;camera address&gt;/developer_mode/index.html</code>, put the <code>vendorId</code> (and the <code>vendor</code> name) it shows in <code>camera.env</code> as <code>export VENDOR_ID=...</code> and <code>export VENDOR=&#39;...&#39;</code>, run <code>source camera.env</code> and build again.</p>
+<summary>Install fails on AXIS OS 13</summary><p>Either Developer Mode is not installed, or the app&#39;s <code>vendorId</code> doesn&#39;t match it. Check <code>https://&lt;camera address&gt;/developer_mode/index.html</code>, put the <code>vendorId</code> (and the <code>vendor</code> name) it shows in <code>camera.env</code> as <code>export VENDOR_ID=...</code> and <code>export VENDOR=&#39;...&#39;</code>, run <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code> and build again.</p>
 </details><details>
-<summary>Install fails on AXIS OS 11 or 12</summary><p>Make sure <strong>Apps -&gt; Allow unsigned apps</strong> is on. If it is, check the architecture: an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera. <code>cam.sh info</code> tells you which one you have.</p>
+<summary>Install fails on AXIS OS 12</summary><p>Make sure <strong>Apps -&gt; Allow unsigned apps</strong> is on, and check the AXIS OS version with <code>cam.sh info</code>: the lessons are tested on 12.10 and newer. If both are fine, check the architecture: an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera. <code>cam.sh info</code> tells you which one you have.</p>
 </details><details>
 <summary><code>cam.sh logs</code> prints nothing</summary><p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with <code>cam.sh logs tut_hello</code> or the <code>systemlog.cgi</code> request from <em>Install and run it</em>.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

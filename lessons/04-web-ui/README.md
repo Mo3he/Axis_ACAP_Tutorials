@@ -73,14 +73,16 @@ Now go to **Apps** on the camera's web page and click **Open** on **Tutorial Web
 A small page with the app's uptime, a click counter and its message.
 
 ![The Tutorial Web UI page showing uptime, two clicks and the message, with Click me and Save buttons](images/page.webp)
- Click **Click me** and the counter goes up; type a new message and click **Save**. The page refreshes itself every two seconds.
+
+Click **Click me** and the counter goes up; type a new message and click **Save**. The page refreshes itself every two seconds.
 
 Try the API directly, too:
 
 ```sh
-curl --digest -u "$CAM_USER:$CAM_PASS" "http://$CAM/local/tut_webui/api/status"
-curl --digest -u "$CAM_USER:$CAM_PASS" -X POST "http://$CAM/local/tut_webui/api/click"
-curl --digest -u "$CAM_USER:$CAM_PASS" -X POST --data 'Saved from curl' "http://$CAM/local/tut_webui/api/message"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/local/tut_webui/api/status"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST "http://$CAM/local/tut_webui/api/click"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST --data 'Saved from curl' \
+  "http://$CAM/local/tut_webui/api/message"
 ```
 
 ```text

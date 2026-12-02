@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Every `cam.sh` command has its `curl` request next to it, and `cam.sh` prints each request it sends; lesson 1 lists the VAPIX API behind every command.
+- Lesson 0: the code lives in `~/acap`, `camera.env` works from any folder, the camera tool is set up before the steps that use it, and the AXIS OS versions the lessons are tested on are stated.
+- `build.sh` says when Docker is installed but not running.
+- Real, current logs in lessons 2, 3 and 5; clearer steps for rules, hangs, SSH and manual builds, after an independent review.
+
 ## 1.0.0
 
 - Foundations lessons 0 to 5: setup (Windows, Linux and macOS with Docker or Podman, AXIS OS 13 Developer Mode), first app, parameters, events, web UI, debugging.

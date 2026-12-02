@@ -96,20 +96,22 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
 </li>
 <li><p>Choose <strong>Settings</strong>. The camera built this form from your <code>paramConfig</code>; you didn&#39;t write any HTML.</p>
-<p><figure><img src="images/settings.webp?v=a67e119a7c" alt="The Settings dialog for Tutorial Parameters with Enabled, Interval seconds and Message" loading="lazy"></figure></p>
+<figure><img src="images/settings.webp?v=a67e119a7c" alt="The Settings dialog for Tutorial Parameters with Enabled, Interval seconds and Message" loading="lazy"></figure>
 </li>
-<li><p>Change <strong>Message</strong> and <strong>IntervalSeconds</strong>, and save.</p>
+<li><p>Change <strong>Message</strong> and <strong>Interval seconds</strong>, and save.</p>
 </li>
 <li><p>Open the <strong>App log</strong> from the same menu.</p>
 </li>
 </ol>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: root.Tut_params.IntervalSeconds changed to &#39;2&#39;
-tut_params[3066912]: root.Tut_params.Message changed to &#39;Changed from cam.sh&#39;
-tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=2 Message=&#39;Changed from cam.sh&#39;
-tut_params[3066912]: Changed from cam.sh
-tut_params[3066912]: Changed from cam.sh</code></pre></div>
-<p>The app picked up the new values immediately, without restarting: the process ID stays the same.</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
+tut_params[3325491]: root.Tut_params.IntervalSeconds changed to &#39;2&#39;
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message=&#39;Hello from parameters&#39;
+tut_params[3325491]: root.Tut_params.Message changed to &#39;Changed from cam.sh&#39;
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message=&#39;Changed from cam.sh&#39;
+tut_params[3325491]: Changed from cam.sh
+tut_params[3325491]: Changed from cam.sh</code></pre></div>
+<p>Each change arrives on its own and is applied at once, without restarting: the process ID stays the same.</p>
 <div class="callout note"><strong>Note</strong><p>Look at the full parameter name: <strong><code>root.Tut_params.Message</code></strong>. The camera keeps every app&#39;s settings in a group named after the <code>appName</code>, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; <code>param.cgi</code> accepts it in any case.</p>
 </div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>

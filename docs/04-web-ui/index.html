@@ -50,7 +50,7 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Parameters (lesson 2) get you a settings form for free. When you want more, like live status, buttons, charts or a custom layout, your app ships its own web page.</p>
 <p>That takes two pieces:</p>
-<p><figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 475" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The browser talks only to the camera's web server. Requests for the page are answered from the app's web files. Requests to the API are passed to your app on 127.0.0.1 port 2300, but only after the login check. The network cannot reach port 2300 directly.">
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 475" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The browser talks only to the camera's web server. Requests for the page are answered from the app's web files. Requests to the API are passed to your app on 127.0.0.1 port 2300, but only after the login check. The network cannot reach port 2300 directly.">
   
   <defs>
     <marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
@@ -113,7 +113,7 @@
   </g>
   <text class="s blocked-text" x="450" y="463">no direct access: port 2300 isn't open to the network</text>
 </svg>
-</figure></p>
+</figure>
 <ol>
 <li><strong>Static files</strong> in <code>app/html/</code> are served by the camera itself. The manifest&#39;s <code>settingPage</code> makes the app&#39;s <strong>Open</strong> button point at <code>index.html</code>.</li>
 <li><strong>The API</strong> is a tiny web server inside your app, listening only on <code>127.0.0.1</code> (the camera itself). The camera&#39;s <strong>reverse proxy</strong> forwards <code>/local/tut_webui/api/...</code> to it, <strong>but only after the user has logged in</strong> with the right access level.</li>
@@ -139,15 +139,16 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Web
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_webui&quot;</code></pre></div>
 </div></div><p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
-<p><figure><img src="images/app-card.webp?v=81ef92de8c" alt="Tutorial Web UI in the Apps list, running, with an Open button" loading="lazy"></figure></p>
+<figure><img src="images/app-card.webp?v=81ef92de8c" alt="Tutorial Web UI in the Apps list, running, with an Open button" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>A small page with the app&#39;s uptime, a click counter and its message.</p>
-<p><figure><img src="images/page.webp?v=537089df2d" alt="The Tutorial Web UI page showing uptime, two clicks and the message, with Click me and Save buttons" loading="lazy"></figure>
- Click <strong>Click me</strong> and the counter goes up; type a new message and click <strong>Save</strong>. The page refreshes itself every two seconds.</p>
+<figure><img src="images/page.webp?v=537089df2d" alt="The Tutorial Web UI page showing uptime, two clicks and the message, with Click me and Save buttons" loading="lazy"></figure>
+<p>Click <strong>Click me</strong> and the counter goes up; type a new message and click <strong>Save</strong>. The page refreshes itself every two seconds.</p>
 <p>Try the API directly, too:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --digest -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/tut_webui/api/status&quot;
-curl --digest -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST &quot;http://$CAM/local/tut_webui/api/click&quot;
-curl --digest -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST --data &#39;Saved from curl&#39; &quot;http://$CAM/local/tut_webui/api/message&quot;</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/tut_webui/api/status&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST &quot;http://$CAM/local/tut_webui/api/click&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST --data &#39;Saved from curl&#39; \
+  &quot;http://$CAM/local/tut_webui/api/message&quot;</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;uptime&quot;: 3, &quot;clicks&quot;: 0, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
 {&quot;uptime&quot;: 3, &quot;clicks&quot;: 1, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
 {&quot;ok&quot;: true}</code></pre></div>

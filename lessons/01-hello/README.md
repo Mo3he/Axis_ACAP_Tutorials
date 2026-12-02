@@ -88,7 +88,7 @@ Package:
 build/Tutorial_Hello_1_0_0_aarch64.eap
 ```
 
-The file name is the `friendlyName`, the `version` and the architecture. An `.eap` file is a compressed archive with your program, the manifest and the license, ready to install.
+The file name is the `friendlyName` (spaces become `_`), the `version` and the architecture. An `.eap` file is a compressed archive with your program, the manifest and the license, ready to install.
 
 ### What build.sh runs
 
@@ -99,6 +99,7 @@ The file name is the `friendlyName`, the `version` and the architecture. An `.ea
 
 ```sh
 docker build --platform linux/amd64 --tag tut-hello .
+rm -rf build
 docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
 ```
 
@@ -106,14 +107,15 @@ docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
 
 ```sh
 podman build --platform linux/amd64 --tag tut-hello .
+rm -rf build
 podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
 ```
 <!-- /tabs -->
 
 1. **`build`** follows the `Dockerfile`: it starts the Axis SDK, copies `app/` in and runs `acap-build`. The result is a container *image* called `tut-hello`, with the finished app in its `/opt/app` folder.
-2. **`create` and `cp`** make a container from that image and copy `/opt/app` out to `./build` on your computer. The `.eap` is in there, next to the compiled program and some build files.
+2. **`rm`, `create` and `cp`** remove the old `build` folder (otherwise `cp` would put the new one *inside* it), make a container from the image, and copy `/opt/app` out to `./build` on your computer. The `.eap` is in there, next to the compiled program and some build files.
 
-`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. `build.sh` also adds `--build-arg` options for the architecture and your vendor details, and removes the temporary container afterwards.
+`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. `build.sh` also adds `--build-arg` options for the architecture and your vendor details, names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` removes stopped ones.
 
 ## Install and run it
 
@@ -285,7 +287,7 @@ The `friendlyName` contains a character that can't be in a file name, most often
 <details>
 <summary>Install fails with <code>Error: 27</code></summary>
 
-An app with the same `appName` is already installed, but with different vendor details, for example after you set `VENDOR` or `VENDOR_ID`. The camera won't replace an app with one from another vendor. Remove the old one first, then install again:
+An app with the same `appName` is already installed, but with different vendor details: for example after you set `VENDOR` or `VENDOR_ID`, or when the signed package from the releases page is installed. The camera won't replace an app with one from another vendor. Remove the old one first, then install again:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -310,14 +312,14 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_a
 <details>
 <summary>Install fails on AXIS OS 13</summary>
 
-Either Developer Mode is not installed, or the app's `vendorId` doesn't match it. Check `https://<camera address>/developer_mode/index.html`, put the `vendorId` (and the `vendor` name) it shows in `camera.env` as `export VENDOR_ID=...` and `export VENDOR='...'`, run `source camera.env` and build again.
+Either Developer Mode is not installed, or the app's `vendorId` doesn't match it. Check `https://<camera address>/developer_mode/index.html`, put the `vendorId` (and the `vendor` name) it shows in `camera.env` as `export VENDOR_ID=...` and `export VENDOR='...'`, run `source ~/acap/Axis_ACAP_Tutorials/camera.env` and build again.
 
 </details>
 
 <details>
-<summary>Install fails on AXIS OS 11 or 12</summary>
+<summary>Install fails on AXIS OS 12</summary>
 
-Make sure **Apps -> Allow unsigned apps** is on. If it is, check the architecture: an `aarch64` package can't be installed on an `armv7hf` camera. `cam.sh info` tells you which one you have.
+Make sure **Apps -> Allow unsigned apps** is on, and check the AXIS OS version with `cam.sh info`: the lessons are tested on 12.10 and newer. If both are fine, check the architecture: an `aarch64` package can't be installed on an `armv7hf` camera. `cam.sh info` tells you which one you have.
 
 </details>
 
