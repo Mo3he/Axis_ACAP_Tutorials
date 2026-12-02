@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "tut_events",
+      "friendlyName": "Tutorial Events",
+      "vendor": "moshe@mohome.net",
+      "vendorId": "70ee172dd9",
+      "vendorUrl": "https://github.com/Mo3he/Axis_ACAP_Tutorials",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Switch",
+          "default": "no",
+          "type": "bool:no,yes"
+        },
+        {
+          "name": "HeartbeatSeconds",
+          "default": "60",
+          "type": "int:min=0;max=3600"
+        }
+      ]
+    }
+  }
+}

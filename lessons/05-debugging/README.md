@@ -1,0 +1,217 @@
+---
+title: Debugging
+summary: Learn to read an app's log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.
+time: 40 minutes
+needs: Lesson 2
+code: yes
+---
+
+# Lesson 5: Debugging
+
+## What you'll learn
+
+- How to read the app log, including what the **system** says about your app
+- Log levels, and how to add a "verbose" mode that shows extra detail on demand
+- The three ways an app fails, crash, error exit and hang, and the **signature** each leaves in the log
+- How `runMode: respawn` affects a crashing app, and why a crash loop is easy to miss
+- Where to go next for step-by-step debugging with gdb
+
+## The idea
+
+Your app runs on a device with no screen and no debugger attached. Most of the time, **the log is all you have**. The good news: when you know what to look for, the log tells you a lot more than your own `syslog` lines. The kernel and **systemd**, the service manager that starts and stops apps, report every crash and restart.
+
+This lesson's app has a setting called **Bug** that switches on a real bug. You'll switch each one on, read what happens, and learn to recognize it.
+
+## Build, install and run
+
+```sh
+./build.sh 05-debugging
+tools/cam.sh install out/Tutorial_Debugging_1_0_0_aarch64.eap
+tools/cam.sh start tut_debug
+tools/cam.sh follow tut_debug
+```
+
+```text
+tut_debug[3096357]: Started (pid 3096357)
+tut_debug[3096357]: Heartbeat 1: inside is 21 C
+tut_debug[3096357]: Heartbeat 2: outside is 4 C
+```
+
+Keep `follow` running in one terminal, and change settings from a second one. (Remember to set `CAM`, `CAM_USER` and `CAM_PASS` there too.)
+
+> [!TIP]
+> `tools/cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.
+
+## Log levels and a verbose mode
+
+The app logs a `LOG_DEBUG` line every tick, but you haven't seen any. Turn on the **Verbose** setting:
+
+```sh
+tools/cam.sh set tut_debug Verbose yes
+```
+
+```text
+tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
+tut_debug[3096357]: Heartbeat 7: inside is 21 C
+```
+
+The code uses `setlogmask` to drop messages below a chosen level before they're sent:
+
+```c
+setlogmask(verbose ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));
+```
+
+Use the levels consistently and the log stays readable:
+
+| Level | Use it for |
+| --- | --- |
+| `LOG_ERR` | Something failed and the app can't do its job |
+| `LOG_WARNING` | Something is wrong, but the app carries on |
+| `LOG_INFO` | Important, normal events: started, connected, settings changed |
+| `LOG_DEBUG` | Detail you only want while hunting a problem |
+
+Switch Verbose off again before you continue: `tools/cam.sh set tut_debug Verbose no`.
+
+## Bug 1: the crash
+
+```sh
+tools/cam.sh set tut_debug Bug crash
+```
+
+```text
+tut_debug[3090731]: Looking up the 'garage' sensor...
+kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
+dbg-cgi[1560]: Core dump ID: Axis-P3288_1796196897_3090731.core
+systemd[1]: sdktut_debug.service: Main process exited, code=dumped, status=11/SEGV
+systemd[1]: sdktut_debug.service: Failed with result 'core-dump'.
+systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 6.
+tut_debug[3090758]: Started (pid 3090758)
+tut_debug[3090758]: Looking up the 'garage' sensor...
+kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
+```
+
+How to read it:
+
+- **`fatal signal 11`** and **`status=11/SEGV`**: a *segmentation fault*. The program touched memory it doesn't own, almost always a `NULL` pointer or a pointer to freed memory.
+- **`Core dump ID`**: the camera saved a snapshot of the crashed program (a *core dump*). Axis support can use it, and you can open it with gdb (see the end of this lesson).
+- **`Scheduled restart job, restart counter is at 6`**: because the app uses `runMode: respawn`, systemd restarts it. It crashes again, and again. This is a **crash loop**.
+- **The process ID changes** every time (`3090731`, `3090758`, ...). In a healthy app it stays the same.
+
+> [!WARNING]
+> **A crash loop can look like a working app.** The Apps page may still show **Running**, because the app is restarted within a second. If something seems off, check the log for a climbing restart counter or a changing process ID.
+
+### Find the line
+
+The last line the app logged before crashing was `Looking up the 'garage' sensor...`. That narrows it down to the code right after it:
+
+```c
+syslog(LOG_INFO, "Looking up the 'garage' sensor...");
+Sensor* sensor = find_sensor("garage");
+syslog(LOG_INFO, "Garage is %d C", sensor->celsius);
+```
+
+`find_sensor` returns `NULL` for a sensor it doesn't know, and the next line reads `sensor->celsius` through it. **Fix:** check the result before using it.
+
+```c
+Sensor* sensor = find_sensor("garage");
+if (!sensor) {
+    syslog(LOG_WARNING, "No sensor called 'garage'");
+} else {
+    syslog(LOG_INFO, "Garage is %d C", sensor->celsius);
+}
+```
+
+This is the most common way to find a bug on a device: **log before and after the risky part, then read where the log stops.**
+
+## Bug 2: the error exit
+
+```sh
+tools/cam.sh set tut_debug Bug exit
+```
+
+```text
+tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
+systemd[1]: sdktut_debug.service: Main process exited, code=exited, status=1/FAILURE
+systemd[1]: sdktut_debug.service: Failed with result 'exit-code'.
+systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 14.
+```
+
+`code=exited, status=1/FAILURE` means the app ended *on purpose* by returning or calling `exit()` with a non-zero code. Unlike a crash, the app had a chance to say why, so the line just before it is the answer. **Always log the reason before exiting with an error.**
+
+## Bug 3: the hang
+
+```sh
+tools/cam.sh set tut_debug Bug stuck
+```
+
+```text
+tut_debug[3093412]: Entering a loop that never ends...
+```
+
+Then nothing. No crash, no restart. The Apps page still says **Running**. Now try to change a setting:
+
+```sh
+tools/cam.sh set tut_debug Bug none
+```
+
+```text
+parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
+  string:'root.Tut_debug.Bug' string:'none' : Did not receive a reply.
+```
+
+That's the clue. The camera's parameter service tried to tell the app about the change and got no answer, because the app's **main loop is stuck** and can't process anything: not timers, not settings, not web requests, not even the request to stop.
+
+Restart it:
+
+```sh
+tools/cam.sh restart tut_debug
+```
+
+It takes about **40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
+
+How hangs happen in real apps:
+
+- A loop whose exit condition is never met
+- A blocking call (a network read, a file on a missing share) without a timeout
+- Calling `ax_parameter_*` from inside a parameter callback (the deadlock from [lesson 2](../02-parameters/README.md))
+- Doing heavy work inside a main loop callback. Even if it finishes eventually, everything else waits.
+
+> [!TIP]
+> A regular `LOG_DEBUG` "tick" line, like this app's, makes hangs obvious: when the ticks stop, the main loop is stuck.
+
+Set the bug back to normal before you leave: `tools/cam.sh set tut_debug Bug none` and `tools/cam.sh restart tut_debug`.
+
+## Going further: gdb
+
+When the log isn't enough, you can attach a debugger to the app **on the camera** and step through the code line by line. This needs:
+
+- **Developer Mode** on AXIS OS 13 (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)). It creates an SSH account for each of your apps, named `acap-<appName>`, for example `acap-tut_debug`. Give it a password under **System -> Accounts -> SSH accounts**.
+- A `gdbserver` built for the camera, running next to your app, and gdb on your computer.
+
+The official [remote debug example](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example) walks through it step by step, including how to build `gdbserver` and connect from VS Code. This lesson's `Makefile` already builds with `-g`, so gdb can show source lines.
+
+## Try it yourself
+
+1. **Fix bug 1** as shown above, rebuild and check that `Bug crash` now logs a warning instead of crashing.
+2. **Make the hang visible.** Add a timer that logs a `LOG_WARNING` if no tick has happened for 10 seconds. Does it work? (Hint: think about which thread runs that timer.)
+3. **Crash on purpose, differently.** Add a fourth bug that writes past the end of an array: `char name[4]; strcpy(name, "garage");`. Does it always crash? What does that tell you about memory bugs?
+
+## If something goes wrong
+
+<details>
+<summary><code>tools/cam.sh set</code> hangs for a long time</summary>
+
+That happens when the app is stuck (bug 3): the camera waits for the app to answer before giving up. Restart the app.
+
+</details>
+
+<details>
+<summary>The log shows <code>Last message '...' repeated 1 times, suppressed by syslog-ng</code></summary>
+
+The system log merges identical lines that arrive in a burst. It's harmless, but it means a line may appear fewer times than your app logged it.
+
+</details>
+
+## Next
+
+That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** on the [start page](../../README.md) and build something real.

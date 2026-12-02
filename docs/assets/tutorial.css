@@ -1,0 +1,430 @@
+/* Lesson pages. Builds on base.css (the shared axis.mohome.net look). */
+
+/* "Learn" category colors */
+:root {
+  --c: #4ade80;
+  --hero: radial-gradient(ellipse at 92% 10%, #22a55b 0, transparent 62%),
+    linear-gradient(120deg, #06291a, #0b5c36 65%, #12804b);
+  --hl: #c9f7dc;
+  --ink: #0b4a2c;
+}
+[data-theme="light"] {
+  --c: #15803d;
+}
+
+/* Lesson hero */
+.lesson-hero {
+  padding: clamp(1rem, 4vw, 2.5rem) 0 clamp(1.75rem, 4vw, 2.75rem);
+}
+.lesson-hero h1 {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+.lesson-hero p {
+  color: #d7f5e3;
+  max-width: 68ch;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.facts > * {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+/* Layout: lesson list on the left, text on the right */
+main.lesson {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-top: 2rem;
+}
+.lesson-nav {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  font-size: 0.92rem;
+}
+.lesson-nav .track-home {
+  display: block;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+}
+.lesson-nav ol {
+  list-style: none;
+  display: grid;
+  gap: 0.15rem;
+}
+.lesson-nav a {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  color: var(--muted);
+}
+.lesson-nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.lesson-nav a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--c);
+}
+.num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--c);
+}
+
+/* Readable text */
+.prose {
+  max-width: 50rem;
+  min-width: 0;
+}
+.prose.wide {
+  max-width: 56rem;
+  padding-top: 2rem;
+}
+.prose h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  margin: 2.5rem 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.prose h2::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 1.4rem;
+  border-radius: 0.3rem;
+  background: var(--c);
+}
+.prose h3 {
+  font-size: 1.2rem;
+  margin: 1.75rem 0 0.5rem;
+}
+.prose h4 {
+  margin: 1.25rem 0 0.4rem;
+}
+.prose .anchor {
+  order: 9;
+  opacity: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+.prose h2:hover .anchor,
+.prose h3:hover .anchor {
+  opacity: 1;
+}
+.prose h3 .anchor,
+.prose h4 .anchor {
+  margin-right: 0.4rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose table,
+.prose figure,
+.prose .code,
+.prose .callout,
+.prose .tabs,
+.prose details {
+  margin: 0 0 1rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+}
+.prose li {
+  margin: 0.25rem 0;
+}
+.prose a {
+  text-decoration: underline;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.prose th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.prose figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+.prose figcaption {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 0.4rem;
+}
+.prose details {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.prose summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.prose details[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+/* Code blocks with a copy button */
+.code {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+.code pre {
+  overflow-x: auto;
+  padding: 1rem 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.code pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+.code .lang {
+  position: absolute;
+  top: 0.35rem;
+  right: 4.4rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.code .copy {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.4rem;
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.code .copy:hover {
+  color: var(--text);
+}
+
+/* Callouts: > [!NOTE] in Markdown */
+.callout {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.callout > strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.callout p:last-child {
+  margin-bottom: 0;
+}
+.callout.tip {
+  border-left-color: var(--c);
+}
+.callout.warning,
+.callout.caution {
+  border-left-color: var(--amber);
+}
+.callout.important {
+  border-left-color: #a855f7;
+}
+
+/* Tabs: <!-- tabs:os --> in Markdown */
+.tabs {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.tab-list button {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab-list button[aria-selected="true"] {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 700;
+}
+.tab-panel {
+  padding: 1rem 1rem 0.1rem;
+}
+.tab-panel .code {
+  background: var(--bg);
+}
+
+/* Previous / next */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3rem;
+  max-width: none;
+  padding: 0;
+}
+.pager a {
+  display: block;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pager a:hover {
+  border-color: var(--c);
+}
+.pager small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.pager .next {
+  text-align: right;
+}
+
+/* Landing page */
+.landing .path {
+  padding-top: 2.5rem;
+}
+.landing .path h2 {
+  font-size: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.landing .path h2::before {
+  content: "";
+  width: 0.7rem;
+  height: 1.6rem;
+  border-radius: 0.3rem;
+  background: var(--c);
+}
+.lesson-cards,
+.track-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.lesson-cards a,
+.track-cards a,
+.track-cards .soon > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--c);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.lesson-cards a:hover,
+.track-cards a:hover {
+  transform: translateY(-3px);
+  border-color: var(--c);
+}
+.lesson-cards span:not(.num),
+.track-cards span {
+  color: var(--muted);
+}
+.lesson-cards small,
+.track-cards small {
+  margin-top: auto;
+  color: var(--c);
+  font-weight: 700;
+}
+.track-cards .soon > div {
+  opacity: 0.65;
+  border-top-color: var(--border);
+}
+
+@media (max-width: 860px) {
+  main.lesson {
+    grid-template-columns: 1fr;
+  }
+  .lesson-nav {
+    position: static;
+    max-height: none;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-cards a,
+  .track-cards a {
+    transition: none;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "repo": "Mo3he/Axis_ACAP_Tutorials",
+  "hub": { "repo": "Mo3he/Axis_ACAP_Tutorials" },
+  "title": "Learn ACAP: build your own apps for Axis cameras",
+  "shortTitle": "ACAP Foundations",
+  "kicker": "Learn ACAP · Free tutorials",
+  "heroTitle": "Build your own apps for <span>Axis cameras</span>",
+  "description": "Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.",
+  "startButton": "Start here: set up your computer",
+  "lessonsHeading": "Foundations: everyone starts here",
+  "tracksHeading": "Then pick a track",
+  "tracks": [
+    {
+      "title": "Computer vision",
+      "summary": "Read video frames, run AI models on the camera's accelerator, detect objects, act on what you see, and train your own model.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/",
+      "status": "soon"
+    },
+    {
+      "title": "IoT and integrations",
+      "summary": "Send camera data to MQTT and Home Assistant, take commands back, and build a REST API with a live dashboard.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/",
+      "status": "soon"
+    },
+    {
+      "title": "Overlays and video",
+      "summary": "Draw text and graphics on the live video: clocks, sensor values, and the boxes from your object detector.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/",
+      "status": "soon"
+    }
+  ]
+}

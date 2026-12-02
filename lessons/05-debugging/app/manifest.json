@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "tut_debug",
+      "friendlyName": "Tutorial Debugging",
+      "vendor": "moshe@mohome.net",
+      "vendorId": "70ee172dd9",
+      "vendorUrl": "https://github.com/Mo3he/Axis_ACAP_Tutorials",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Bug",
+          "default": "none",
+          "type": "enum:none|No bug,crash|Crash (segmentation fault),exit|Exit with an error,stuck|Stop responding"
+        },
+        {
+          "name": "Verbose",
+          "default": "no",
+          "type": "bool:no,yes"
+        }
+      ]
+    }
+  }
+}

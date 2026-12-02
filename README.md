@@ -1,0 +1,135 @@
+# ACAP Tutorials for Axis Cameras
+
+[![Build](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml/badge.svg)](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml)
+[![License](https://img.shields.io/github/license/Mo3he/Axis_ACAP_Tutorials?style=flat)](LICENSE)
+[![Super-Linter](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/super-linter.yml/badge.svg)](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/super-linter.yml)
+[![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
+
+Hands-on tutorials for [ACAP](https://developer.axis.com/acap/), the platform for apps that run on Axis cameras and other Axis devices. Start from zero, build real apps in C, and run them on your own camera, on Windows, Linux or macOS with Docker or Podman.
+
+**[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorials/)**
+
+-----
+> **Disclaimer:** Independent, community-developed tutorials. Not an official
+> Axis product and not affiliated with, endorsed by, or supported by Axis
+> Communications AB. Use at your own risk.
+
+## Overview
+
+This repository is the starting point of a series. It holds the **foundations**, the skills every ACAP needs, and the website that ties the series together. Each lesson is a small, complete app with a step-by-step guide:
+
+| Lesson | You learn to |
+| --- | --- |
+| [0. Set up your computer and camera](lessons/00-setup/README.md) | Install Docker or Podman, get the code, allow your own apps (including AXIS OS 13 Developer Mode) |
+| [1. Your first app](lessons/01-hello/README.md) | Build, install, start and read the log; list the camera's AI devices |
+| [2. Settings with parameters](lessons/02-parameters/README.md) | Declare settings, read them, react to changes; use a GLib main loop |
+| [3. Events the camera can act on](lessons/03-events/README.md) | Send stateful and stateless events and use them in the camera's rules |
+| [4. A web page for your app](lessons/04-web-ui/README.md) | Serve a page and an API through the camera's authenticated reverse proxy |
+| [5. Debugging](lessons/05-debugging/README.md) | Recognize crashes, error exits and hangs in the log, and track them down |
+
+After the foundations, pick a **track**, each in its own repository:
+
+| Track | Topics |
+| --- | --- |
+| [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) (coming soon) | Video frames, AI models on the accelerator, object detection, acting on detections, training your own YOLOv5 model |
+| [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) (coming soon) | MQTT, Home Assistant, commands, REST API and dashboard |
+| [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) (coming soon) | Text and graphics on the live video, drawing detections |
+
+## Compatibility
+
+| | |
+| --- | --- |
+| AXIS OS | 12.10 and newer. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. |
+| Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh ...`) |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11 |
+| Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
+
+## Installation
+
+Follow [lesson 0](lessons/00-setup/README.md), then build any lesson:
+
+```sh
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
+cd Axis_ACAP_Tutorials
+./build.sh 01-hello
+tools/cam.sh install out/Tutorial_Hello_1_0_0_aarch64.eap
+```
+
+Signed, ready-to-install packages of every lesson are published on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases), for trying a lesson before building it.
+
+## Configuration
+
+Each lesson app is configured through its own settings in the camera's web interface (**Apps -> (app) -> Settings**) or with `tools/cam.sh set`. The lesson pages describe every setting.
+
+The tools read these environment variables:
+
+| Variable | Used by | Meaning |
+| --- | --- | --- |
+| `CAM` | `tools/cam.sh`, screenshots | Camera address |
+| `CAM_USER`, `CAM_PASS` | `tools/cam.sh`, screenshots | Administrator account |
+| `CAM_SCHEME` | `tools/cam.sh`, screenshots | `http` (default) or `https` |
+| `CAM_INSECURE` | `tools/cam.sh` | `1` accepts a self-signed HTTPS certificate |
+| `RUNTIME` | `build.sh` | Force `docker` or `podman` |
+| `ARCH` | `build.sh` | `aarch64` (default) or `armv7hf` |
+| `VENDOR_ID` | `build.sh` | Your Developer Mode vendor ID (AXIS OS 13) |
+
+## Ports & security
+
+The lesson apps open **no network ports**. Lesson 4's web server listens on `127.0.0.1:2300` only and is reached through the camera's reverse proxy, which requires an administrator login. All apps run as the camera's unprivileged app user, never as root.
+
+`tools/cam.sh` sends the camera password to the camera only. Prefer HTTPS (`CAM_SCHEME=https`) on networks you don't control.
+
+## How it works
+
+```text
+Axis_ACAP_Tutorials/
+├── build.sh              build a lesson with Docker or Podman into ./out
+├── lessons/NN-name/
+│   ├── README.md         the lesson text (also rendered on the website)
+│   ├── Dockerfile        how to build the app with the ACAP Native SDK
+│   ├── app/              manifest.json, Makefile, C code, web files
+│   └── images/           WebP screenshots used by the lesson
+├── tools/
+│   ├── cam.sh            install, start, stop, logs and settings over VAPIX
+│   ├── build-site.mjs    builds the website in docs/ from the lesson READMEs
+│   └── screenshots.mjs   captures the camera screenshots, straight to WebP
+├── site/                 website config, start page and styles
+└── docs/                 the generated website (served at axis.mohome.net)
+```
+
+## Build from source
+
+```sh
+./build.sh all                 # every lesson
+./build.sh 03-events           # one lesson
+RUNTIME=podman ./build.sh all  # force Podman
+```
+
+### Website
+
+The website is generated from the lesson READMEs. After editing a lesson:
+
+```sh
+npm ci
+npm run site
+```
+
+Commit the regenerated `docs/` together with the change. To refresh the screenshots, install the lesson apps on a camera and run `npm run screenshots` with `CAM`, `CAM_USER` and `CAM_PASS` set.
+
+### CI
+
+GitHub Actions builds every lesson, checks that `docs/` matches the Markdown, and that lesson images are WebP. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a lesson or a new track.
+
+## Links
+
+- Tutorials website: <https://axis.mohome.net/Axis_ACAP_Tutorials/>
+- ACAP documentation: <https://developer.axis.com/acap/>
+- ACAP Native SDK examples: <https://github.com/AxisCommunications/acap-native-sdk-examples>
+- ACAP Developer Mode: <https://www.axis.com/support/acap-developer-mode>
+- More Axis projects: <https://axis.mohome.net/>
+- Axis Communications: <https://www.axis.com/>
+
+## License
+
+The code and text in this repository are licensed under BSD 3-Clause (see [LICENSE](LICENSE)). Third-party components used to build and run the lessons are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

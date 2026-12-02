@@ -1,0 +1,176 @@
+---
+title: A web page for your app
+summary: Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera's login.
+time: 40 minutes
+needs: Lesson 2
+code: yes
+---
+
+# Lesson 4: A web page for your app
+
+## What you'll learn
+
+- How the camera serves your app's static files (HTML, JavaScript, CSS)
+- How to add a live **API** to your app with the camera's **reverse proxy**, so the camera handles login and HTTPS for you
+- How the page and the app talk to each other with `fetch` and JSON
+- Why your app should never open a port to the network itself
+
+## The idea
+
+Parameters (lesson 2) get you a settings form for free. When you want more, like live status, buttons, charts or a custom layout, your app ships its own web page.
+
+That takes two pieces:
+
+```text
+ Browser                         Camera
+ ───────                         ──────────────────────────────────────────
+ /local/tut_webui/index.html ──> camera web server ──> app/html/index.html  (static file)
+
+ /local/tut_webui/api/status ──> camera web server ──> checks login (admin)
+                                                    └─> 127.0.0.1:2300/api/status
+                                                          (your app answers with JSON)
+```
+
+1. **Static files** in `app/html/` are served by the camera itself. The manifest's `settingPage` makes the app's **Open** button point at `index.html`.
+2. **The API** is a tiny web server inside your app, listening only on `127.0.0.1` (the camera itself). The camera's **reverse proxy** forwards `/local/tut_webui/api/...` to it, **but only after the user has logged in** with the right access level.
+
+```json
+"configuration": {
+  "settingPage": "index.html",
+  "reverseProxy": [
+    { "apiPath": "api", "target": "http://localhost:2300", "access": "admin" }
+  ]
+}
+```
+
+> [!IMPORTANT]
+> **Listen on 127.0.0.1, never on all interfaces.** Because your server is only reachable through the camera's proxy, you get the camera's login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn't.
+
+## Build, install and run
+
+```sh
+./build.sh 04-web-ui
+tools/cam.sh install out/Tutorial_Web_UI_1_0_0_aarch64.eap
+tools/cam.sh start tut_webui
+```
+
+Now go to **Apps** on the camera's web page and click **Open** on **Tutorial Web UI**. The **Open** button is there because the manifest has a `settingPage`.
+
+![Tutorial Web UI in the Apps list, running, with an Open button](images/app-card.webp)
+
+## What you should see
+
+A small page with the app's uptime, a click counter and its message.
+
+![The Tutorial Web UI page showing uptime, two clicks and the message, with Click me and Save buttons](images/page.webp)
+ Click **Click me** and the counter goes up; type a new message and click **Save**. The page refreshes itself every two seconds.
+
+Try the API directly, too:
+
+```sh
+curl --digest -u "$CAM_USER:$CAM_PASS" "http://$CAM/local/tut_webui/api/status"
+curl --digest -u "$CAM_USER:$CAM_PASS" -X POST "http://$CAM/local/tut_webui/api/click"
+curl --digest -u "$CAM_USER:$CAM_PASS" -X POST --data 'Saved from curl' "http://$CAM/local/tut_webui/api/message"
+```
+
+```text
+{"uptime": 3, "clicks": 0, "message": "Hello from the web UI lesson"}
+{"uptime": 3, "clicks": 1, "message": "Hello from the web UI lesson"}
+{"ok": true}
+```
+
+And without logging in:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' "http://$CAM/local/tut_webui/api/status"
+```
+
+```text
+401
+```
+
+The camera refused the request before it ever reached your app. That's the reverse proxy doing its job.
+
+## How the code works
+
+### The page
+
+[`app/html/index.html`](app/html/index.html) is plain HTML and JavaScript, with no framework. The important detail is that it uses **relative** URLs:
+
+```js
+const response = await fetch("api/" + path, options);
+```
+
+The page lives at `/local/tut_webui/index.html`, so `api/status` resolves to `/local/tut_webui/api/status`, which the camera forwards to the app. The browser already has the login session, so `fetch` needs no credentials.
+
+### The server
+
+[`app/main.c`](app/main.c) uses GLib's `GSocketService`, which plugs into the same main loop as the timers and callbacks from lesson 2:
+
+```c
+GSocketService* service = g_socket_service_new();
+GInetAddress* loopback  = g_inet_address_new_loopback(G_SOCKET_FAMILY_IPV4);
+GSocketAddress* address = g_inet_socket_address_new(loopback, PORT);
+g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE_STREAM,
+                              G_SOCKET_PROTOCOL_TCP, NULL, NULL, &error);
+g_signal_connect(service, "incoming", G_CALLBACK(on_request), &app);
+g_socket_service_start(service);
+```
+
+For each connection, `on_request` reads the request, looks at the method and path, and writes a response:
+
+```c
+if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/status")) {
+    send_status(app, out);
+} else if (g_str_equal(method, "POST") && g_str_has_suffix(path, "/click")) {
+    app->clicks++;
+    send_status(app, out);
+}
+```
+
+Matching on the *end* of the path keeps it working whatever prefix the proxy forwards.
+
+> [!NOTE]
+> This hand-written server is deliberately small so you can read all of it. It handles one short request at a time, which is plenty for a settings page. For bigger APIs, use an HTTP library; the official examples use [CivetWeb](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server).
+
+### Saving a message as a parameter
+
+`save_message` stores the text with `ax_parameter_set`, so it survives restarts and also shows up in the regular **Settings** form. It replaces line breaks with spaces first, because a parameter with a line break makes the next app upgrade fail.
+
+### Building JSON safely
+
+`json_string()` escapes quotes, backslashes and control characters. Never paste user text straight into JSON, or one `"` in a message breaks your page.
+
+## Try it yourself
+
+1. **A reset button.** Add `POST api/reset`, which sets `clicks` back to 0, and a button for it on the page.
+2. **Show the camera's time.** Add the current time to `api/status` with `g_date_time_new_now_local()` and `g_date_time_format()`, and show it on the page.
+3. **Operator access.** Change `"access": "admin"` to `"operator"` and log in with an operator account. What can that user do now? Which access level would you choose for a page that only *shows* data?
+4. **Dark mode.** The page already follows the computer's light or dark preference with `prefers-color-scheme`. Change the colors to match your taste.
+
+## If something goes wrong
+
+<details>
+<summary>The page says "The app did not answer: 503"</summary>
+
+The camera couldn't reach your app on port 2300. Check that the app is running, and look for `Could not listen on 127.0.0.1:2300` in its log: another app may already use that port. Pick a different port in both `main.c` and the manifest.
+
+</details>
+
+<details>
+<summary>The page shows, but the API returns 404</summary>
+
+The `apiPath` in the manifest and the path in `fetch` must match (`api` here). Check also that the app handles the path: it answers `404 not found` for anything else.
+
+</details>
+
+<details>
+<summary>There's no Open button</summary>
+
+`settingPage` must name a file that exists in `app/html/`. Rebuild after adding it.
+
+</details>
+
+## Next
+
+Your app now has everything a real product needs: settings, events and a web interface. The last foundations lesson, [lesson 5](../05-debugging/README.md), is about what to do when it doesn't work.

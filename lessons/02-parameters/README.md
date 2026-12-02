@@ -1,0 +1,186 @@
+---
+title: Settings with parameters
+summary: Give your app settings that people can change in the camera's web page, and react to changes while the app runs.
+time: 30 minutes
+needs: Lesson 1
+code: yes
+---
+
+# Lesson 2: Settings with parameters
+
+## What you'll learn
+
+- How to declare settings in `manifest.json` so the camera stores them and shows them in the web interface
+- How to read them from C with the **axparameter** library
+- How to react the moment someone changes a setting, without restarting the app
+- How to run code on a timer with a **GLib main loop**, the backbone of almost every ACAP
+
+## The idea
+
+Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP **parameters** handle this for you. You list them in the manifest; the camera stores their values, survives reboots and upgrades with them, shows them in the web interface, and lets scripts change them through the camera's API.
+
+This lesson's app logs a message on a timer. It has three settings:
+
+```json
+"paramConfig": [
+  { "name": "Enabled", "default": "yes", "type": "bool:no,yes" },
+  { "name": "Message", "default": "Hello from parameters", "type": "string" },
+  { "name": "IntervalSeconds", "default": "10", "type": "int:min=1;max=3600" }
+]
+```
+
+The `type` controls both what's allowed and how the web interface shows the setting: `bool` becomes a checkbox, `int` a number field with its limits, `string` a text box. The form also splits the name into words, so `IntervalSeconds` is shown as "Interval seconds". Other types include `enum` (a drop-down, used in lesson 5) and `password`, which hides its value.
+
+## Build, install and run
+
+```sh
+./build.sh 02-parameters
+tools/cam.sh install out/Tutorial_Parameters_1_0_0_aarch64.eap
+tools/cam.sh start tut_params
+tools/cam.sh logs tut_params
+```
+
+```text
+tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
+tut_params[3066912]: Hello from parameters
+tut_params[3066912]: Hello from parameters
+```
+
+This app's manifest uses `"runMode": "respawn"`, so it keeps running until you stop it.
+
+## Change a setting while it runs
+
+<!-- tabs:install -->
+### Command line
+
+```sh
+tools/cam.sh params tut_params
+tools/cam.sh set tut_params IntervalSeconds 2
+tools/cam.sh set tut_params Message 'Changed from cam.sh'
+tools/cam.sh follow tut_params
+```
+
+`follow` keeps printing new log lines. Press **Ctrl+C** to stop watching.
+
+### Web page
+
+1. Go to **Apps** and open the menu of **Tutorial Parameters**.
+2. Choose **Settings**. The camera built this form from your `paramConfig`; you didn't write any HTML.
+
+   ![The Settings dialog for Tutorial Parameters with Enabled, Interval seconds and Message](images/settings.webp)
+
+3. Change **Message** and **IntervalSeconds**, and save.
+4. Open the **App log** from the same menu.
+<!-- /tabs -->
+
+## What you should see
+
+```text
+tut_params[3066912]: root.Tut_params.IntervalSeconds changed to '2'
+tut_params[3066912]: root.Tut_params.Message changed to 'Changed from cam.sh'
+tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=2 Message='Changed from cam.sh'
+tut_params[3066912]: Changed from cam.sh
+tut_params[3066912]: Changed from cam.sh
+```
+
+The app picked up the new values immediately, without restarting: the process ID stays the same.
+
+> [!NOTE]
+> Look at the full parameter name: **`root.Tut_params.Message`**. The camera keeps every app's settings in a group named after the `appName`, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; `param.cgi` accepts it in any case.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c). It has three parts.
+
+### 1. Open the parameters
+
+```c
+app.params = ax_parameter_new(APP_NAME, &error);
+```
+
+Passing the app's own name lets you use short names like `"Message"` instead of the full `root.Tut_params.Message`.
+
+Reading a value always gives you a **string**, which you convert yourself:
+
+```c
+gchar* value = NULL;
+ax_parameter_get(app->params, "IntervalSeconds", &value, &error);
+app->interval = CLAMP(atoi(value), 1, 3600);
+g_free(value);
+```
+
+`ax_parameter_get` allocates the string; free it with `g_free` when you're done. `CLAMP` keeps the number in a safe range even if someone bypasses the limits.
+
+### 2. Run things on a timer with a main loop
+
+Instead of a `while` loop with `sleep`, the app hands control to a **GLib main loop**:
+
+```c
+GMainLoop* loop = g_main_loop_new(NULL, FALSE);
+g_main_loop_run(loop);
+```
+
+The loop waits, and calls your functions when something happens: a timer fires, a setting changes, a network request arrives, a signal asks the app to stop. The timer is one line:
+
+```c
+app->timer = g_timeout_add_seconds(app->interval, on_tick, app);
+```
+
+`on_tick` runs every `interval` seconds for as long as it returns `G_SOURCE_CONTINUE`. To change the interval, the app removes the old timer with `g_source_remove` and adds a new one.
+
+Almost every ACAP is built this way: set things up, register callbacks, run the main loop. Lessons 3 and 4 add events and a web server to the same loop.
+
+### 3. React to changes
+
+```c
+ax_parameter_register_callback(app.params, "Message", on_param_changed, &app, &error);
+```
+
+The camera calls `on_param_changed` whenever `Message` changes. There's one important rule:
+
+> [!WARNING]
+> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs on axparameter's own thread, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_idle_add`:
+
+```c
+static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
+    App* app = user_data;
+    if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
+        g_idle_add(apply_settings, app);
+    }
+}
+```
+
+`g_idle_add` runs `apply_settings` on the main loop as soon as it's free. The `apply_pending` flag makes sure that when several settings change at once, which happens when you save the web form, the app applies them once instead of three times.
+
+## Try it yourself
+
+1. **Add a setting.** Add `{ "name": "Prefix", "default": "[tut]", "type": "string" }` to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.
+2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. What does the web form look like now?
+3. **Watch what happens on upgrade.** Change `Message`, then reinstall the *same* package. Does your value survive? Now change the `default` in the manifest and reinstall. Which value wins?
+
+## If something goes wrong
+
+<details>
+<summary>The app freezes after a setting changes</summary>
+
+The callback probably calls `ax_parameter_get` or another `ax_parameter_*` function directly. Move that work into a function scheduled with `g_idle_add`, as above.
+
+</details>
+
+<details>
+<summary><code>tools/cam.sh set</code> takes a long time</summary>
+
+Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.
+
+</details>
+
+<details>
+<summary>A setting with a line break breaks the next install</summary>
+
+AXIS OS lets you *store* a line break in a parameter, but can't read it back when the app is reinstalled, so the upgrade fails. If your app saves user text into a parameter (lesson 4 does), strip line breaks first.
+
+</details>
+
+## Next
+
+Your app can be configured. In [lesson 3](../03-events/README.md) it learns to **tell the camera** when something happens, so the camera's built-in rules can react.

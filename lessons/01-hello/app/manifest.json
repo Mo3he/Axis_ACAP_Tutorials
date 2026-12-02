@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "tut_hello",
+      "friendlyName": "Tutorial Hello",
+      "vendor": "moshe@mohome.net",
+      "vendorId": "70ee172dd9",
+      "vendorUrl": "https://github.com/Mo3he/Axis_ACAP_Tutorials",
+      "version": "1.0.0",
+      "runMode": "never",
+      "compatibleOsVersions": [{ "min": "12.10.68", "max": "13" }]
+    }
+  }
+}

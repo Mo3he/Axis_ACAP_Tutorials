@@ -1,0 +1,166 @@
+---
+title: Events the camera can act on
+summary: Send your own events, then use the camera's built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.
+time: 40 minutes
+needs: Lesson 2
+code: yes
+---
+
+# Lesson 3: Events the camera can act on
+
+## What you'll learn
+
+- What events are, and why they're the most useful thing an app can send
+- The difference between **stateful** events (on/off) and **stateless** events (a pulse)
+- How to declare and send events with the **axevent** library
+- How to use them in the camera's **rules** to show text on the video, publish MQTT, record, and more
+
+## The idea
+
+Axis devices are built around **events**. Motion is detected, a door opens, a schedule starts, an input goes high: each is an event. **Rules** connect them to **actions**: when *this* happens, do *that*.
+
+When your app declares its own events, they appear in the same rule editor as the built-in ones. Anything the camera can already do, such as record video, send an email, publish to MQTT, call a webhook, switch an output, or show text on the video, your app can now trigger. That's often all an app needs to do: detect something, then send an event.
+
+This lesson's app sends two events:
+
+| Event | Kind | When |
+| --- | --- | --- |
+| **Switch** | Stateful | Follows the app's `Switch` setting: on or off. Rules can act *while* it's on. |
+| **Heartbeat** | Stateless | Every `HeartbeatSeconds`, with a counter. Rules act *once per pulse*. |
+
+> [!TIP]
+> **Which kind should I use?** If it has a *state* that lasts (a door is open, a person is in the zone, a temperature is too high), use a **stateful** event. If it's a moment (a button was pressed, a car crossed a line, a barcode was read), use a **stateless** event.
+
+## Build, install and run
+
+```sh
+./build.sh 03-events
+tools/cam.sh install out/Tutorial_Events_1_0_0_aarch64.eap
+tools/cam.sh start tut_events
+tools/cam.sh set tut_events HeartbeatSeconds 5
+tools/cam.sh set tut_events Switch yes
+tools/cam.sh logs tut_events
+```
+
+```text
+tut_events[3074087]: Switch is now OFF
+tut_events[3074087]: Heartbeat every 5 s
+tut_events[3074087]: Switch is now ON
+tut_events[3074087]: Heartbeat 1
+tut_events[3074087]: Heartbeat 2
+```
+
+The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+
+## Make a rule: show text on the video while the switch is on
+
+1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
+2. Click **Add a rule** and name it `Tutorial switch`.
+3. Under **Condition**, open **Select a condition** and pick **Switch** in the **Application** group. Leave **Invert this condition** off.
+4. Under **Action**, pick **Use overlay text while the rule is active**. Choose the video channel and type `Switch is ON`.
+5. Click **Save**.
+
+![The Add rule dialog with the Switch condition and the overlay text action](images/rule.webp)
+
+Now open the live view and flip the switch:
+
+```sh
+tools/cam.sh set tut_events Switch yes
+tools/cam.sh set tut_events Switch no
+```
+
+The text appears while the switch is on and disappears when it's off. Your app is now driving the camera's own features.
+
+> [!TIP]
+> No live view handy? Use the action **Flash status LED while the rule is active** instead, and watch the LED on the camera.
+
+> [!NOTE]
+> "Use overlay text" only shows text if the live view has a text overlay that uses the `#D` modifier. If nothing appears, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
+
+### Try a stateless event too
+
+Make a second rule with **Heartbeat** as the condition. A good action to try is **Send MQTT publish message**, if you have an MQTT broker (set it up under **System -> MQTT**). The camera then publishes a message every time your app sends a heartbeat. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) goes much further with this.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c).
+
+### 1. A topic: where the event lives
+
+Every event has a **topic**, a path that sorts it into the camera's event tree. Apps use this layout:
+
+```text
+tnsaxis:CameraApplicationPlatform / tut_events / Switch
+```
+
+`new_topic()` builds it, and gives each level a **nice name**: the text people see in the rule editor.
+
+```c
+ax_event_key_value_set_add_key_value(set, "topic0", "tnsaxis", "CameraApplicationPlatform",
+                                     AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", APP_NAME, AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_nice_names(set, "topic1", "tnsaxis", APP_NAME, APP_LABEL, NULL);
+ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", event, AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", event, label, NULL);
+```
+
+### 2. Declare the event once, at startup
+
+A **declaration** tells the camera "this app can send this event, with these fields". It's what makes the event appear in the rule editor, even before the app has sent it.
+
+```c
+gboolean off            = FALSE;
+AXEventKeyValueSet* set = new_topic("Switch", "Switch");
+ax_event_key_value_set_add_key_value(set, "active", NULL, &off, AX_VALUE_TYPE_BOOL, NULL);
+ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
+app.switch_id = declare(app.events, set, FALSE);
+```
+
+The last argument of `ax_event_handler_declare` (inside `declare()`) says whether the event is **stateless**. `FALSE` here makes `Switch` stateful, and its `active` field becomes the state that rules check. `Heartbeat` is declared with `TRUE`.
+
+### 3. Send it whenever something happens
+
+```c
+AXEventKeyValueSet* set = ax_event_key_value_set_new();
+ax_event_key_value_set_add_key_value(set, "active", NULL, &active, AX_VALUE_TYPE_BOOL, NULL);
+AXEvent* event = ax_event_new2(set, NULL);
+ax_event_handler_send_event(app->events, app->switch_id, event, &error);
+```
+
+You send only the data fields; the camera adds the topic from the declaration.
+
+> [!TIP]
+> **Always send a stateful event's current state at startup.** The camera remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
+
+## Try it yourself
+
+1. **Add a field.** Give `Heartbeat` a second data field, such as `"uptime"` in seconds (`AX_VALUE_TYPE_INT`). Declare it, send it, and check that the rule editor lets you filter on it.
+2. **A real state.** Replace the `Switch` setting with something real: for example, make the event active between 08:00 and 17:00 ("office hours"). Use a timer to check the clock every minute.
+3. **Chain lessons.** Combine lesson 2 and 3: add a `Threshold` setting, generate a random number every second, and send a stateful `TooHigh` event while the number is above the threshold.
+
+## If something goes wrong
+
+<details>
+<summary>The event doesn't appear in the rule editor</summary>
+
+Make sure the app is running: declarations disappear when it stops. Reload the rule editor page after starting the app.
+
+</details>
+
+<details>
+<summary>The rule never triggers</summary>
+
+Check that **Invert this condition** is off, then flip the switch off and on again: the rule reacts to changes.
+
+</details>
+
+<details>
+<summary>The overlay text doesn't show</summary>
+
+Add a text overlay with `#D` in it under **Video -> Overlays**, as in the note above.
+
+</details>
+
+## Next
+
+Your app can be configured and can talk to the rest of the camera. In [lesson 4](../04-web-ui/README.md) it gets its own **web page**.

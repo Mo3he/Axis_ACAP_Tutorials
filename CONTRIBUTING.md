@@ -1,0 +1,59 @@
+# Contributing
+
+Corrections, clearer explanations and new lessons are all welcome. If a step didn't work for you, an issue with your camera model, AXIS OS version, operating system and runtime (Docker or Podman) helps the most.
+
+## Lesson layout
+
+Every lesson is a folder under `lessons/` named `NN-short-name`:
+
+```text
+lessons/06-example/
+├── README.md     the lesson text, with front matter (title, summary, time, needs, code)
+├── Dockerfile    builds the app from the repository root (see an existing lesson)
+├── app/          manifest.json, Makefile, C code, html/
+└── images/       WebP images only
+```
+
+A lesson without a `Dockerfile` (like `00-setup`) is text only. `build.sh` finds every lesson with a `Dockerfile`.
+
+Each README follows the same sections, in this order: *What you'll learn*, *The idea*, *Build, install and run*, *What you should see*, *How the code works*, *Try it yourself*, *If something goes wrong*, *Next*. Show real log output from a camera, not invented output.
+
+## Writing style
+
+- Short sentences, active voice, second person ("you").
+- American spelling, sentence-case headings, no em dashes.
+- `AXIS OS` for the operating system, `->` for menu paths (**System -> Events**).
+- Every code block has a language. Explain each new API the first time it appears.
+- Callouts use GitHub syntax (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`, `> [!IMPORTANT]`).
+- OS or runtime specific steps go in tabs: `<!-- tabs:os -->`, then a `### Windows` / `### macOS` / `### Linux` heading per tab, then `<!-- /tabs -->`.
+
+## App conventions
+
+- `appName` is `tut_<name>` in this repository; `friendlyName` uses letters, digits, spaces, `-` and `_` only (a colon breaks the package file name).
+- Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `12.10.68` to `13`.
+- Apps never listen on a network interface; web APIs listen on `127.0.0.1` behind `reverseProxy`.
+- Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
+
+## Images
+
+Images are **WebP only**, cropped to what matters, and never show live video or anything private. Camera UI screenshots come from `tools/screenshots.mjs`, which writes WebP directly:
+
+```sh
+npm ci
+CAM=... CAM_USER=... CAM_PASS=... npm run screenshots
+```
+
+Add a new shot to the `SHOTS` list in that file rather than taking screenshots by hand, so they can be refreshed when AXIS OS changes.
+
+## Before you open a pull request
+
+```sh
+./build.sh all        # every lesson builds
+npm run site          # regenerate docs/ and commit it with your change
+```
+
+Install and run the lessons you changed on a camera, and update `CHANGELOG.md`.
+
+## Adding a track
+
+A track is its own repository named `Axis_ACAP_Tutorial_<Topic>`, with the same layout, `build.sh`, `tools/` and `site/` files as this one. Start from an existing track, set `repo`, titles and `tracks` in `site/site.json`, and add the track to `site/site.json` in this repository so it appears on the start page.
