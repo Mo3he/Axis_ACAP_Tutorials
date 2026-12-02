@@ -12,9 +12,9 @@
   "tracks": [
     {
       "title": "Computer vision",
-      "summary": "Read video frames, run AI models on the camera's accelerator, detect objects and act on what you see.",
+      "summary": "Read video frames, run AI models on the camera's accelerator, detect objects, act on what you see, and train your own detector.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/",
-      "lessons": "4 lessons"
+      "lessons": "5 lessons"
     },
     {
       "title": "IoT and integrations",
