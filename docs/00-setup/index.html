@@ -184,11 +184,13 @@ END</code></pre></div>
 <p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, go to the top tutorial folder and run <code>source camera.env</code> again.</p>
 <p>Now ask the camera about itself:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh info</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Brand.ProdFullName=AXIS P3288-LV Dome Camera
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&#39;
+Brand.ProdFullName=AXIS P3288-LV Dome Camera
 Properties.Firmware.Version=12.11.77
 Properties.System.Soc=Axis Artpec-9
 Properties.System.Architecture=aarch64
 Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
+<p>The first line is the request <code>cam.sh</code> sent. <code>cam.sh</code> is a thin wrapper around <code>curl</code> and <strong>VAPIX</strong>, the camera&#39;s HTTP API: it prints every request before it runs it, with the password hidden, so you always see what really happens. You can run any of them yourself with your password in place of <code>****</code>. <a href="../01-hello/">Lesson 1</a> lists them all, under <em>What cam.sh runs</em>.</p>
 <p>Note two of these values:</p>
 <ul>
 <li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export ARCH=armv7hf</code> to <code>camera.env</code>.</li>

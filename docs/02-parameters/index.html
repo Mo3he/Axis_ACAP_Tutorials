@@ -68,11 +68,20 @@ tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters</code></pre></div>
 <p>This app&#39;s manifest uses <code>&quot;runMode&quot;: &quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
 <h2 id="change-a-setting-while-it-runs"><a class="anchor" href="#change-a-setting-while-it-runs" aria-hidden="true">#</a>Change a setting while it runs</h2>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="command-line" aria-selected="true">Command line</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="command-line"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params tut_params
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params tut_params
 cam.sh set tut_params IntervalSeconds 2
 cam.sh set tut_params Message &#39;Changed from cam.sh&#39;
 cam.sh follow tut_params</code></pre></div>
 <p><code>follow</code> keeps printing new log lines. Press <strong>Ctrl+C</strong> to stop watching.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p>Settings live in the camera&#39;s parameter list, under <code>root.</code> and the app&#39;s name. <code>param.cgi</code> lists and changes them:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># List the app&#39;s settings
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.tut_params&quot;
+# Change two of them (--data-urlencode takes care of spaces and other characters)
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &quot;root.tut_params.IntervalSeconds=2&quot; \
+  --data-urlencode &quot;root.tut_params.Message=Changed from curl&quot;
+# Read the log (-s: no progress meter when the output goes to grep)
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
 </li>

@@ -117,16 +117,33 @@ podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
 
 ## Install and run it
 
-You can do this with the camera's web page or with `cam.sh`. Try both once; after that, use whichever you like.
+You can do this with `cam.sh`, with plain `curl`, or with the camera's web page. Try each once; after that, use whichever you like.
 
 <!-- tabs:install -->
-### Command line
+### cam.sh
 
 ```sh
 cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 cam.sh start tut_hello
 cam.sh logs tut_hello
 ```
+
+### curl
+
+The same three steps, as the VAPIX requests `cam.sh` sends:
+
+```sh
+# Upload and install the package
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+# Start the app (use its appName)
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_hello"
+# Read the camera's log and keep the lines about the app (-s: no progress meter)
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_hello
+```
+
+Each answers `OK`, or an error such as `Error: 6`. Use `https://` if your camera only accepts HTTPS (add `-k` for its self-signed certificate).
 
 ### Web page
 
@@ -142,6 +159,32 @@ cam.sh logs tut_hello
 
    ![The app menu with Open-source license, App log and Delete](images/app-menu.webp)
 <!-- /tabs -->
+
+### What cam.sh runs
+
+`cam.sh` prints each request before running it, so you can watch it work:
+
+```text
+$ cam.sh start tut_hello
+$ curl -sS --fail --anyauth -u 'root:****' 'http://192.168.0.90/axis-cgi/applications/control.cgi?action=start&package=tut_hello'
+start tut_hello: OK
+```
+
+`--anyauth` lets `curl` use whichever login method the camera asks for (Digest or Basic), `-sS` hides the progress bar but shows errors, and `--fail` makes `curl` report HTTP errors. Every command maps to one VAPIX API:
+
+| cam.sh command | VAPIX request |
+| --- | --- |
+| `info` | `GET /axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,...` |
+| `list` | `GET /axis-cgi/applications/list.cgi` |
+| `install <file>` | `POST /axis-cgi/applications/upload.cgi` with the file as form field `packfil` |
+| `start`, `stop`, `restart`, `remove <app>` | `GET /axis-cgi/applications/control.cgi?action=start&package=<app>` |
+| `logs <app>`, `follow <app>` | `GET /axis-cgi/admin/systemlog.cgi`, then keep the lines that mention the app (`follow` repeats every 2 seconds) |
+| `params <app>` | `GET /axis-cgi/param.cgi?action=list&group=root.<app>` |
+| `set <app> <name> <value>` | `GET /axis-cgi/param.cgi?action=update&root.<app>.<name>=<value>` |
+| `allow-unsigned` | `GET /axis-cgi/applications/config.cgi?action=set&name=AllowUnsigned&value=true` |
+| `devmode-info` | the serial number from `param.cgi`, and `POST /axis-cgi/oak.cgi` with `{"apiVersion":"1.0","method":"getOAK"}` |
+
+The [VAPIX documentation](https://developer.axis.com/vapix/) describes these and many more. Set `CAM_QUIET=1` to hide the requests.
 
 ## What you should see
 

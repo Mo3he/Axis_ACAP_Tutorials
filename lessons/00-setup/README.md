@@ -211,12 +211,15 @@ cam.sh info
 ```
 
 ```text
+$ curl -sS --fail --anyauth -u 'root:****' 'http://192.168.0.90/axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment'
 Brand.ProdFullName=AXIS P3288-LV Dome Camera
 Properties.Firmware.Version=12.11.77
 Properties.System.Soc=Axis Artpec-9
 Properties.System.Architecture=aarch64
 Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes
 ```
+
+The first line is the request `cam.sh` sent. `cam.sh` is a thin wrapper around `curl` and **VAPIX**, the camera's HTTP API: it prints every request before it runs it, with the password hidden, so you always see what really happens. You can run any of them yourself with your password in place of `****`. [Lesson 1](../01-hello/README.md) lists them all, under *What cam.sh runs*.
 
 Note two of these values:
 

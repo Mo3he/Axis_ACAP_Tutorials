@@ -54,7 +54,7 @@ This app's manifest uses `"runMode": "respawn"`, so it keeps running until you s
 ## Change a setting while it runs
 
 <!-- tabs:install -->
-### Command line
+### cam.sh
 
 ```sh
 cam.sh params tut_params
@@ -64,6 +64,21 @@ cam.sh follow tut_params
 ```
 
 `follow` keeps printing new log lines. Press **Ctrl+C** to stop watching.
+
+### curl
+
+Settings live in the camera's parameter list, under `root.` and the app's name. `param.cgi` lists and changes them:
+
+```sh
+# List the app's settings
+curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/param.cgi?action=list&group=root.tut_params"
+# Change two of them (--data-urlencode takes care of spaces and other characters)
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode "root.tut_params.IntervalSeconds=2" \
+  --data-urlencode "root.tut_params.Message=Changed from curl"
+# Read the log (-s: no progress meter when the output goes to grep)
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
+```
 
 ### Web page
 

@@ -71,6 +71,7 @@ The tools read these environment variables:
 | `CAM_USER`, `CAM_PASS` | `cam.sh`, screenshots | Administrator account |
 | `CAM_SCHEME` | `cam.sh`, screenshots | `http` (default) or `https` |
 | `CAM_INSECURE` | `cam.sh` | `1` accepts a self-signed HTTPS certificate |
+| `CAM_QUIET` | `cam.sh` | `1` stops printing each `curl` request before it runs |
 | `RUNTIME` | `build.sh` | Force `docker` or `podman` |
 | `ARCH` | `build.sh` | `aarch64` (default) or `armv7hf` |
 | `VENDOR` | `build.sh` | Your vendor name, exactly as on your Axis account (checked when signing) |

@@ -127,10 +127,20 @@ podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build</co
 </ol>
 <p><code>--platform linux/amd64</code> is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. <code>build.sh</code> also adds <code>--build-arg</code> options for the architecture and your vendor details, and removes the temporary container afterwards.</p>
 <h2 id="install-and-run-it"><a class="anchor" href="#install-and-run-it" aria-hidden="true">#</a>Install and run it</h2>
-<p>You can do this with the camera&#39;s web page or with <code>cam.sh</code>. Try both once; after that, use whichever you like.</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="command-line" aria-selected="true">Command line</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="command-line"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
+<p>You can do this with <code>cam.sh</code>, with plain <code>curl</code>, or with the camera&#39;s web page. Try each once; after that, use whichever you like.</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 cam.sh start tut_hello
 cam.sh logs tut_hello</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p>The same three steps, as the VAPIX requests <code>cam.sh</code> sends:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># Upload and install the package
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+# Start the app (use its appName)
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_hello&quot;
+# Read the camera&#39;s log and keep the lines about the app (-s: no progress meter)
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_hello</code></pre></div>
+<p>Each answers <code>OK</code>, or an error such as <code>Error: 6</code>. Use <code>https://</code> if your camera only accepts HTTPS (add <code>-k</code> for its self-signed certificate).</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Open the camera&#39;s web page and go to <strong>Apps</strong>.</p>
 </li>
@@ -144,7 +154,58 @@ cam.sh logs tut_hello</code></pre></div>
 <p><figure><img src="images/app-menu.webp?v=e8f074e69e" alt="The app menu with Open-source license, App log and Delete" loading="lazy"></figure></p>
 </li>
 </ol>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div><h3 id="what-cam-sh-runs"><a class="anchor" href="#what-cam-sh-runs" aria-hidden="true">#</a>What cam.sh runs</h3>
+<p><code>cam.sh</code> prints each request before running it, so you can watch it work:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ cam.sh start tut_hello
+$ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/applications/control.cgi?action=start&amp;package=tut_hello&#39;
+start tut_hello: OK</code></pre></div>
+<p><code>--anyauth</code> lets <code>curl</code> use whichever login method the camera asks for (Digest or Basic), <code>-sS</code> hides the progress bar but shows errors, and <code>--fail</code> makes <code>curl</code> report HTTP errors. Every command maps to one VAPIX API:</p>
+<table>
+<thead>
+<tr>
+<th>cam.sh command</th>
+<th>VAPIX request</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>info</code></td>
+<td><code>GET /axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,...</code></td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>GET /axis-cgi/applications/list.cgi</code></td>
+</tr>
+<tr>
+<td><code>install &lt;file&gt;</code></td>
+<td><code>POST /axis-cgi/applications/upload.cgi</code> with the file as form field <code>packfil</code></td>
+</tr>
+<tr>
+<td><code>start</code>, <code>stop</code>, <code>restart</code>, <code>remove &lt;app&gt;</code></td>
+<td><code>GET /axis-cgi/applications/control.cgi?action=start&amp;package=&lt;app&gt;</code></td>
+</tr>
+<tr>
+<td><code>logs &lt;app&gt;</code>, <code>follow &lt;app&gt;</code></td>
+<td><code>GET /axis-cgi/admin/systemlog.cgi</code>, then keep the lines that mention the app (<code>follow</code> repeats every 2 seconds)</td>
+</tr>
+<tr>
+<td><code>params &lt;app&gt;</code></td>
+<td><code>GET /axis-cgi/param.cgi?action=list&amp;group=root.&lt;app&gt;</code></td>
+</tr>
+<tr>
+<td><code>set &lt;app&gt; &lt;name&gt; &lt;value&gt;</code></td>
+<td><code>GET /axis-cgi/param.cgi?action=update&amp;root.&lt;app&gt;.&lt;name&gt;=&lt;value&gt;</code></td>
+</tr>
+<tr>
+<td><code>allow-unsigned</code></td>
+<td><code>GET /axis-cgi/applications/config.cgi?action=set&amp;name=AllowUnsigned&amp;value=true</code></td>
+</tr>
+<tr>
+<td><code>devmode-info</code></td>
+<td>the serial number from <code>param.cgi</code>, and <code>POST /axis-cgi/oak.cgi</code> with <code>{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getOAK&quot;}</code></td>
+</tr>
+</tbody></table>
+<p>The <a href="https://developer.axis.com/vapix/" target="_blank" rel="noopener">VAPIX documentation</a> describes these and many more. Set <code>CAM_QUIET=1</code> to hide the requests.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_hello[3043681]: Hello from your first ACAP!
 tut_hello[3043681]: This camera has 6 larod devices:
 tut_hello[3043681]:   cpu-tflite
