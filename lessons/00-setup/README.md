@@ -20,7 +20,16 @@ You do this once. Every later lesson reuses this setup.
 
 ## 1. Install Docker or Podman
 
-Pick your operating system, then one of the two runtimes. If you have no preference, use Docker on Windows and macOS, and whatever your Linux distribution ships on Linux.
+Both do the same job here, and the lessons work identically with either: every `build.sh` uses whichever one it finds.
+
+| | Docker | Podman |
+| --- | --- | --- |
+| Best known for | The most widely used; most guides online assume it | A drop-in replacement: the same commands, `podman` instead of `docker` |
+| How it runs | A background service that runs the containers | No background service; each command runs on its own, as your user |
+| Cost | Docker Desktop (Windows, macOS) is free for personal use, education and small businesses, paid for larger companies. Docker Engine on Linux, and inside WSL on Windows, is free. | Free and open source everywhere |
+| On Windows and macOS | Docker Desktop, with a graphical app | Inside WSL (Windows) or a small virtual machine (macOS), from the command line |
+
+Pick your operating system, then one of the two. If you have no preference, use Docker Desktop on Windows and macOS for personal use, Podman if your company doesn't have a Docker subscription, and whatever your Linux distribution ships on Linux.
 
 <!-- tabs:os -->
 ### Windows
