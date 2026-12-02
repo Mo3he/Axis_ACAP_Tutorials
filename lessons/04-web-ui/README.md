@@ -40,13 +40,13 @@ That takes two pieces:
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../04-web-ui
+cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
 ./build.sh
 cam.sh install build/Tutorial_Web_UI_1_0_0_aarch64.eap
 cam.sh start tut_webui
@@ -55,7 +55,7 @@ cam.sh start tut_webui
 ### curl
 
 ```sh
-cd ../04-web-ui
+cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Web_UI_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"

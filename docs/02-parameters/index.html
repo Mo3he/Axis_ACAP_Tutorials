@@ -57,13 +57,13 @@
 ]</code></pre></div>
 <p>The <code>type</code> controls both what&#39;s allowed and how the web interface shows the setting: <code>bool</code> becomes a checkbox, <code>int</code> a number field with its limits, <code>string</code> a text box. The form also splits the name into words, so <code>IntervalSeconds</code> is shown as &quot;Interval seconds&quot;. Other types include <code>enum</code> (a drop-down, used in lesson 5) and <code>password</code>, which hides its value.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
 cam.sh start tut_params
 cam.sh logs tut_params</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Parameters_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
@@ -139,6 +139,7 @@ g_main_loop_run(loop);</code></pre></div>
 <div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs on axparameter&#39;s own thread, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_idle_add</code>:</p>
 </div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
+    syslog(LOG_INFO, &quot;%s changed to &#39;%s&#39;&quot;, name, value);   // the &quot;changed to&quot; log lines
     App* app = user_data;
     if (g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1)) {
         g_idle_add(apply_settings, app);

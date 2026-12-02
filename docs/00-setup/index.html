@@ -147,7 +147,11 @@ export CAM_USER=root              # an administrator account
 export CAM_PASS=&#39;your-password&#39;
 export VENDOR=&#39;Your Name&#39;         # your name or company, shown as the app&#39;s maker
 export PATH=&quot;$HOME/acap/Axis_ACAP_Tutorials/tools:$PATH&quot;   # so cam.sh works from any folder
+# export CAM_SCHEME=https         # AXIS OS 13: remove the # on these two lines
+# export CAM_INSECURE=1           # accept the camera&#39;s self-signed certificate
 END</code></pre></div>
+<div class="callout important"><strong>Important</strong><p>Cameras with <strong>AXIS OS 13</strong> only accept HTTPS when they are new or reset, until someone turns HTTP on. For those, remove the <code>#</code> at the start of the last two lines. <code>CAM_INSECURE=1</code> makes the tools accept the camera&#39;s own self-signed certificate: fine on your own network, not on one you don&#39;t trust.</p>
+</div>
 <p>Then load it:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:</p>
@@ -165,13 +169,14 @@ Properties.System.Soc=Axis Artpec-9
 Properties.System.Architecture=aarch64
 Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <p>The first line is the request <code>cam.sh</code> sent. <code>cam.sh</code> is a thin wrapper around <code>curl</code> and <strong>VAPIX</strong>, the camera&#39;s HTTP API: it prints every request before it runs it, with the password hidden, so you always see what really happens. You can run any of them yourself with your password in place of <code>****</code>. <a href="../01-hello/">Lesson 1</a> lists them all, under <em>What cam.sh runs</em>.</p>
+<p>On an HTTPS-only camera, change <code>http://</code> to <code>https://</code> in the curl commands on these pages, and add <code>-k</code> to accept the self-signed certificate. <code>cam.sh</code> does this for you once <code>camera.env</code> has the two HTTPS lines.</p>
 <p><code>EmbeddedDevelopment=yes</code> means the device can run ACAP apps at all. Note two more of these values:</p>
 <ul>
 <li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export ARCH=armv7hf</code> to <code>camera.env</code>.</li>
 <li><strong>Soc</strong>, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.</li>
 </ul>
 <h2 id="4-allow-your-own-apps-on-the-camera"><a class="anchor" href="#4-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>4. Allow your own apps on the camera</h2>
-<p>The lessons are written and tested for <strong>AXIS OS 12.10 or newer</strong>. Older versions may work, but the lessons don&#39;t cover them; if you can, upgrade AXIS OS first.</p>
+<p>The lessons are written for <strong>AXIS OS 12.10 up to 13</strong>, and tested on AXIS OS 12.11 and 13.0. Older versions may work, but the lessons don&#39;t cover them; if you can, upgrade AXIS OS first.</p>
 <p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
 <h3 id="axis-os-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 12: allow unsigned apps</h3>
 <ol>
@@ -180,6 +185,8 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <li>Turn on <strong>Allow unsigned apps</strong>.</li>
 </ol>
 <figure><img src="images/allow-unsigned.webp?v=f71ae946b0" alt="The Apps page toolbar with the Allow unsigned apps switch turned on" loading="lazy"></figure>
+<div class="callout warning"><strong>Warning</strong><p><strong>Before you upgrade this camera to AXIS OS 13</strong>, remove the lesson apps you built, or install Developer Mode (below) and reinstall them built with your <code>VENDOR_ID</code>. Otherwise the upgrade is rolled back to the version you had.</p>
+</div>
 <p>Or from the command line:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh allow-unsigned</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
@@ -201,14 +208,14 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
 </li>
 <li><p><strong>Install it</strong> under <strong>Apps -&gt; Add app</strong> on the camera.</p>
 </li>
-<li><p><strong>Note your vendor name and vendor ID.</strong> Open <code>https://&lt;camera address&gt;/developer_mode/index.html</code>. It shows the <code>vendor</code> (your name or company, as registered with Axis) and the <code>vendorId</code> (ten letters and digits). Your apps must carry both:</p>
+<li><p><strong>Note your vendor ID and vendor name.</strong> Open the Developer Mode app&#39;s page, <code>https://&lt;camera address&gt;/local/developer_mode/index.html</code>. It shows your <code>vendorId</code>, ten letters and digits, in the sentence &quot;…for unsigned applications for the vendor with ID…&quot;. The <code>vendor</code> name is your name or company, exactly as registered in your Axis account. Your apps must carry both:</p>
 <ul>
 <li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
 <li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
 </ul>
-<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>, exactly as the Developer Mode page shows them:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor, exactly as on the Developer Mode page
-export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
+<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor name, exactly as in your Axis account
+export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></pre></div>
 <p>Then load the file again: <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code>.</p>
 <p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
 </li>
@@ -238,9 +245,9 @@ export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
 </details><details>
 <summary><code>cam.sh info</code> prints <code>curl: (22) ... 401</code></summary><p>Wrong user name or password, or the account is not an administrator. Check <code>CAM_USER</code> and <code>CAM_PASS</code>. If the password contains special characters, keep it in single quotes.</p>
 </details><details>
-<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary><p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>http://&lt;camera address&gt;</code> in a browser.</p>
+<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary><p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>https://&lt;camera address&gt;</code> in a browser. If HTTPS works but <code>cam.sh</code> doesn&#39;t, the camera probably only allows HTTPS: see the next entry.</p>
 </details><details>
-<summary>The camera only allows HTTPS</summary><p>Run <code>export CAM_SCHEME=https</code>. If the camera uses its default self-signed certificate, also run <code>export CAM_INSECURE=1</code> so the tool accepts it. Only do that on a network you trust.</p>
+<summary>The camera only allows HTTPS</summary><p>This is the default on AXIS OS 13. Remove the <code>#</code> from the <code>CAM_SCHEME=https</code> and <code>CAM_INSECURE=1</code> lines in <code>camera.env</code> (step 3), and load it again. <code>CAM_INSECURE=1</code> accepts the camera&#39;s default self-signed certificate; only use it on a network you trust.</p>
 </details>
 
       <nav class="pager" aria-label="Lesson navigation">

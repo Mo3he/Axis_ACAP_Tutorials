@@ -33,13 +33,13 @@ The `type` controls both what's allowed and how the web interface shows the sett
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../02-parameters
+cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
 cam.sh start tut_params
@@ -49,7 +49,7 @@ cam.sh logs tut_params
 ### curl
 
 ```sh
-cd ../02-parameters
+cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Parameters_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -182,6 +182,7 @@ The camera calls `on_param_changed` whenever `Message` changes. There's one impo
 
 ```c
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
+    syslog(LOG_INFO, "%s changed to '%s'", name, value);   // the "changed to" log lines
     App* app = user_data;
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_idle_add(apply_settings, app);

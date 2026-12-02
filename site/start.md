@@ -21,13 +21,13 @@ The tutorials are **hands-on**. Every lesson is a small, complete app that you b
 1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, and debugging. About an afternoon in total.
 2. **Tracks.** Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.
 
-Each lesson page has the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), and *if something goes wrong*.
+Most lesson pages have the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), and *if something goes wrong*.
 
 ## What you need
 
 | You need | Details |
 | --- | --- |
-| An Axis device | Any camera with **AXIS OS 12.10 or newer** works for the foundations. The computer vision track needs an **ARTPEC-8** or **ARTPEC-9** camera for the fast AI accelerator; it also works on others, just slower. |
+| An Axis device | Any camera with **AXIS OS 12.10 up to 13** works for the foundations. The computer vision track needs an **ARTPEC-8** or **ARTPEC-9** camera for the fast AI accelerator; it also works on others, just slower. |
 | Administrator access | An admin account on the device, and permission to install apps. |
 | A computer | Windows 10 or 11, Linux, or macOS (Intel or Apple silicon), with about 10 GB of free disk space. |
 | Docker or Podman | Both work. Lesson 0 shows how to install either one. |

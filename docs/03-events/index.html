@@ -73,15 +73,15 @@
 <div class="callout tip"><strong>Tip</strong><p><strong>Which kind should I use?</strong> If it has a <em>state</em> that lasts (a door is open, a person is in the zone, a temperature is too high), use a <strong>stateful</strong> event. If it&#39;s a moment (a button was pressed, a car crossed a line, a barcode was read), use a <strong>stateless</strong> event.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
 cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
 cam.sh start tut_events
 cam.sh set tut_events HeartbeatSeconds 5
 cam.sh set tut_events Switch yes
 cam.sh logs tut_events</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Events_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
@@ -102,7 +102,7 @@ tut_events[3326053]: Switch is now ON
 tut_events[3326053]: Heartbeat every 5 s
 tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2</code></pre></div>
-<p>The app logs its settings each time one changes, so the first lines repeat as you set <code>HeartbeatSeconds</code> and then <code>Switch</code>. The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
+<p>The app logs its settings when it starts and each time one changes, so the first lines repeat: once at start-up, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>. The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again, or watch it live with <code>cam.sh follow tut_events</code>. The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
 <h2 id="make-a-rule-show-text-on-the-video-while-the-switch-is-on"><a class="anchor" href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on" aria-hidden="true">#</a>Make a rule: show text on the video while the switch is on</h2>
 <p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
 <ol>

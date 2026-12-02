@@ -52,13 +52,13 @@
 <p>Your app runs on a device with no screen and no debugger attached. Most of the time, <strong>the log is all you have</strong>. The good news: when you know what to look for, the log tells you a lot more than your own <code>syslog</code> lines. The kernel and <strong>systemd</strong>, the service manager that starts and stops apps, report every crash and restart.</p>
 <p>This lesson&#39;s app has a setting called <strong>Bug</strong> that switches on a real bug. You&#39;ll switch each one on, read what happens, and learn to recognize it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
 cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
 cam.sh start tut_debug
 cam.sh follow tut_debug</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Debugging_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
@@ -192,7 +192,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><h2 id="going-further-gdb"><a class="anchor" href="#going-further-gdb" aria-hidden="true">#</a>Going further: gdb</h2>
 <p>When the log isn&#39;t enough, you can attach a debugger to the app <strong>on the camera</strong> and step through the code line by line. This needs:</p>
 <ul>
-<li><strong>SSH as your app&#39;s user.</strong> On AXIS OS 13, Developer Mode (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>) creates an SSH account for each of your apps, named <code>acap-&lt;appName&gt;</code>, for example <code>acap-tut_debug</code>. Under <strong>System -&gt; Accounts -&gt; SSH accounts</strong>, switch on <strong>Enable SSH</strong>, then give that account a password. On AXIS OS 12, app SSH accounts need Axis&#39;s <code>axis-unlock-acap-devmode</code> certificate instead; see Axis&#39;s <a href="https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/" target="_blank" rel="noopener">device setup guide</a>.</li>
+<li><strong>SSH as your app&#39;s user.</strong> On AXIS OS 13, Developer Mode (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>) creates an SSH account for each of your apps, named <code>acap-&lt;appName&gt;</code>, for example <code>acap-tut_debug</code>. Under <strong>System -&gt; Accounts -&gt; SSH accounts</strong>, switch on <strong>Enable SSH</strong>, then give that account a password. On AXIS OS 12, app SSH accounts need Axis&#39;s <code>axis-unlock-acap-devmode</code> certificate instead; see Axis&#39;s <a href="https://developer.axis.com/acap/12/get-started/set-up-developer-environment/set-up-device-advanced/" target="_blank" rel="noopener">device setup guide for ACAP 12</a>.</li>
 <li>A <code>gdbserver</code> built for the camera, running next to your app, and gdb on your computer.</li>
 </ul>
 <p>The official <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example" target="_blank" rel="noopener">remote debug example</a> walks through it step by step, including how to build <code>gdbserver</code> and connect from VS Code. This lesson&#39;s <code>Makefile</code> already builds with <code>-g</code>, so gdb can show source lines.</p>

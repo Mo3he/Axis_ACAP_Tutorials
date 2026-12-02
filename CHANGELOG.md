@@ -1,5 +1,12 @@
 # Changelog
 
+## Documentation updates, second review, December 2026
+
+- Tested on AXIS OS 13.0 (HTTPS only, Developer Mode): every lesson passes. Lesson 0 shows how to use HTTPS, warns that upgrading to AXIS OS 13 with unsigned apps is rolled back, and links the right Developer Mode page.
+- `cam.sh install` explains error codes 2, 5, 27 and 53; lesson 1 lists them, and explains `runMode: never` and why the lessons use SDK 12.10.
+- Every lesson's `cd` works from a new terminal.
+- Smaller fixes from a second independent review.
+
 ## Documentation updates, December 2026
 
 - Every `cam.sh` command has its `curl` request next to it, and `cam.sh` prints each request it sends; lesson 1 lists the VAPIX API behind every command.

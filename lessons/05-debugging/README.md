@@ -24,13 +24,13 @@ This lesson's app has a setting called **Bug** that switches on a real bug. You'
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../05-debugging
+cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
 cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
 cam.sh start tut_debug
@@ -40,7 +40,7 @@ cam.sh follow tut_debug
 ### curl
 
 ```sh
-cd ../05-debugging
+cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Debugging_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -306,7 +306,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 When the log isn't enough, you can attach a debugger to the app **on the camera** and step through the code line by line. This needs:
 
-- **SSH as your app's user.** On AXIS OS 13, Developer Mode (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)) creates an SSH account for each of your apps, named `acap-<appName>`, for example `acap-tut_debug`. Under **System -> Accounts -> SSH accounts**, switch on **Enable SSH**, then give that account a password. On AXIS OS 12, app SSH accounts need Axis's `axis-unlock-acap-devmode` certificate instead; see Axis's [device setup guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/).
+- **SSH as your app's user.** On AXIS OS 13, Developer Mode (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)) creates an SSH account for each of your apps, named `acap-<appName>`, for example `acap-tut_debug`. Under **System -> Accounts -> SSH accounts**, switch on **Enable SSH**, then give that account a password. On AXIS OS 12, app SSH accounts need Axis's `axis-unlock-acap-devmode` certificate instead; see Axis's [device setup guide for ACAP 12](https://developer.axis.com/acap/12/get-started/set-up-developer-environment/set-up-device-advanced/).
 - A `gdbserver` built for the camera, running next to your app, and gdb on your computer.
 
 The official [remote debug example](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example) walks through it step by step, including how to build `gdbserver` and connect from VS Code. This lesson's `Makefile` already builds with `-g`, so gdb can show source lines.

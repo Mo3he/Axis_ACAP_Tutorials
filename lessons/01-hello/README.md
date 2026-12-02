@@ -10,7 +10,7 @@ code: yes
 
 ## What you'll learn
 
-- The four files every ACAP is made of, and what each one does
+- The four files every ACAP is made of, plus the two that build it, and what each one does
 - How to build an app into an installable package (an `.eap` file)
 - How to install, start and stop it, from the web page and from the command line
 - How to read your app's log, the most important debugging tool you have
@@ -30,7 +30,7 @@ lessons/01-hello/
 │   ├── Makefile                          how to compile main.c
 │   └── main.c                            the program
 └── build/                                (built) output folder
-    └── Tutorial_Hello_1_0_0_aarch64.eap  (built) the package you install
+    └── Tutorial_Hello_1_0_0_aarch64.eap  (built) the app package
 ```
 
 You only edit what's in `app/`. Building hands that folder to the ACAP SDK, which compiles `main.c` and packs the program, the manifest and the license into one `.eap` package. `acap-build` refuses to build an app without a `LICENSE` file, so every app has one.
@@ -68,7 +68,7 @@ Here is the manifest:
 
 - **`appName`** is the app's ID on the camera: no spaces, and it must match the program file the `Makefile` builds. You use it in commands, such as `cam.sh start tut_hello`, which sends `control.cgi?action=start&package=tut_hello`.
 - **`friendlyName`** is what people see in the web interface.
-- **`runMode`** decides what happens when the program ends. `never` means "run once and stop", which suits this app: it prints a few lines and exits. Apps that should keep running use `respawn`, and the camera restarts them if they stop. You'll see that in lesson 2.
+- **`runMode`** decides what happens when the program ends. `never` means the camera never starts it by itself, not even after a reboot: it runs only when you start it, and isn't restarted when it ends. That suits this app: it prints a few lines and exits. Apps that should keep running use `respawn`, and the camera restarts them if they stop. You'll see that in lesson 2.
 - **`compatibleOsVersions`** lists the AXIS OS versions the app may be installed on.
 - **`vendor`**, **`vendorId`** and **`vendorUrl`** say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial's. `build.sh` fills in `VENDOR` and `VENDOR_ID` from your `camera.env`. On AXIS OS 13 the `vendorId` must match your Developer Mode app (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)). When you later have an app signed by Axis, the signing service checks that both `vendor` and `vendorId` match your Axis vendor account, so use the exact values from your account for both.
 
@@ -77,7 +77,7 @@ Here is the manifest:
 Go into the lesson folder and run its build script:
 
 ```sh
-cd lessons/01-hello
+cd ~/acap/Axis_ACAP_Tutorials/lessons/01-hello
 ./build.sh
 ```
 
@@ -203,7 +203,7 @@ tut_hello[3043681]:   a9-gpu-proc
 tut_hello[3043681]: Done. Next: foundations 2 adds settings.
 ```
 
-The number in brackets is the process ID; yours will differ. `cam.sh logs` also shows what the system says about your app, such as `acapctl` installing and starting it, and `systemd` noting that it finished. You can ignore those lines for now; [lesson 5](../05-debugging/README.md) shows how useful they are. The device list depends on your camera. This one is an ARTPEC-9 camera: `a9-dlpu-tflite` is its AI accelerator (DLPU, deep learning processing unit). An ARTPEC-8 camera lists `axis-a8-dlpu-tflite`, and every camera has `cpu-tflite`, which runs models on the main processor.
+The number in brackets is the process ID; yours will differ. In the real log, each line also starts with the date, time, the camera's name and the log level; these pages leave them out to keep the lines short. `cam.sh logs` also shows what the system says about your app, such as `acapctl` installing and starting it, and `systemd` noting that it finished. You can ignore those lines for now; [lesson 5](../05-debugging/README.md) shows how useful they are. The device list depends on your camera. This one is an ARTPEC-9 camera: `a9-dlpu-tflite` is its AI accelerator (DLPU, deep learning processing unit). An ARTPEC-8 camera lists `axis-a8-dlpu-tflite`, and every camera has `cpu-tflite`, which runs models on the main processor.
 
 Because `runMode` is `never`, the app stops by itself after printing. That's expected.
 
@@ -261,6 +261,8 @@ RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
 
 Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or two, for example downloading an AI model.
 
+The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 12.10 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
+
 ## Try it yourself
 
 1. **Change the message.** Edit the `"Hello from your first ACAP!"` line in `main.c`, rebuild, reinstall and start. Installing a package with the same `appName` replaces the old one.
@@ -287,7 +289,7 @@ The `friendlyName` contains a character that can't be in a file name, most often
 <details>
 <summary>Install fails with <code>Error: 27</code></summary>
 
-An app with the same `appName` is already installed, but with different vendor details: for example after you set `VENDOR` or `VENDOR_ID`, or when the signed package from the releases page is installed. The camera won't replace an app with one from another vendor. Remove the old one first, then install again:
+An app with the same `appName` is already installed, but with different vendor details: for example after you set or change `VENDOR_ID`, or when the signed package from the releases page is installed. The camera won't replace an app with one from another vendor. Remove the old one first, then install again:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -310,16 +312,18 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_a
 </details>
 
 <details>
-<summary>Install fails on AXIS OS 13</summary>
+<summary>Install fails with <code>Error: 53</code> (AXIS OS 13)</summary>
 
-Either Developer Mode is not installed, or the app's `vendorId` doesn't match it. Check `https://<camera address>/developer_mode/index.html`, put the `vendorId` (and the `vendor` name) it shows in `camera.env` as `export VENDOR_ID=...` and `export VENDOR='...'`, run `source ~/acap/Axis_ACAP_Tutorials/camera.env` and build again.
+The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn't installed at all, the error is `Error: 2`, as below. Open `https://<camera address>/local/developer_mode/index.html`, put the vendor ID it shows in `camera.env` as `export VENDOR_ID=...`, run `source ~/acap/Axis_ACAP_Tutorials/camera.env` and build again.
 
 </details>
 
 <details>
-<summary>Install fails on AXIS OS 12</summary>
+<summary>Install fails with <code>Error: 2</code> or <code>Error: 5</code></summary>
 
-Make sure **Apps -> Allow unsigned apps** is on, and check the AXIS OS version with `cam.sh info`: the lessons are tested on 12.10 and newer. If both are fine, check the architecture: an `aarch64` package can't be installed on an `armv7hf` camera. `cam.sh info` tells you which one you have.
+`Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
+
+`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are tested on 12.10 and newer.
 
 </details>
 

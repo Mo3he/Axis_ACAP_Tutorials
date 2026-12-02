@@ -33,13 +33,13 @@ This lesson's app sends two events:
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../03-events
+cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
 cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
 cam.sh start tut_events
@@ -51,7 +51,7 @@ cam.sh logs tut_events
 ### curl
 
 ```sh
-cd ../03-events
+cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Events_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -79,7 +79,7 @@ tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2
 ```
 
-The app logs its settings each time one changes, so the first lines repeat as you set `HeartbeatSeconds` and then `Switch`. The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+The app logs its settings when it starts and each time one changes, so the first lines repeat: once at start-up, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events`. The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
 
 ## Make a rule: show text on the video while the switch is on
 
