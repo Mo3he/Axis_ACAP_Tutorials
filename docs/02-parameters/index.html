@@ -58,12 +58,20 @@
 <p>The <code>type</code> controls both what&#39;s allowed and how the web interface shows the setting: <code>bool</code> becomes a checkbox, <code>int</code> a number field with its limits, <code>string</code> a text box. The form also splits the name into words, so <code>IntervalSeconds</code> is shown as &quot;Interval seconds&quot;. Other types include <code>enum</code> (a drop-down, used in lesson 5) and <code>password</code>, which hides its value.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
 ./build.sh
 cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
 cam.sh start tut_params
 cam.sh logs tut_params</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-parameters
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Parameters_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
 tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters</code></pre></div>
 <p>This app&#39;s manifest uses <code>&quot;runMode&quot;: &quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
@@ -75,13 +83,15 @@ cam.sh follow tut_params</code></pre></div>
 <p><code>follow</code> keeps printing new log lines. Press <strong>Ctrl+C</strong> to stop watching.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p>Settings live in the camera&#39;s parameter list, under <code>root.</code> and the app&#39;s name. <code>param.cgi</code> lists and changes them:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># List the app&#39;s settings
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.tut_params&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.tut_params&quot;
 # Change two of them (--data-urlencode takes care of spaces and other characters)
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode &quot;root.tut_params.IntervalSeconds=2&quot; \
   --data-urlencode &quot;root.tut_params.Message=Changed from curl&quot;
 # Read the log (-s: no progress meter when the output goes to grep)
-curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
 </li>

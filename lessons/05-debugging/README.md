@@ -26,6 +26,9 @@ This lesson's app has a setting called **Bug** that switches on a real bug. You'
 
 From the previous lesson's folder, move to this one, then build, install and start the app:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../05-debugging
 ./build.sh
@@ -33,6 +36,21 @@ cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
 cam.sh start tut_debug
 cam.sh follow tut_debug
 ```
+
+### curl
+
+```sh
+cd ../05-debugging
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Debugging_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_debug"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_debug
+```
+<!-- /tabs -->
 
 ```text
 tut_debug[3096357]: Started (pid 3096357)
@@ -49,9 +67,20 @@ Keep `follow` running in one terminal, and change settings from a second one. (R
 
 The app logs a `LOG_DEBUG` line every tick, but you haven't seen any. Turn on the **Verbose** setting:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set tut_debug Verbose yes
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Verbose=yes
+```
+<!-- /tabs -->
 
 ```text
 tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
@@ -73,13 +102,39 @@ Use the levels consistently and the log stays readable:
 | `LOG_INFO` | Important, normal events: started, connected, settings changed |
 | `LOG_DEBUG` | Detail you only want while hunting a problem |
 
-Switch Verbose off again before you continue: `cam.sh set tut_debug Verbose no`.
+Switch Verbose off again before you continue:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh set tut_debug Verbose no
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Verbose=no
+```
+<!-- /tabs -->
 
 ## Bug 1: the crash
+
+<!-- tabs:install -->
+### cam.sh
 
 ```sh
 cam.sh set tut_debug Bug crash
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Bug=crash
+```
+<!-- /tabs -->
 
 ```text
 tut_debug[3090731]: Looking up the 'garage' sensor...
@@ -128,9 +183,20 @@ This is the most common way to find a bug on a device: **log before and after th
 
 ## Bug 2: the error exit
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set tut_debug Bug exit
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Bug=exit
+```
+<!-- /tabs -->
 
 ```text
 tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
@@ -143,9 +209,20 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 
 ## Bug 3: the hang
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set tut_debug Bug stuck
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Bug=stuck
+```
+<!-- /tabs -->
 
 ```text
 tut_debug[3093412]: Entering a loop that never ends...
@@ -153,9 +230,20 @@ tut_debug[3093412]: Entering a loop that never ends...
 
 Then nothing. No crash, no restart. The Apps page still says **Running**. Now try to change a setting:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set tut_debug Bug none
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Bug=none
+```
+<!-- /tabs -->
 
 ```text
 parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
@@ -166,9 +254,20 @@ That's the clue. The camera's parameter service tried to tell the app about the 
 
 Restart it:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh restart tut_debug
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=restart&package=tut_debug"
+```
+<!-- /tabs -->
 
 It takes about **40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
 
@@ -182,7 +281,25 @@ How hangs happen in real apps:
 > [!TIP]
 > A regular `LOG_DEBUG` "tick" line, like this app's, makes hangs obvious: when the ticks stop, the main loop is stuck.
 
-Set the bug back to normal before you leave: `cam.sh set tut_debug Bug none` and `cam.sh restart tut_debug`.
+Set the bug back to normal before you leave:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh set tut_debug Bug none
+cam.sh restart tut_debug
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_debug.Bug=none
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=restart&package=tut_debug"
+```
+<!-- /tabs -->
 
 ## Going further: gdb
 

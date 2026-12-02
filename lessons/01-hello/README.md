@@ -66,7 +66,7 @@ Here is the manifest:
 }
 ```
 
-- **`appName`** is the app's ID on the camera: no spaces, and it must match the program file the `Makefile` builds. You use it in commands, such as `cam.sh start tut_hello`.
+- **`appName`** is the app's ID on the camera: no spaces, and it must match the program file the `Makefile` builds. You use it in commands, such as `cam.sh start tut_hello`, which sends `control.cgi?action=start&package=tut_hello`.
 - **`friendlyName`** is what people see in the web interface.
 - **`runMode`** decides what happens when the program ends. `never` means "run once and stop", which suits this app: it prints a few lines and exits. Apps that should keep running use `respawn`, and the camera restarts them if they stop. You'll see that in lesson 2.
 - **`compatibleOsVersions`** lists the AXIS OS versions the app may be installed on.
@@ -140,7 +140,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_a
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_hello"
 # Read the camera's log and keep the lines about the app (-s: no progress meter)
-curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_hello
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_hello
 ```
 
 Each answers `OK`, or an error such as `Error: 6`. Use `https://` if your camera only accepts HTTPS (add `-k` for its self-signed certificate).
@@ -263,7 +264,7 @@ Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or tw
 1. **Change the message.** Edit the `"Hello from your first ACAP!"` line in `main.c`, rebuild, reinstall and start. Installing a package with the same `appName` replaces the old one.
 2. **Bump the version.** Change `version` in the manifest to `1.0.1` and rebuild. Look at the new file name in `build/`, and at the version shown under **Apps** after installing.
 3. **Log levels.** Add `syslog(LOG_WARNING, "This is a warning");` and `syslog(LOG_DEBUG, "This is debug");`. Which ones show up in the log? (Lesson 5 explains why.)
-4. **Make it keep running.** Change `runMode` to `respawn` and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with `cam.sh stop tut_hello`, and change it back.
+4. **Make it keep running.** Change `runMode` to `respawn` and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with `cam.sh stop tut_hello` (that's `control.cgi?action=stop&package=tut_hello`), and change it back.
 
 ## If something goes wrong
 
@@ -286,10 +287,23 @@ The `friendlyName` contains a character that can't be in a file name, most often
 
 An app with the same `appName` is already installed, but with different vendor details, for example after you set `VENDOR` or `VENDOR_ID`. The camera won't replace an app with one from another vendor. Remove the old one first, then install again:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh remove tut_hello
 cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=remove&package=tut_hello"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+```
+<!-- /tabs -->
 
 </details>
 
@@ -310,7 +324,7 @@ Make sure **Apps -> Allow unsigned apps** is on. If it is, check the architectur
 <details>
 <summary><code>cam.sh logs</code> prints nothing</summary>
 
-The app hasn't run yet, or its lines have scrolled out of the log. Start it again and run `cam.sh logs tut_hello` right after.
+The app hasn't run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with `cam.sh logs tut_hello` or the `systemlog.cgi` request from *Install and run it*.
 
 </details>
 

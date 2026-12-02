@@ -101,7 +101,7 @@
   }
 }</code></pre></div>
 <ul>
-<li><strong><code>appName</code></strong> is the app&#39;s ID on the camera: no spaces, and it must match the program file the <code>Makefile</code> builds. You use it in commands, such as <code>cam.sh start tut_hello</code>.</li>
+<li><strong><code>appName</code></strong> is the app&#39;s ID on the camera: no spaces, and it must match the program file the <code>Makefile</code> builds. You use it in commands, such as <code>cam.sh start tut_hello</code>, which sends <code>control.cgi?action=start&amp;package=tut_hello</code>.</li>
 <li><strong><code>friendlyName</code></strong> is what people see in the web interface.</li>
 <li><strong><code>runMode</code></strong> decides what happens when the program ends. <code>never</code> means &quot;run once and stop&quot;, which suits this app: it prints a few lines and exits. Apps that should keep running use <code>respawn</code>, and the camera restarts them if they stop. You&#39;ll see that in lesson 2.</li>
 <li><strong><code>compatibleOsVersions</code></strong> lists the AXIS OS versions the app may be installed on.</li>
@@ -139,7 +139,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hel
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_hello&quot;
 # Read the camera&#39;s log and keep the lines about the app (-s: no progress meter)
-curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_hello</code></pre></div>
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_hello</code></pre></div>
 <p>Each answers <code>OK</code>, or an error such as <code>Error: 6</code>. Use <code>https://</code> if your camera only accepts HTTPS (add <code>-k</code> for its self-signed certificate).</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Open the camera&#39;s web page and go to <strong>Apps</strong>.</p>
@@ -254,7 +255,7 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 <li><strong>Change the message.</strong> Edit the <code>&quot;Hello from your first ACAP!&quot;</code> line in <code>main.c</code>, rebuild, reinstall and start. Installing a package with the same <code>appName</code> replaces the old one.</li>
 <li><strong>Bump the version.</strong> Change <code>version</code> in the manifest to <code>1.0.1</code> and rebuild. Look at the new file name in <code>build/</code>, and at the version shown under <strong>Apps</strong> after installing.</li>
 <li><strong>Log levels.</strong> Add <code>syslog(LOG_WARNING, &quot;This is a warning&quot;);</code> and <code>syslog(LOG_DEBUG, &quot;This is debug&quot;);</code>. Which ones show up in the log? (Lesson 5 explains why.)</li>
-<li><strong>Make it keep running.</strong> Change <code>runMode</code> to <code>respawn</code> and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with <code>cam.sh stop tut_hello</code>, and change it back.</li>
+<li><strong>Make it keep running.</strong> Change <code>runMode</code> to <code>respawn</code> and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with <code>cam.sh stop tut_hello</code> (that&#39;s <code>control.cgi?action=stop&amp;package=tut_hello</code>), and change it back.</li>
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
@@ -263,14 +264,18 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 <summary>Build fails with <code>tar: ... Error is not recoverable</code></summary><p>The <code>friendlyName</code> contains a character that can&#39;t be in a file name, most often a colon (<code>:</code>). Use letters, digits, spaces, <code>-</code> and <code>_</code> only.</p>
 </details><details>
 <summary>Install fails with <code>Error: 27</code></summary><p>An app with the same <code>appName</code> is already installed, but with different vendor details, for example after you set <code>VENDOR</code> or <code>VENDOR_ID</code>. The camera won&#39;t replace an app with one from another vendor. Remove the old one first, then install again:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh remove tut_hello
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh remove tut_hello
 cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap</code></pre></div>
-</details><details>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=remove&amp;package=tut_hello&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
+</div></div></details><details>
 <summary>Install fails on AXIS OS 13</summary><p>Either Developer Mode is not installed, or the app&#39;s <code>vendorId</code> doesn&#39;t match it. Check <code>https://&lt;camera address&gt;/developer_mode/index.html</code>, put the <code>vendorId</code> (and the <code>vendor</code> name) it shows in <code>camera.env</code> as <code>export VENDOR_ID=...</code> and <code>export VENDOR=&#39;...&#39;</code>, run <code>source camera.env</code> and build again.</p>
 </details><details>
 <summary>Install fails on AXIS OS 11 or 12</summary><p>Make sure <strong>Apps -&gt; Allow unsigned apps</strong> is on. If it is, check the architecture: an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera. <code>cam.sh info</code> tells you which one you have.</p>
 </details><details>
-<summary><code>cam.sh logs</code> prints nothing</summary><p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and run <code>cam.sh logs tut_hello</code> right after.</p>
+<summary><code>cam.sh logs</code> prints nothing</summary><p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with <code>cam.sh logs tut_hello</code> or the <code>systemlog.cgi</code> request from <em>Install and run it</em>.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>You can build, install and read logs: the loop you&#39;ll repeat in every lesson. In <a href="../02-parameters/">lesson 2</a> the app gets settings that users can change while it runs.</p>
 

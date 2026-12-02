@@ -53,12 +53,21 @@
 <p>This lesson&#39;s app has a setting called <strong>Bug</strong> that switches on a real bug. You&#39;ll switch each one on, read what happens, and learn to recognize it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
 ./build.sh
 cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
 cam.sh start tut_debug
 cam.sh follow tut_debug</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../05-debugging
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Debugging_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_debug&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_debug</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 <p>Keep <code>follow</code> running in one terminal, and change settings from a second one. (Run <code>source camera.env</code> in the top tutorial folder there too.)</p>
@@ -66,8 +75,10 @@ tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 </div>
 <h2 id="log-levels-and-a-verbose-mode"><a class="anchor" href="#log-levels-and-a-verbose-mode" aria-hidden="true">#</a>Log levels and a verbose mode</h2>
 <p>The app logs a <code>LOG_DEBUG</code> line every tick, but you haven&#39;t seen any. Turn on the <strong>Verbose</strong> setting:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose yes</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose yes</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Verbose=yes</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
 tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <p>The code uses <code>setlogmask</code> to drop messages below a chosen level before they&#39;re sent:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setlogmask(verbose ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));</code></pre></div>
@@ -96,10 +107,15 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <td>Detail you only want while hunting a problem</td>
 </tr>
 </tbody></table>
-<p>Switch Verbose off again before you continue: <code>cam.sh set tut_debug Verbose no</code>.</p>
-<h2 id="bug-1-the-crash"><a class="anchor" href="#bug-1-the-crash" aria-hidden="true">#</a>Bug 1: the crash</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug crash</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3090731]: Looking up the &#39;garage&#39; sensor...
+<p>Switch Verbose off again before you continue:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose no</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Verbose=no</code></pre></div>
+</div></div><h2 id="bug-1-the-crash"><a class="anchor" href="#bug-1-the-crash" aria-hidden="true">#</a>Bug 1: the crash</h2>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug crash</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Bug=crash</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3090731]: Looking up the &#39;garage&#39; sensor...
 kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 dbg-cgi[1560]: Core dump ID: Axis-P3288_1796196897_3090731.core
 systemd[1]: sdktut_debug.service: Main process exited, code=dumped, status=11/SEGV
@@ -131,23 +147,31 @@ if (!sensor) {
 }</code></pre></div>
 <p>This is the most common way to find a bug on a device: <strong>log before and after the risky part, then read where the log stops.</strong></p>
 <h2 id="bug-2-the-error-exit"><a class="anchor" href="#bug-2-the-error-exit" aria-hidden="true">#</a>Bug 2: the error exit</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug exit</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug exit</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Bug=exit</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
 systemd[1]: sdktut_debug.service: Main process exited, code=exited, status=1/FAILURE
 systemd[1]: sdktut_debug.service: Failed with result &#39;exit-code&#39;.
 systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 14.</code></pre></div>
 <p><code>code=exited, status=1/FAILURE</code> means the app ended <em>on purpose</em> by returning or calling <code>exit()</code> with a non-zero code. Unlike a crash, the app had a chance to say why, so the line just before it is the answer. <strong>Always log the reason before exiting with an error.</strong></p>
 <h2 id="bug-3-the-hang"><a class="anchor" href="#bug-3-the-hang" aria-hidden="true">#</a>Bug 3: the hang</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug stuck</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3093412]: Entering a loop that never ends...</code></pre></div>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug stuck</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Bug=stuck</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3093412]: Entering a loop that never ends...</code></pre></div>
 <p>Then nothing. No crash, no restart. The Apps page still says <strong>Running</strong>. Now try to change a setting:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug none</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug none</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Bug=none</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
   string:&#39;root.Tut_debug.Bug&#39; string:&#39;none&#39; : Did not receive a reply.</code></pre></div>
 <p>That&#39;s the clue. The camera&#39;s parameter service tried to tell the app about the change and got no answer, because the app&#39;s <strong>main loop is stuck</strong> and can&#39;t process anything: not timers, not settings, not web requests, not even the request to stop.</p>
 <p>Restart it:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh restart tut_debug</code></pre></div>
-<p>It takes about <strong>40 seconds</strong>. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can&#39;t react to the polite request.</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh restart tut_debug</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=restart&amp;package=tut_debug&quot;</code></pre></div>
+</div></div><p>It takes about <strong>40 seconds</strong>. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can&#39;t react to the polite request.</p>
 <p>How hangs happen in real apps:</p>
 <ul>
 <li>A loop whose exit condition is never met</li>
@@ -157,8 +181,14 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 </ul>
 <div class="callout tip"><strong>Tip</strong><p>A regular <code>LOG_DEBUG</code> &quot;tick&quot; line, like this app&#39;s, makes hangs obvious: when the ticks stop, the main loop is stuck.</p>
 </div>
-<p>Set the bug back to normal before you leave: <code>cam.sh set tut_debug Bug none</code> and <code>cam.sh restart tut_debug</code>.</p>
-<h2 id="going-further-gdb"><a class="anchor" href="#going-further-gdb" aria-hidden="true">#</a>Going further: gdb</h2>
+<p>Set the bug back to normal before you leave:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug none
+cam.sh restart tut_debug</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_debug.Bug=none
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=restart&amp;package=tut_debug&quot;</code></pre></div>
+</div></div><h2 id="going-further-gdb"><a class="anchor" href="#going-further-gdb" aria-hidden="true">#</a>Going further: gdb</h2>
 <p>When the log isn&#39;t enough, you can attach a debugger to the app <strong>on the camera</strong> and step through the code line by line. This needs:</p>
 <ul>
 <li><strong>Developer Mode</strong> on AXIS OS 13 (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>). It creates an SSH account for each of your apps, named <code>acap-&lt;appName&gt;</code>, for example <code>acap-tut_debug</code>. Give it a password under <strong>System -&gt; Accounts -&gt; SSH accounts</strong>.</li>

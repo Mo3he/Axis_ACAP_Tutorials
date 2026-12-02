@@ -35,6 +35,9 @@ The `type` controls both what's allowed and how the web interface shows the sett
 
 From the previous lesson's folder, move to this one, then build, install and start the app:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../02-parameters
 ./build.sh
@@ -42,6 +45,20 @@ cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
 cam.sh start tut_params
 cam.sh logs tut_params
 ```
+
+### curl
+
+```sh
+cd ../02-parameters
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Parameters_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_params"
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
+```
+<!-- /tabs -->
 
 ```text
 tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
@@ -71,13 +88,15 @@ Settings live in the camera's parameter list, under `root.` and the app's name. 
 
 ```sh
 # List the app's settings
-curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/param.cgi?action=list&group=root.tut_params"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/param.cgi?action=list&group=root.tut_params"
 # Change two of them (--data-urlencode takes care of spaces and other characters)
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
   --data-urlencode "root.tut_params.IntervalSeconds=2" \
   --data-urlencode "root.tut_params.Message=Changed from curl"
 # Read the log (-s: no progress meter when the output goes to grep)
-curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
 ```
 
 ### Web page

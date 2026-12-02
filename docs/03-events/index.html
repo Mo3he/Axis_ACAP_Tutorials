@@ -74,14 +74,26 @@
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
 ./build.sh
 cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
 cam.sh start tut_events
 cam.sh set tut_events HeartbeatSeconds 5
 cam.sh set tut_events Switch yes
 cam.sh logs tut_events</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3074087]: Switch is now OFF
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-events
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Events_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_events&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_events.HeartbeatSeconds=5
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_events.Switch=yes
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_events</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3074087]: Switch is now OFF
 tut_events[3074087]: Heartbeat every 5 s
 tut_events[3074087]: Switch is now ON
 tut_events[3074087]: Heartbeat 1
@@ -97,9 +109,13 @@ tut_events[3074087]: Heartbeat 2</code></pre></div>
 </ol>
 <p><figure><img src="images/rule.webp?v=e3a9eb6d31" alt="The Add rule dialog with the Switch condition and the overlay text action" loading="lazy"></figure></p>
 <p>Now open the live view and flip the switch:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_events Switch yes
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_events Switch yes
 cam.sh set tut_events Switch no</code></pre></div>
-<p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the camera&#39;s own features.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_events.Switch=yes
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.tut_events.Switch=no</code></pre></div>
+</div></div><p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the camera&#39;s own features.</p>
 <div class="callout tip"><strong>Tip</strong><p>No live view handy? Use the action <strong>Flash status LED while the rule is active</strong> instead, and watch the LED on the camera.</p>
 </div>
 <div class="callout note"><strong>Note</strong><p>&quot;Use overlay text&quot; only shows text if the live view has a text overlay that uses the <code>#D</code> modifier. If nothing appears, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>

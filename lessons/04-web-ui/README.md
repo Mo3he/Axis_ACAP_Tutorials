@@ -42,12 +42,27 @@ That takes two pieces:
 
 From the previous lesson's folder, move to this one, then build, install and start the app:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../04-web-ui
 ./build.sh
 cam.sh install build/Tutorial_Web_UI_1_0_0_aarch64.eap
 cam.sh start tut_webui
 ```
+
+### curl
+
+```sh
+cd ../04-web-ui
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Web_UI_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_webui"
+```
+<!-- /tabs -->
 
 Now go to **Apps** on the camera's web page and click **Open** on **Tutorial Web UI**. The **Open** button is there because the manifest has a `settingPage`.
 

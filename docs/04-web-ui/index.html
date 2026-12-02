@@ -128,11 +128,17 @@
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-web-ui
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-web-ui
 ./build.sh
 cam.sh install build/Tutorial_Web_UI_1_0_0_aarch64.eap
 cam.sh start tut_webui</code></pre></div>
-<p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-web-ui
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Web_UI_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_webui&quot;</code></pre></div>
+</div></div><p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
 <p><figure><img src="images/app-card.webp?v=81ef92de8c" alt="Tutorial Web UI in the Apps list, running, with an Open button" loading="lazy"></figure></p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>A small page with the app&#39;s uptime, a click counter and its message.</p>

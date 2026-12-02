@@ -35,6 +35,9 @@ This lesson's app sends two events:
 
 From the previous lesson's folder, move to this one, then build, install and start the app:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../03-events
 ./build.sh
@@ -44,6 +47,24 @@ cam.sh set tut_events HeartbeatSeconds 5
 cam.sh set tut_events Switch yes
 cam.sh logs tut_events
 ```
+
+### curl
+
+```sh
+cd ../03-events
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Events_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_events"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_events.HeartbeatSeconds=5
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_events.Switch=yes
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_events
+```
+<!-- /tabs -->
 
 ```text
 tut_events[3074087]: Switch is now OFF
@@ -67,10 +88,23 @@ The log only shows that the app *sent* the events. To see the camera *use* them,
 
 Now open the live view and flip the switch:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set tut_events Switch yes
 cam.sh set tut_events Switch no
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_events.Switch=yes
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.tut_events.Switch=no
+```
+<!-- /tabs -->
 
 The text appears while the switch is on and disappears when it's off. Your app is now driving the camera's own features.
 

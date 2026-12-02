@@ -159,9 +159,20 @@ source camera.env
 
 Now ask the camera about itself:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh info
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture"
+```
+<!-- /tabs -->
 
 ```text
 $ curl -sS --fail --anyauth -u 'root:****' 'http://192.168.0.90/axis-cgi/param.cgi?action=list&group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment'
@@ -193,9 +204,20 @@ Apps you build yourself are **unsigned**. Axis devices only accept them when you
 
 Or from the command line:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh allow-unsigned
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/config.cgi?action=set&name=AllowUnsigned&value=true"
+```
+<!-- /tabs -->
 
 ### AXIS OS 13 and newer: turn on Developer Mode
 
@@ -207,7 +229,16 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
    cam.sh devmode-info
    ```
 
-   The camera needs direct internet access to return the OAK.
+   The camera needs direct internet access to return the OAK. `devmode-info` sends two requests, which you can also run yourself:
+
+   ```sh
+   # The serial number, from the parameter list
+   curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+     "http://$CAM/axis-cgi/param.cgi?action=list&group=Properties.System.SerialNumber"
+   # The OAK, from a JSON API
+   curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
+     -d '{"apiVersion":"1.0","method":"getOAK"}' "http://$CAM/axis-cgi/oak.cgi"
+   ```
 
 2. **Request the Developer Mode app.** Sign in with a free [My Axis account](https://my.axis.com/) on the [ACAP Developer Mode page](https://www.axis.com/support/acap-developer-mode), enter the serial number and OAK, accept the terms, and download the package. Members of the Axis Technology Integration Partner program use the ACAP Service Portal instead.
 
