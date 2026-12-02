@@ -2,8 +2,9 @@
 
 ## Documentation updates, second review, December 2026
 
-- Tested on AXIS OS 13.0 (HTTPS only, Developer Mode): every lesson passes. Lesson 0 shows how to use HTTPS, warns that upgrading to AXIS OS 13 with unsigned apps is rolled back, and links the right Developer Mode page.
-- `cam.sh install` explains error codes 2, 5, 27 and 53; lesson 1 lists them, and explains `runMode: never` and why the lessons use SDK 12.10.
+- Fixed for all AXIS OS versions: an install for the wrong architecture fails with `Error: 5`, not `Error: 10` as `cam.sh` said, and the Developer Mode page is at `/local/developer_mode/index.html` (Developer Mode also runs on AXIS OS 12.11). `cam.sh install` now explains error codes 2, 5, 10, 27 and 53, and lesson 1 lists them.
+- Tested on AXIS OS 13.0 (HTTPS only, Developer Mode): every lesson passes. Lesson 0 shows how to use HTTPS, which AXIS OS 13 requires by default, and warns that upgrading to AXIS OS 13 with unsigned apps is rolled back.
+- Lesson 1 explains `runMode: never` correctly, and why the lessons use SDK 12.10.
 - Every lesson's `cd` works from a new terminal.
 - Smaller fixes from a second independent review.
 
