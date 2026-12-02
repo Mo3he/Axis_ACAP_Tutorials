@@ -74,7 +74,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
 tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters</code></pre></div>
-<p>This app&#39;s manifest uses <code>&quot;runMode&quot;: &quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
+<p>This app&#39;s manifest uses <code>&quot;runMode&quot;:&nbsp;&quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
 <h2 id="change-a-setting-while-it-runs"><a class="anchor" href="#change-a-setting-while-it-runs" aria-hidden="true">#</a>Change a setting while it runs</h2>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params tut_params
 cam.sh set tut_params IntervalSeconds 2

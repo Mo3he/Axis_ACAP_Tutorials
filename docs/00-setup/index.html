@@ -135,7 +135,7 @@ sudo usermod -aG docker &quot;$USER&quot;</code></pre></div>
 cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
 cd Axis_ACAP_Tutorials</code></pre></div>
-<p>No Git? Run <code>sudo apt install -y git</code> on Linux and WSL, or <code>xcode-select --install</code> on macOS.</p>
+<p>No Git? Run <code>sudo&nbsp;apt&nbsp;install&nbsp;-y&nbsp;git</code> on Linux and WSL, or <code>xcode-select&nbsp;--install</code> on macOS.</p>
 <p>The folder looks like this:</p>
 <ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>Axis_ACAP_Tutorials/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>tools/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>cam.sh</code></span><span class="tree-desc">installs apps on the camera and reads their logs</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>lessons/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>01-hello/</code></span><span class="tree-desc">one lesson = one complete app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>README.md</code></span><span class="tree-desc">the lesson text</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc">builds the app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">the build recipe build.sh uses</span></li><li class="folder" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc">the app itself: manifest.json, LICENSE, Makefile, main.c</span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>02-parameters/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>...</code></span><span class="tree-desc"></span></li></ul>
 <p>Each lesson folder is complete on its own. When you want to start your own app later, copy a lesson folder and change it.</p>
@@ -172,12 +172,12 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <p>On an HTTPS-only camera, change <code>http://</code> to <code>https://</code> in the curl commands on these pages, and add <code>-k</code> to accept the self-signed certificate. <code>cam.sh</code> does this for you once <code>camera.env</code> has the two HTTPS lines.</p>
 <p><code>EmbeddedDevelopment=yes</code> means the device can run ACAP apps at all. Note two more of these values:</p>
 <ul>
-<li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export ARCH=armv7hf</code> to <code>camera.env</code>.</li>
+<li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export&nbsp;ARCH=armv7hf</code> to <code>camera.env</code>.</li>
 <li><strong>Soc</strong>, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.</li>
 </ul>
 <h2 id="4-allow-your-own-apps-on-the-camera"><a class="anchor" href="#4-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>4. Allow your own apps on the camera</h2>
 <p>The lessons are written for <strong>AXIS OS 12.10 up to 13</strong>, and tested on AXIS OS 12.11 and 13.0. The foundations also work on <strong>AXIS OS 11.11</strong>, which installs the apps even though their manifests ask for 12.10 or newer, and so do most track lessons; in the overlays track, use the legacy versions of lessons 1 to 3 there. Older versions aren&#39;t covered; if you can, upgrade AXIS OS first.</p>
-<p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
+<p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh&nbsp;info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
 <h3 id="axis-os-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 12: allow unsigned apps</h3>
 <ol>
 <li>Open the camera&#39;s web page and log in as an administrator.</li>
@@ -213,11 +213,11 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
 <li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
 <li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
 </ul>
-<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>:</p>
+<p>The lesson apps have placeholders (<code>Your&nbsp;name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor name, exactly as in your Axis account
 export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></pre></div>
 <p>Then load the file again: <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code>.</p>
-<p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
+<p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error:&nbsp;27</code>).</p>
 </li>
 </ol>
 <div class="callout warning"><strong>Warning</strong><p><strong>Removing the Developer Mode app removes all your unsigned apps</strong> from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.</p>
@@ -227,17 +227,17 @@ export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></
 <ul>
 <li><input disabled="" type="checkbox"> <code>docker run --rm hello-world</code> or <code>podman run --rm docker.io/library/hello-world</code> prints the hello message</li>
 <li><input disabled="" type="checkbox"> The tutorial code is on your computer</li>
-<li><input disabled="" type="checkbox"> <code>cam.sh info</code> prints your camera&#39;s details</li>
+<li><input disabled="" type="checkbox"> <code>cam.sh&nbsp;info</code> prints your camera&#39;s details</li>
 <li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)</li>
 </ul>
 <p>All four done? Go on to <a href="../01-hello/">lesson 1</a> and build your first app.</p>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary><p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl --shutdown</code> in PowerShell).</p>
+<summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary><p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl&nbsp;--shutdown</code> in PowerShell).</p>
 </details><details>
 <summary><code>/usr/bin/env: 'sh\r': No such file or directory</code></summary><p>The code was cloned with Windows line endings, which happens when you clone it with Git for Windows instead of inside Ubuntu. Delete the folder and clone it again from the Ubuntu window, as in step 2.</p>
 </details><details>
-<summary><code>Cannot connect to Podman</code> on macOS</summary><p>The Podman virtual machine is not running. Start it with <code>podman machine start</code>.</p>
+<summary><code>Cannot connect to Podman</code> on macOS</summary><p>The Podman virtual machine is not running. Start it with <code>podman&nbsp;machine&nbsp;start</code>.</p>
 </details><details>
 <summary>Podman asks which registry to use for an image</summary><p>Always use full image names, such as <code>docker.io/library/hello-world</code>. The tutorial Dockerfiles already do.</p>
 </details><details>
@@ -245,7 +245,7 @@ export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></
 </details><details>
 <summary><code>cam.sh info</code> prints <code>curl: (22) ... 401</code></summary><p>Wrong user name or password, or the account is not an administrator. Check <code>CAM_USER</code> and <code>CAM_PASS</code>. If the password contains special characters, keep it in single quotes.</p>
 </details><details>
-<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary><p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>https://&lt;camera address&gt;</code> in a browser. If HTTPS works but <code>cam.sh</code> doesn&#39;t, the camera probably only allows HTTPS: see the next entry.</p>
+<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary><p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>https://&lt;camera&nbsp;address&gt;</code> in a browser. If HTTPS works but <code>cam.sh</code> doesn&#39;t, the camera probably only allows HTTPS: see the next entry.</p>
 </details><details>
 <summary>The camera only allows HTTPS</summary><p>This is the default on AXIS OS 13. Remove the <code>#</code> from the <code>CAM_SCHEME=https</code> and <code>CAM_INSECURE=1</code> lines in <code>camera.env</code> (step 3), and load it again. <code>CAM_INSECURE=1</code> accepts the camera&#39;s default self-signed certificate; only use it on a network you trust.</p>
 </details>

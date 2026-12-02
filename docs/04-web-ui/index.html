@@ -186,16 +186,16 @@ g_socket_service_start(service);</code></pre></div>
 <p><code>json_string()</code> escapes quotes, backslashes and control characters. Never paste user text straight into JSON, or one <code>&quot;</code> in a message breaks your page.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>A reset button.</strong> Add <code>POST api/reset</code>, which sets <code>clicks</code> back to 0, and a button for it on the page.</li>
+<li><strong>A reset button.</strong> Add <code>POST&nbsp;api/reset</code>, which sets <code>clicks</code> back to 0, and a button for it on the page.</li>
 <li><strong>Show the camera&#39;s time.</strong> Add the current time to <code>api/status</code> with <code>g_date_time_new_now_local()</code> and <code>g_date_time_format()</code>, and show it on the page.</li>
-<li><strong>Operator access.</strong> Change <code>&quot;access&quot;: &quot;admin&quot;</code> to <code>&quot;operator&quot;</code> and log in with an operator account. What can that user do now? Which access level would you choose for a page that only <em>shows</em> data?</li>
+<li><strong>Operator access.</strong> Change <code>&quot;access&quot;:&nbsp;&quot;admin&quot;</code> to <code>&quot;operator&quot;</code> and log in with an operator account. What can that user do now? Which access level would you choose for a page that only <em>shows</em> data?</li>
 <li><strong>Dark mode.</strong> The page already follows the computer&#39;s light or dark preference with <code>prefers-color-scheme</code>. Change the colors to match your taste.</li>
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The page says "The app did not answer: 503"</summary><p>The camera couldn&#39;t reach your app on port 2300. Check that the app is running, and look for <code>Could not listen on 127.0.0.1:2300</code> in its log: another app may already use that port. Pick a different port in both <code>main.c</code> and the manifest.</p>
 </details><details>
-<summary>The page shows, but the API returns 404</summary><p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404 not found</code> for anything else.</p>
+<summary>The page shows, but the API returns 404</summary><p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404&nbsp;not&nbsp;found</code> for anything else.</p>
 </details><details>
 <summary>There's no Open button</summary><p><code>settingPage</code> must name a file that exists in <code>app/html/</code>. Rebuild after adding it.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

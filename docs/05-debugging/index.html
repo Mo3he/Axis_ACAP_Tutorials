@@ -45,7 +45,7 @@
 <li>How to read the app log, including what the <strong>system</strong> says about your app</li>
 <li>Log levels, and how to add a &quot;verbose&quot; mode that shows extra detail on demand</li>
 <li>The three ways an app fails, crash, error exit and hang, and the <strong>signature</strong> each leaves in the log</li>
-<li>How <code>runMode: respawn</code> affects a crashing app, and why a crash loop is easy to miss</li>
+<li>How <code>runMode:&nbsp;respawn</code> affects a crashing app, and why a crash loop is easy to miss</li>
 <li>Where to go next for step-by-step debugging with gdb</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
@@ -71,7 +71,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 <p>Keep <code>follow</code> running in one terminal, and change settings from a second one. (Run <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code> there too.)</p>
-<div class="callout tip"><strong>Tip</strong><p><code>cam.sh logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
+<div class="callout tip"><strong>Tip</strong><p><code>cam.sh&nbsp;logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
 </div>
 <h2 id="log-levels-and-a-verbose-mode"><a class="anchor" href="#log-levels-and-a-verbose-mode" aria-hidden="true">#</a>Log levels and a verbose mode</h2>
 <p>The app logs a <code>LOG_DEBUG</code> line every tick, but you haven&#39;t seen any. Turn on the <strong>Verbose</strong> setting:</p>
@@ -127,9 +127,9 @@ tut_debug[3090758]: Looking up the &#39;garage&#39; sensor...
 kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.</code></pre></div>
 <p>How to read it:</p>
 <ul>
-<li><strong><code>fatal signal 11</code></strong> and <strong><code>status=11/SEGV</code></strong>: a <em>segmentation fault</em>. The program touched memory it doesn&#39;t own, almost always a <code>NULL</code> pointer or a pointer to freed memory.</li>
-<li><strong><code>Core dump ID</code></strong>: the camera saved a snapshot of the crashed program (a <em>core dump</em>). Axis support can use it, and you can open it with gdb (see the end of this lesson).</li>
-<li><strong><code>Scheduled restart job, restart counter is at 6</code></strong>: because the app uses <code>runMode: respawn</code>, systemd restarts it. It crashes again, and again. This is a <strong>crash loop</strong>. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.</li>
+<li><strong><code>fatal&nbsp;signal&nbsp;11</code></strong> and <strong><code>status=11/SEGV</code></strong>: a <em>segmentation fault</em>. The program touched memory it doesn&#39;t own, almost always a <code>NULL</code> pointer or a pointer to freed memory.</li>
+<li><strong><code>Core&nbsp;dump&nbsp;ID</code></strong>: the camera saved a snapshot of the crashed program (a <em>core dump</em>). Axis support can use it, and you can open it with gdb (see the end of this lesson).</li>
+<li><strong><code>Scheduled restart job, restart counter is at 6</code></strong>: because the app uses <code>runMode:&nbsp;respawn</code>, systemd restarts it. It crashes again, and again. This is a <strong>crash loop</strong>. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.</li>
 <li><strong>The process ID changes</strong> every time (<code>3090731</code>, <code>3090758</code>, ...). In a healthy app it stays the same.</li>
 </ul>
 <div class="callout warning"><strong>Warning</strong><p><strong>A crash loop can look like a working app.</strong> The Apps page may still show <strong>Running</strong>, because the app is restarted within a second. If something seems off, check the log for a climbing restart counter or a changing process ID.</p>
@@ -198,7 +198,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>The official <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example" target="_blank" rel="noopener">remote debug example</a> walks through it step by step, including how to build <code>gdbserver</code> and connect from VS Code. This lesson&#39;s <code>Makefile</code> already builds with <code>-g</code>, so gdb can show source lines.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Fix bug 1</strong> as shown above, rebuild and check that <code>Bug crash</code> now logs a warning instead of crashing.</li>
+<li><strong>Fix bug 1</strong> as shown above, rebuild and check that <code>Bug&nbsp;crash</code> now logs a warning instead of crashing.</li>
 <li><strong>Make the hang visible.</strong> Add a timer that logs a <code>LOG_WARNING</code> if no tick has happened for 10 seconds. Does it work? (Hint: think about which thread runs that timer.)</li>
 <li><strong>Crash on purpose, differently.</strong> Add a fourth bug that writes past the end of an array: <code>char name[4]; strcpy(name, &quot;garage&quot;);</code>. Does it always crash? What does that tell you about memory bugs?</li>
 </ol>
