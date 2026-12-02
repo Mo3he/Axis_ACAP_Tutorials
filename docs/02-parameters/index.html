@@ -11,7 +11,7 @@
   <meta property="og:title" content="Settings with parameters | ACAP Foundations">
   <meta property="og:description" content="Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -70,7 +70,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Par
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
 tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters</code></pre></div>
@@ -91,7 +91,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
   --data-urlencode &quot;root.tut_params.Message=Changed from curl&quot;
 # Read the log (-s: no progress meter when the output goes to grep)
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_params</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
 <li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
 </li>
@@ -136,7 +136,7 @@ g_main_loop_run(loop);</code></pre></div>
 <h3 id="3-react-to-changes"><a class="anchor" href="#3-react-to-changes" aria-hidden="true">#</a>3. React to changes</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_register_callback(app.params, &quot;Message&quot;, on_param_changed, &amp;app, &amp;error);</code></pre></div>
 <p>The camera calls <code>on_param_changed</code> whenever <code>Message</code> changes. There&#39;s one important rule:</p>
-<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs on axparameter&#39;s own thread, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_idle_add</code>:</p>
+<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_idle_add</code>:</p>
 </div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, &quot;%s changed to &#39;%s&#39;&quot;, name, value);   // the &quot;changed to&quot; log lines

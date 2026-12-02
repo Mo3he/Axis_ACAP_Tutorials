@@ -56,7 +56,7 @@ static gchar* json_string(const char* text) {
     }
     g_string_append_c(out, '"');
     // Copy, then free: g_string_free(out, FALSE) would need a newer GLib
-    // than AXIS OS 11 has, when built with this SDK.
+    // than some cameras have, when built with this SDK.
     gchar* result = g_strdup(out->str);
     g_string_free(out, TRUE);
     return result;

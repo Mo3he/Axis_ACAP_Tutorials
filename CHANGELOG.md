@@ -1,9 +1,15 @@
 # Changelog
 
+## Documentation updates, final review, December 2026
+
+- Lesson 1's manual build passes your vendor details, so it installs on AXIS OS 13; lesson 2 describes the settings callback accurately; lesson 5 points to all three tracks.
+- `cam.sh logs` matches the app name in any case and keeps core dump IDs, so lesson 5's crash shows its `Core dump ID`; `cam.sh install` explains error codes 29 and 54.
+- Long file names no longer widen pages on phones. Found by an independent review.
+
 ## 1.0.1
 
-- Lesson 4's web UI app (1.0.1) runs on AXIS OS 11 too: it no longer uses a GLib function that AXIS OS 11 lacks. Tested on an ARTPEC-7 device with AXIS OS 11.11, where every foundations lesson passes.
-- The learning hub and lesson 0 say which cameras the overlays track needs.
+- Lesson 4's web UI app (1.0.1) no longer uses a GLib function that older GLib versions lack, so it also runs where the camera's GLib is older than the SDK's.
+- The learning hub says which cameras the overlays track needs.
 
 ## Documentation updates, second review, December 2026
 

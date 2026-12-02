@@ -72,9 +72,9 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Called by axparameter when a setting changes. It runs on axparameter's own
-// thread and must not call ax_parameter_* (that would deadlock), so it only
-// schedules apply_settings() on the main loop.
+// Called by axparameter when a setting changes. It runs inside axparameter and
+// must not call ax_parameter_* (that would deadlock), so it only schedules
+// apply_settings() on the main loop.
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, "%s changed to '%s'", name, value);
     App* app = user_data;

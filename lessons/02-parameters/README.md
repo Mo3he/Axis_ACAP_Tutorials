@@ -56,7 +56,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Parameters_1_
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_params"
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i tut_params
 ```
 <!-- /tabs -->
 
@@ -96,7 +96,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode "root.tut_params.Message=Changed from curl"
 # Read the log (-s: no progress meter when the output goes to grep)
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_params
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i tut_params
 ```
 
 ### Web page
@@ -178,7 +178,7 @@ ax_parameter_register_callback(app.params, "Message", on_param_changed, &app, &e
 The camera calls `on_param_changed` whenever `Message` changes. There's one important rule:
 
 > [!WARNING]
-> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs on axparameter's own thread, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_idle_add`:
+> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_idle_add`:
 
 ```c
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {

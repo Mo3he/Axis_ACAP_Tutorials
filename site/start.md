@@ -34,11 +34,11 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 | Some C | You don't need to be an expert. If you can read a `for` loop and a function call, you can follow along. Every lesson explains its code. |
 
 > [!IMPORTANT]
-> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 12 you just switch on "Allow unsigned apps". The lessons are written and tested for AXIS OS 12.10 and newer.
+> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 12 you just switch on "Allow unsigned apps". The lessons are written for AXIS OS 12.10 up to 13, and tested on 12.11 and 13.0.
 
 ## Don't want to build yet?
 
-Every lesson is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps**, the app's menu, **Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
+Every lesson is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps** -> the app's menu -> **Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
 
 ## Getting help
 

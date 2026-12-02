@@ -11,7 +11,7 @@
   <meta property="og:title" content="Debugging | ACAP Foundations">
   <meta property="og:description" content="Learn to read an app&#39;s log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -66,7 +66,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_debug&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep tut_debug</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i -E &#39;tut_debug|Core dump ID&#39;</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
@@ -81,7 +81,7 @@ tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
 tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <p>The code uses <code>setlogmask</code> to drop messages below a chosen level before they&#39;re sent:</p>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setlogmask(verbose ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));</code></pre></div>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setlogmask(g_strcmp0(verbose, &quot;yes&quot;) == 0 ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));</code></pre></div>
 <p>Use the levels consistently and the log stays readable:</p>
 <table>
 <thead>
@@ -208,7 +208,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </details><details>
 <summary>The log shows <code>Last message '...' repeated 1 times, suppressed by syslog-ng</code></summary><p>The system log merges identical lines that arrive in a burst. It&#39;s harmless, but it means a line may appear fewer times than your app logged it.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>That&#39;s the foundations. You can build, configure, connect and debug an ACAP. <strong>Pick a track</strong> and build something real: <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision</a> or <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">overlays</a>.</p>
+<p>That&#39;s the foundations. You can build, configure, connect and debug an ACAP. <strong>Pick a track</strong> and build something real: <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">overlays</a>, or <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../04-web-ui/"><small>Previous</small>A web page for your app</a>

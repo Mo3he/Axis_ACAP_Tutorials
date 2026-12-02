@@ -47,7 +47,7 @@ After the foundations, pick a **track**, each in its own repository:
 | | |
 | --- | --- |
 | AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. |
-| Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
+| Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
 | Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
@@ -56,6 +56,7 @@ After the foundations, pick a **track**, each in its own repository:
 Follow [lesson 0](lessons/00-setup/README.md), then build any lesson:
 
 ```sh
+mkdir -p ~/acap && cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
 cd Axis_ACAP_Tutorials
 cd lessons/01-hello

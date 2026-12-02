@@ -48,7 +48,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_debug"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_debug
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i -E 'tut_debug|Core dump ID'
 ```
 <!-- /tabs -->
 
@@ -90,7 +90,7 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C
 The code uses `setlogmask` to drop messages below a chosen level before they're sent:
 
 ```c
-setlogmask(verbose ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));
+setlogmask(g_strcmp0(verbose, "yes") == 0 ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));
 ```
 
 Use the levels consistently and the log stays readable:
@@ -335,4 +335,4 @@ The system log merges identical lines that arrive in a burst. It's harmless, but
 
 ## Next
 
-That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) or [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/).
+That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/).

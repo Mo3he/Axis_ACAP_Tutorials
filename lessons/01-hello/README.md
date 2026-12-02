@@ -98,7 +98,8 @@ The file name is the `friendlyName` (spaces become `_`), the `version` and the a
 ### Docker
 
 ```sh
-docker build --platform linux/amd64 --tag tut-hello .
+docker build --platform linux/amd64 --tag tut-hello \
+  --build-arg VENDOR="$VENDOR" --build-arg VENDOR_ID="$VENDOR_ID" .
 rm -rf build
 docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
 ```
@@ -106,7 +107,8 @@ docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
 ### Podman
 
 ```sh
-podman build --platform linux/amd64 --tag tut-hello .
+podman build --platform linux/amd64 --tag tut-hello \
+  --build-arg VENDOR="$VENDOR" --build-arg VENDOR_ID="$VENDOR_ID" .
 rm -rf build
 podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
 ```
@@ -115,7 +117,7 @@ podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
 1. **`build`** follows the `Dockerfile`: it starts the Axis SDK, copies `app/` in and runs `acap-build`. The result is a container *image* called `tut-hello`, with the finished app in its `/opt/app` folder.
 2. **`rm`, `create` and `cp`** remove the old `build` folder (otherwise `cp` would put the new one *inside* it), make a container from the image, and copy `/opt/app` out to `./build` on your computer. The `.eap` is in there, next to the compiled program and some build files.
 
-`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. `build.sh` also adds `--build-arg` options for the architecture and your vendor details, names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` removes stopped ones.
+`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. The `--build-arg` options pass your vendor details from `camera.env` into the build; without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (`Error: 53`). `build.sh` also passes the architecture (`--build-arg ARCH=armv7hf` for 32-bit cameras), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` removes stopped ones.
 
 ## Install and run it
 
@@ -143,10 +145,10 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_hello"
 # Read the camera's log and keep the lines about the app (-s: no progress meter)
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep tut_hello
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i tut_hello
 ```
 
-Each answers `OK`, or an error such as `Error: 6`. Use `https://` if your camera only accepts HTTPS (add `-k` for its self-signed certificate).
+Each answers `OK`, or an error such as `Error: 6`; the log request answers with the log itself. Use `https://` if your camera only accepts HTTPS (add `-k` for its self-signed certificate).
 
 ### Web page
 
@@ -181,7 +183,7 @@ start tut_hello: OK
 | `list` | `GET /axis-cgi/applications/list.cgi` |
 | `install <file>` | `POST /axis-cgi/applications/upload.cgi` with the file as form field `packfil` |
 | `start`, `stop`, `restart`, `remove <app>` | `GET /axis-cgi/applications/control.cgi?action=<command>&package=<app>` |
-| `logs <app>`, `follow <app>` | `GET /axis-cgi/admin/systemlog.cgi`, then keep the lines that mention the app (`follow` repeats every 2 seconds) |
+| `logs <app>`, `follow <app>` | `GET /axis-cgi/admin/systemlog.cgi`, then keep the lines that mention the app, in upper or lower case, and core dump IDs (`follow` repeats every 2 seconds) |
 | `params <app>` | `GET /axis-cgi/param.cgi?action=list&group=root.<app>` |
 | `set <app> <name> <value>` | `GET /axis-cgi/param.cgi?action=update&root.<app>.<name>=<value>` |
 | `allow-unsigned` | `GET /axis-cgi/applications/config.cgi?action=set&name=AllowUnsigned&value=true` |
@@ -323,7 +325,7 @@ The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn
 
 `Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
 
-`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are tested on 12.10 and newer.
+`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for 12.10 up to 13, and tested on 12.11 and 13.0.
 
 </details>
 
