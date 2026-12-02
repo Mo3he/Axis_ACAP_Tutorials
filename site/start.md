@@ -34,7 +34,7 @@ Each lesson page has the same parts: *what you'll learn*, *build and run*, *what
 | Some C | You don't need to be an expert. If you can read a `for` loop and a function call, you can follow along. Every lesson explains its code. |
 
 > [!IMPORTANT]
-> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#3-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 11 and 12 you just switch on "Allow unsigned apps".
+> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 11 and 12 you just switch on "Allow unsigned apps".
 
 ## Don't want to build yet?
 

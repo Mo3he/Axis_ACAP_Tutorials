@@ -37,15 +37,15 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-do">What you&#39;ll do</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-allow-your-own-apps-on-the-camera">3. Allow your own apps on the camera</a></li><li><a href="#4-tell-the-tools-where-your-camera-is">4. Tell the tools where your camera is</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-do">What you&#39;ll do</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-tell-the-tools-where-your-camera-is">3. Tell the tools where your camera is</a></li><li><a href="#4-allow-your-own-apps-on-the-camera">4. Allow your own apps on the camera</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-do"><a class="anchor" href="#what-youll-do" aria-hidden="true">#</a>What you&#39;ll do</h2>
 <ul>
 <li>Install a <strong>container runtime</strong> (Docker or Podman). The ACAP build tools run inside a container, so you don&#39;t install a compiler on your computer.</li>
 <li>Download the tutorial code.</li>
-<li>Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).</li>
 <li>Run one command that proves your computer can reach the camera.</li>
+<li>Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).</li>
 </ul>
 <p>You do this once. Every later lesson reuses this setup.</p>
 <div class="callout note"><strong>Note</strong><p><strong>Why containers?</strong> Axis cameras run Linux on ARM processors. To build programs for them you need a <em>cross compiler</em> and the right libraries. Axis ships all of that as a ready-made container image, the <strong>ACAP Native SDK</strong>. Docker or Podman runs that image for you, the same way on every operating system.</p>
@@ -136,41 +136,7 @@ cd Axis_ACAP_Tutorials</code></pre></div>
 <p>The folder looks like this:</p>
 <ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>Axis_ACAP_Tutorials/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>tools/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>cam.sh</code></span><span class="tree-desc">installs apps on the camera and reads their logs</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>lessons/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>01-hello/</code></span><span class="tree-desc">one lesson = one complete app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>README.md</code></span><span class="tree-desc">the lesson text</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc">builds the app</span></li><li class="file" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">the build recipe build.sh uses</span></li><li class="folder" style="--d:3"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc">the app itself: manifest.json, LICENSE, Makefile, main.c</span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>02-parameters/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>...</code></span><span class="tree-desc"></span></li></ul>
 <p>Each lesson folder is complete on its own. When you want to start your own app later, copy a lesson folder and change it.</p>
-<h2 id="3-allow-your-own-apps-on-the-camera"><a class="anchor" href="#3-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>3. Allow your own apps on the camera</h2>
-<p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version. Find yours on the camera&#39;s web page under <strong>System -&gt; About</strong>.</p>
-<h3 id="axis-os-11-and-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-11-and-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 11 and 12: allow unsigned apps</h3>
-<ol>
-<li>Open the camera&#39;s web page and log in as an administrator.</li>
-<li>Go to <strong>Apps</strong>.</li>
-<li>Turn on <strong>Allow unsigned apps</strong>.</li>
-</ol>
-<p><figure><img src="images/allow-unsigned.webp?v=f71ae946b0" alt="The Apps page toolbar with the Allow unsigned apps switch turned on" loading="lazy"></figure></p>
-<h3 id="axis-os-13-and-newer-turn-on-developer-mode"><a class="anchor" href="#axis-os-13-and-newer-turn-on-developer-mode" aria-hidden="true">#</a>AXIS OS 13 and newer: turn on Developer Mode</h3>
-<p>From AXIS OS 13, every app must be signed, and <strong>unsigned apps can only be installed when Developer Mode is on</strong>. Developer Mode is a small, free app from Axis made for your camera only. It also gives each of your apps an SSH login, which <a href="../05-debugging/">lesson 5</a> uses for debugging.</p>
-<ol>
-<li><p><strong>Collect two values from the camera:</strong> its <strong>serial number</strong> and its <strong>Owner Authentication Key (OAK)</strong>. The quickest way is the camera tool (set it up in step 4 first):</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh devmode-info</code></pre></div>
-<p>The camera needs direct internet access to return the OAK.</p>
-</li>
-<li><p><strong>Request the Developer Mode app.</strong> Sign in with a free <a href="https://my.axis.com/" target="_blank" rel="noopener">My Axis account</a> on the <a href="https://www.axis.com/support/acap-developer-mode" target="_blank" rel="noopener">ACAP Developer Mode page</a>, enter the serial number and OAK, accept the terms, and download the package. Members of the Axis Technology Integration Partner program use the ACAP Service Portal instead.</p>
-</li>
-<li><p><strong>Install it</strong> under <strong>Apps -&gt; Add app</strong> on the camera.</p>
-</li>
-<li><p><strong>Note your vendor name and vendor ID.</strong> Open <code>https://&lt;camera address&gt;/developer_mode/index.html</code>. It shows the <code>vendor</code> (your name or company, as registered with Axis) and the <code>vendorId</code> (ten letters and digits). Your apps must carry both:</p>
-<ul>
-<li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
-<li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
-</ul>
-<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. Add both to your <code>camera.env</code> file from step 4, exactly as the Developer Mode page shows them:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor, exactly as on the Developer Mode page
-export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
-<p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
-</li>
-</ol>
-<div class="callout warning"><strong>Warning</strong><p><strong>Removing the Developer Mode app removes all your unsigned apps</strong> from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.</p>
-</div>
-<p>Read more in Axis&#39; <a href="https://www.axis.com/for-developers/news/acap-developer-mode" target="_blank" rel="noopener">Developer Mode announcement</a> and the <a href="https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode" target="_blank" rel="noopener">Developer Mode guide</a>.</p>
-<h2 id="4-tell-the-tools-where-your-camera-is"><a class="anchor" href="#4-tell-the-tools-where-your-camera-is" aria-hidden="true">#</a>4. Tell the tools where your camera is</h2>
+<h2 id="3-tell-the-tools-where-your-camera-is"><a class="anchor" href="#3-tell-the-tools-where-your-camera-is" aria-hidden="true">#</a>3. Tell the tools where your camera is</h2>
 <p>The camera tool, <code>cam.sh</code>, reads the camera&#39;s address and an admin account from environment variables. Keep them in a small file called <code>camera.env</code> in the top tutorial folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cat &gt; camera.env &lt;&lt; &#39;END&#39;
 export CAM=192.168.0.90           # your camera&#39;s IP address
@@ -196,12 +162,48 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <li><strong>Architecture</strong> (<code>aarch64</code> or <code>armv7hf</code>). The lessons build for <code>aarch64</code> unless you tell them otherwise. On an <code>armv7hf</code> camera, add <code>export ARCH=armv7hf</code> to <code>camera.env</code>.</li>
 <li><strong>Soc</strong>, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.</li>
 </ul>
+<h2 id="4-allow-your-own-apps-on-the-camera"><a class="anchor" href="#4-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>4. Allow your own apps on the camera</h2>
+<p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
+<h3 id="axis-os-11-and-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-11-and-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 11 and 12: allow unsigned apps</h3>
+<ol>
+<li>Open the camera&#39;s web page and log in as an administrator.</li>
+<li>Go to <strong>Apps</strong>.</li>
+<li>Turn on <strong>Allow unsigned apps</strong>.</li>
+</ol>
+<p><figure><img src="images/allow-unsigned.webp?v=f71ae946b0" alt="The Apps page toolbar with the Allow unsigned apps switch turned on" loading="lazy"></figure></p>
+<p>Or from the command line:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh allow-unsigned</code></pre></div>
+<h3 id="axis-os-13-and-newer-turn-on-developer-mode"><a class="anchor" href="#axis-os-13-and-newer-turn-on-developer-mode" aria-hidden="true">#</a>AXIS OS 13 and newer: turn on Developer Mode</h3>
+<p>From AXIS OS 13, every app must be signed, and <strong>unsigned apps can only be installed when Developer Mode is on</strong>. Developer Mode is a small, free app from Axis made for your camera only. It also gives each of your apps an SSH login, which <a href="../05-debugging/">lesson 5</a> uses for debugging.</p>
+<ol>
+<li><p><strong>Collect two values from the camera:</strong> its <strong>serial number</strong> and its <strong>Owner Authentication Key (OAK)</strong>. The quickest way is the camera tool from step 3:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh devmode-info</code></pre></div>
+<p>The camera needs direct internet access to return the OAK.</p>
+</li>
+<li><p><strong>Request the Developer Mode app.</strong> Sign in with a free <a href="https://my.axis.com/" target="_blank" rel="noopener">My Axis account</a> on the <a href="https://www.axis.com/support/acap-developer-mode" target="_blank" rel="noopener">ACAP Developer Mode page</a>, enter the serial number and OAK, accept the terms, and download the package. Members of the Axis Technology Integration Partner program use the ACAP Service Portal instead.</p>
+</li>
+<li><p><strong>Install it</strong> under <strong>Apps -&gt; Add app</strong> on the camera.</p>
+</li>
+<li><p><strong>Note your vendor name and vendor ID.</strong> Open <code>https://&lt;camera address&gt;/developer_mode/index.html</code>. It shows the <code>vendor</code> (your name or company, as registered with Axis) and the <code>vendorId</code> (ten letters and digits). Your apps must carry both:</p>
+<ul>
+<li>The camera only installs unsigned apps whose <code>vendorId</code> matches the Developer Mode app.</li>
+<li>When you later have an app signed by Axis, the signing service checks that <strong>both</strong> the <code>vendor</code> name and the <code>vendorId</code> match your Axis account.</li>
+</ul>
+<p>The lesson apps have placeholders (<code>Your name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. Add both to your <code>camera.env</code> file from step 3, exactly as the Developer Mode page shows them:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor, exactly as on the Developer Mode page
+export VENDOR_ID=0123abcdef    # vendorId</code></pre></div>
+<p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error: 27</code>).</p>
+</li>
+</ol>
+<div class="callout warning"><strong>Warning</strong><p><strong>Removing the Developer Mode app removes all your unsigned apps</strong> from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.</p>
+</div>
+<p>Read more in Axis&#39; <a href="https://www.axis.com/for-developers/news/acap-developer-mode" target="_blank" rel="noopener">Developer Mode announcement</a> and the <a href="https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode" target="_blank" rel="noopener">Developer Mode guide</a>.</p>
 <h2 id="what-you-should-have-now"><a class="anchor" href="#what-you-should-have-now" aria-hidden="true">#</a>What you should have now</h2>
 <ul>
 <li><input disabled="" type="checkbox"> <code>docker run --rm hello-world</code> or <code>podman run --rm docker.io/library/hello-world</code> prints the hello message</li>
 <li><input disabled="" type="checkbox"> The tutorial code is on your computer</li>
-<li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)</li>
 <li><input disabled="" type="checkbox"> <code>cam.sh info</code> prints your camera&#39;s details</li>
+<li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)</li>
 </ul>
 <p>All four done? Go on to <a href="../01-hello/">lesson 1</a> and build your first app.</p>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>

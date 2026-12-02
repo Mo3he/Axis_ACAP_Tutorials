@@ -10,8 +10,8 @@ time: 30 to 60 minutes
 
 - Install a **container runtime** (Docker or Podman). The ACAP build tools run inside a container, so you don't install a compiler on your computer.
 - Download the tutorial code.
-- Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).
 - Run one command that proves your computer can reach the camera.
+- Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).
 
 You do this once. Every later lesson reuses this setup.
 
@@ -135,54 +135,7 @@ Axis_ACAP_Tutorials/
 
 Each lesson folder is complete on its own. When you want to start your own app later, copy a lesson folder and change it.
 
-## 3. Allow your own apps on the camera
-
-Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version. Find yours on the camera's web page under **System -> About**.
-
-### AXIS OS 11 and 12: allow unsigned apps
-
-1. Open the camera's web page and log in as an administrator.
-2. Go to **Apps**.
-3. Turn on **Allow unsigned apps**.
-
-![The Apps page toolbar with the Allow unsigned apps switch turned on](images/allow-unsigned.webp)
-
-### AXIS OS 13 and newer: turn on Developer Mode
-
-From AXIS OS 13, every app must be signed, and **unsigned apps can only be installed when Developer Mode is on**. Developer Mode is a small, free app from Axis made for your camera only. It also gives each of your apps an SSH login, which [lesson 5](../05-debugging/README.md) uses for debugging.
-
-1. **Collect two values from the camera:** its **serial number** and its **Owner Authentication Key (OAK)**. The quickest way is the camera tool (set it up in step 4 first):
-
-   ```sh
-   cam.sh devmode-info
-   ```
-
-   The camera needs direct internet access to return the OAK.
-
-2. **Request the Developer Mode app.** Sign in with a free [My Axis account](https://my.axis.com/) on the [ACAP Developer Mode page](https://www.axis.com/support/acap-developer-mode), enter the serial number and OAK, accept the terms, and download the package. Members of the Axis Technology Integration Partner program use the ACAP Service Portal instead.
-
-3. **Install it** under **Apps -> Add app** on the camera.
-
-4. **Note your vendor name and vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows the `vendor` (your name or company, as registered with Axis) and the `vendorId` (ten letters and digits). Your apps must carry both:
-
-   - The camera only installs unsigned apps whose `vendorId` matches the Developer Mode app.
-   - When you later have an app signed by Axis, the signing service checks that **both** the `vendor` name and the `vendorId` match your Axis account.
-
-   The lesson apps have placeholders (`Your name` and `0000000000`). Every lesson's `build.sh` replaces them with yours when `VENDOR` and `VENDOR_ID` are set. Add both to your `camera.env` file from step 4, exactly as the Developer Mode page shows them:
-
-   ```sh
-   export VENDOR='Your Company'   # vendor, exactly as on the Developer Mode page
-   export VENDOR_ID=0123abcdef    # vendorId
-   ```
-
-   If you already installed lesson apps with other vendor details, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
-
-> [!WARNING]
-> **Removing the Developer Mode app removes all your unsigned apps** from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.
-
-Read more in Axis' [Developer Mode announcement](https://www.axis.com/for-developers/news/acap-developer-mode) and the [Developer Mode guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode).
-
-## 4. Tell the tools where your camera is
+## 3. Tell the tools where your camera is
 
 The camera tool, `cam.sh`, reads the camera's address and an admin account from environment variables. Keep them in a small file called `camera.env` in the top tutorial folder, so you can load them in any terminal. Create it with your editor, or paste this and change the first four lines:
 
@@ -226,12 +179,65 @@ Note two of these values:
 - **Architecture** (`aarch64` or `armv7hf`). The lessons build for `aarch64` unless you tell them otherwise. On an `armv7hf` camera, add `export ARCH=armv7hf` to `camera.env`.
 - **Soc**, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.
 
+## 4. Allow your own apps on the camera
+
+Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: `Properties.Firmware.Version` in the `cam.sh info` output above (or **System -> About** on the camera's web page).
+
+### AXIS OS 11 and 12: allow unsigned apps
+
+1. Open the camera's web page and log in as an administrator.
+2. Go to **Apps**.
+3. Turn on **Allow unsigned apps**.
+
+![The Apps page toolbar with the Allow unsigned apps switch turned on](images/allow-unsigned.webp)
+
+Or from the command line:
+
+```sh
+cam.sh allow-unsigned
+```
+
+### AXIS OS 13 and newer: turn on Developer Mode
+
+From AXIS OS 13, every app must be signed, and **unsigned apps can only be installed when Developer Mode is on**. Developer Mode is a small, free app from Axis made for your camera only. It also gives each of your apps an SSH login, which [lesson 5](../05-debugging/README.md) uses for debugging.
+
+1. **Collect two values from the camera:** its **serial number** and its **Owner Authentication Key (OAK)**. The quickest way is the camera tool from step 3:
+
+   ```sh
+   cam.sh devmode-info
+   ```
+
+   The camera needs direct internet access to return the OAK.
+
+2. **Request the Developer Mode app.** Sign in with a free [My Axis account](https://my.axis.com/) on the [ACAP Developer Mode page](https://www.axis.com/support/acap-developer-mode), enter the serial number and OAK, accept the terms, and download the package. Members of the Axis Technology Integration Partner program use the ACAP Service Portal instead.
+
+3. **Install it** under **Apps -> Add app** on the camera.
+
+4. **Note your vendor name and vendor ID.** Open `https://<camera address>/developer_mode/index.html`. It shows the `vendor` (your name or company, as registered with Axis) and the `vendorId` (ten letters and digits). Your apps must carry both:
+
+   - The camera only installs unsigned apps whose `vendorId` matches the Developer Mode app.
+   - When you later have an app signed by Axis, the signing service checks that **both** the `vendor` name and the `vendorId` match your Axis account.
+
+   The lesson apps have placeholders (`Your name` and `0000000000`). Every lesson's `build.sh` replaces them with yours when `VENDOR` and `VENDOR_ID` are set. Add both to your `camera.env` file from step 3, exactly as the Developer Mode page shows them:
+
+   ```sh
+   export VENDOR='Your Company'   # vendor, exactly as on the Developer Mode page
+   export VENDOR_ID=0123abcdef    # vendorId
+   ```
+
+   If you already installed lesson apps with other vendor details, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
+
+> [!WARNING]
+> **Removing the Developer Mode app removes all your unsigned apps** from the camera, together with their SSH accounts. Keep the downloaded package somewhere safe and private: it only works on that one camera, and it is tied to your account.
+
+Read more in Axis' [Developer Mode announcement](https://www.axis.com/for-developers/news/acap-developer-mode) and the [Developer Mode guide](https://developer.axis.com/acap/get-started/set-up-developer-environment/set-up-device-advanced/#developer-mode).
+
 ## What you should have now
 
 - [ ] `docker run --rm hello-world` or `podman run --rm docker.io/library/hello-world` prints the hello message
 - [ ] The tutorial code is on your computer
-- [ ] The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)
 - [ ] `cam.sh info` prints your camera's details
+- [ ] The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)
 
 All four done? Go on to [lesson 1](../01-hello/README.md) and build your first app.
 
