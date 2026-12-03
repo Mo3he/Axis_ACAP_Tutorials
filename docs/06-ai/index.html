@@ -109,6 +109,8 @@
 <li><strong>The log comes back</strong>: you read it, and paste errors into the chat when something is wrong.</li>
 </ol>
 <p>You stay in charge: you decide what to ask, you review every change, and you test it on the camera.</p>
+<div class="callout note"><strong>Note</strong><p><strong>Using another AI assistant?</strong> The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons were tested with it. Most of the setup works with any assistant that can read your files, though: <code>AGENTS.md</code>, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See <a href="#using-another-assistant">Using another assistant</a>.</p>
+</div>
 <h2 id="1-install-vs-code"><a class="anchor" href="#1-install-vs-code" aria-hidden="true">#</a>1. Install VS Code</h2>
 <p><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> is a free code editor from Microsoft, for Windows, Linux and macOS. GitHub Copilot is built into it.</p>
 <div class="tabs" data-group="os"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="windows" aria-selected="true">Windows</button><button type="button" role="tab" data-tab="macos" aria-selected="false">macOS</button><button type="button" role="tab" data-tab="linux" aria-selected="false">Linux</button></div><div class="tab-panel" role="tabpanel" data-tab="windows"><p>The lessons run inside WSL (lesson 0), so VS Code runs on Windows and works <em>inside</em> WSL through its <strong>WSL extension</strong>.</p>
@@ -169,7 +171,9 @@ code .</code></pre></div>
 <td>Copilot then asks before it runs any command, and you see each one. It may start on <strong>Assisted permissions</strong> instead, which runs the commands it judges safe without asking: fine once you know what to expect. Don&#39;t use <strong>Allow all</strong> for these lessons.</td>
 </tr>
 </tbody></table>
-<p><strong>Other assistants.</strong> Everything in this lesson works the same with other tools that read the project&#39;s files: Cursor, OpenAI Codex and recent versions of Claude Code read <code>AGENTS.md</code> too. A chat in a web browser, such as ChatGPT, can&#39;t see your files: paste <code>AGENTS.md</code>, the file you&#39;re asking about, and the error.</p>
+<h3 id="using-another-assistant"><a class="anchor" href="#using-another-assistant" aria-hidden="true">#</a>Using another assistant</h3>
+<p>Signing in, the modes and the permission settings above are Copilot&#39;s; other tools have their own versions of them. The rest of this lesson works the same with any assistant that can read your project&#39;s files: Cursor, OpenAI Codex and recent versions of Claude Code read <code>AGENTS.md</code> too, and the SDK headers, the VS Code tasks and the prompts don&#39;t depend on the tool. Look for a read-only mode for questions, and a setting that makes the assistant ask before it runs commands.</p>
+<p>A chat in a web browser, such as ChatGPT, can&#39;t see your files: paste <code>AGENTS.md</code>, the file you&#39;re asking about, and the error. Copy its changes into your files yourself, and build and test them as usual.</p>
 <h2 id="3-give-the-editor-the-sdk-headers"><a class="anchor" href="#3-give-the-editor-the-sdk-headers" aria-hidden="true">#</a>3. Give the editor the SDK headers</h2>
 <p>Open <code>lessons/02-parameters/app/main.c</code>. VS Code probably underlines <code>#include &lt;axsdk/axparameter.h&gt;</code> and every <code>ax_parameter_</code> call in red: the ACAP headers live inside the SDK container, and your computer doesn&#39;t have them. The assistant has the same problem: it can&#39;t look up a function it can&#39;t see.</p>
 <p>The repository has a script that copies them out of the container image:</p>

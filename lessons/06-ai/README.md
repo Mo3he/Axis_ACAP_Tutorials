@@ -33,6 +33,9 @@ So you give it three things to read, and you keep the camera in the loop:
 
 You stay in charge: you decide what to ask, you review every change, and you test it on the camera.
 
+> [!NOTE]
+> **Using another AI assistant?** The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons were tested with it. Most of the setup works with any assistant that can read your files, though: `AGENTS.md`, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See [Using another assistant](#using-another-assistant).
+
 ## 1. Install VS Code
 
 [Visual Studio Code](https://code.visualstudio.com/) is a free code editor from Microsoft, for Windows, Linux and macOS. GitHub Copilot is built into it.
@@ -103,7 +106,11 @@ Open the chat with **Ctrl+Alt+I** (macOS: **Ctrl+Cmd+I**), or the chat icon at t
 | The **Agent** picker, in the chat box | **Ask** to explain and plan; **Agent** to let it change files and run commands | Ask is read-only, so it's safe for "explain this" questions. Agent edits files and runs commands, so you review what it does. |
 | **Permissions**, in the line below the chat box | **Manual permissions** while you learn | Copilot then asks before it runs any command, and you see each one. It may start on **Assisted permissions** instead, which runs the commands it judges safe without asking: fine once you know what to expect. Don't use **Allow all** for these lessons. |
 
-**Other assistants.** Everything in this lesson works the same with other tools that read the project's files: Cursor, OpenAI Codex and recent versions of Claude Code read `AGENTS.md` too. A chat in a web browser, such as ChatGPT, can't see your files: paste `AGENTS.md`, the file you're asking about, and the error.
+### Using another assistant
+
+Signing in, the modes and the permission settings above are Copilot's; other tools have their own versions of them. The rest of this lesson works the same with any assistant that can read your project's files: Cursor, OpenAI Codex and recent versions of Claude Code read `AGENTS.md` too, and the SDK headers, the VS Code tasks and the prompts don't depend on the tool. Look for a read-only mode for questions, and a setting that makes the assistant ask before it runs commands.
+
+A chat in a web browser, such as ChatGPT, can't see your files: paste `AGENTS.md`, the file you're asking about, and the error. Copy its changes into your files yourself, and build and test them as usual.
 
 ## 3. Give the editor the SDK headers
 
