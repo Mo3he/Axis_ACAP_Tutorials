@@ -2,7 +2,7 @@
 
 ## Documentation updates, AXIS OS 11, December 2026
 
-- Every lesson also works on AXIS OS 11.11, tested on an AXIS P1467-LE (ARTPEC-8). The "what you need" lists and the tested cameras say so, and lesson 0's "allow unsigned apps" step covers AXIS OS 11.
+- The lessons now support AXIS OS 11.11 up to 13, tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. The "what you need" lists and the tested cameras say so, and lesson 0's "allow unsigned apps" step covers AXIS OS 11.
 
 ## AI assistants, December 2026
 

@@ -254,7 +254,7 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 <li>Load the cross-compiling environment and run <code>acap-build</code>. It checks the manifest, runs <code>make</code>, and packs the result into an <code>.eap</code>.</li>
 </ol>
 <p>Every lesson&#39;s <code>Dockerfile</code> follows this pattern. Later lessons add a step or two, for example downloading an AI model.</p>
-<p>The lessons use SDK 12.10 and manifest schema <code>2.0.0</code> on purpose: one package then installs on every AXIS OS version from 12.10 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise <code>min</code> in <code>compatibleOsVersions</code> to <code>13.0</code>, or the build fails.</p>
+<p>The lessons use SDK 12.10 and manifest schema <code>2.0.0</code> on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise <code>min</code> in <code>compatibleOsVersions</code> to <code>13.0</code>, or the build fails.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Change the message.</strong> Edit the <code>&quot;Hello from your first ACAP!&quot;</code> line in <code>main.c</code>, rebuild, reinstall and start. Installing a package with the same <code>appName</code> replaces the old one.</li>

@@ -210,7 +210,7 @@ On an HTTPS-only camera, change `http://` to `https://` in the curl commands on 
 
 ## 4. Allow your own apps on the camera
 
-The lessons are written for **AXIS OS 12.10 up to 13**, and tested on AXIS OS 12.11 and 13.0. They also work on AXIS OS 11.11, which we tested on an ARTPEC-8 camera; the overlays track then uses the legacy version of each lesson. Older versions may work, but the lessons don't cover them.
+The lessons work on **AXIS OS 11.11 up to 13**, and are tested on AXIS OS 11.11, 12.11 and 13.0. On AXIS OS 11, the overlays track uses the legacy version of each lesson. Older versions may work, but the lessons don't cover them.
 
 Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: `Properties.Firmware.Version` in the `cam.sh info` output above (or **System -> About** on the camera's web page).
 

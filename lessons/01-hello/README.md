@@ -263,7 +263,7 @@ RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
 
 Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or two, for example downloading an AI model.
 
-The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 12.10 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
+The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
 
 ## Try it yourself
 
