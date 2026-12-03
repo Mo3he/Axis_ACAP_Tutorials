@@ -27,7 +27,7 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 
 | You need | Details |
 | --- | --- |
-| An Axis device | A camera with **AXIS OS 11.11 up to 13**.<br>Computer vision: fastest on **ARTPEC-8** or **ARTPEC-9**, slower on others.<br>Overlays: lessons 1 to 3 need **ARTPEC-7, -8 or -9**.<br>`cam.sh info` (lesson 0) shows your camera's chip. |
+| An Axis device | A camera with an **ARTPEC-7, -8 or -9** chip and **AXIS OS 11.11 up to 13**.<br>Cameras with an Ambarella CV25 or CV75 chip don't work with every lesson.<br>`cam.sh info` (lesson 0) shows your camera's chip. |
 | Administrator access | An admin account on the device, and permission to install apps. |
 | A computer | Windows 10 or 11, Linux, or macOS (Intel or Apple silicon), with about 10 GB of free disk space. |
 | Docker or Podman | Both work. Lesson 0 shows how to install either one. |

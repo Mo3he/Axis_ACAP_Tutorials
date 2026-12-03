@@ -34,7 +34,7 @@ After the foundations, pick a **track**, each in its own repository:
 | Track | Topics |
 | --- | --- |
 | [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV) | Video frames, AI models on the accelerator, object detection, acting on detections, training your own YOLOv5 detector |
-| [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections (ARTPEC-7, -8 or -9 camera) |
+| [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections |
 | [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) | MQTT, Home Assistant, commands, REST API and dashboard |
 | Scene metadata (coming soon) | Objects and tracks from the camera's analytics, through the Device Data Hub |
 | Audio (coming soon) | Capture and play sound with PipeWire |

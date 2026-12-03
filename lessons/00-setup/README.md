@@ -206,7 +206,7 @@ On an HTTPS-only camera, change `http://` to `https://` in the curl commands on 
 `EmbeddedDevelopment=yes` means the device can run ACAP apps at all. Note two more of these values:
 
 - **Architecture** (`aarch64` or `armv7hf`). The lessons build for `aarch64` unless you tell them otherwise. On an `armv7hf` camera, add `export ARCH=armv7hf` to `camera.env`.
-- **Soc**, the chip. It matters in the computer vision track, where ARTPEC-8 and ARTPEC-9 have a fast AI accelerator.
+- **Soc**, the chip. The lessons need an ARTPEC-7, -8 or -9; cameras with an Ambarella CV25 or CV75 chip don't work with every lesson.
 
 ## 4. Allow your own apps on the camera
 
