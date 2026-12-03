@@ -49,7 +49,7 @@
 <li>How to <strong>change an app with AI</strong>: ask, review, build, test, and feed errors back</li>
 <li>How to stay <strong>safe</strong>: your camera password, the commands an assistant runs, and the code it writes</li>
 </ul>
-<p>Every lesson after this one ends with a <strong>Build it with AI</strong> section, with prompts to explain, change and debug that lesson&#39;s app.</p>
+<p>Every lesson ends with a <strong>Build it with AI</strong> section, with prompts to explain, change and debug that lesson&#39;s app.</p>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>An AI assistant is very good at the parts of ACAP that slow beginners down: reading unfamiliar C, remembering how GLib works, writing the boring parts, and explaining a compiler error. It is bad at one thing that matters a lot here: ACAP&#39;s APIs are small and specialized, so a model often <em>guesses</em> a function that sounds right but doesn&#39;t exist, or existed in an older SDK.</p>
 <p>So you give it three things to read, and you keep the camera in the loop:</p>
@@ -176,30 +176,35 @@ code .</code></pre></div>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials
 tools/sdk-headers.sh</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>==&gt; Copying SDK 12.10.0 headers for aarch64 into .sdk/aarch64 with docker
-Done: 6396 files in .sdk/aarch64</code></pre></div>
+Done: 6428 files in .sdk/aarch64</code></pre></div>
 <p>It takes about a minute the first time (it reuses the SDK image the lessons already downloaded) and needs about 80 MB. The red lines disappear, and you can hover over a function to see its declaration and documentation, or <strong>Ctrl+click</strong> it (macOS: <strong>Cmd+click</strong>) to open the header:</p>
 <figure><img src="images/hover.webp?v=7ac87be889" alt="Hovering over ax_parameter_register_callback in VS Code shows its declaration from the SDK header, with its arguments and return value." loading="lazy"></figure>
 <h3 id="what-sdk-headers-sh-does-and-how-to-do-it-without-it"><a class="anchor" href="#what-sdk-headers-sh-does-and-how-to-do-it-without-it" aria-hidden="true">#</a>What <code>sdk-headers.sh</code> does, and how to do it without it</h3>
 <p>The script starts a container from the SDK image and, inside it:</p>
 <ol>
+<li>loads the SDK&#39;s settings, the same <code>environment-setup</code> step the lesson builds use, so <code>$CC</code> is the camera&#39;s compiler;</li>
 <li>copies the compiler&#39;s own headers, such as <code>stddef.h</code>, to <code>gcc-include</code>, and saves the list of macros the compiler defines by itself, such as <code>__aarch64__</code>, in <code>gcc-include/predefined.h</code>. The editor needs both to read the headers the way the compiler does;</li>
 <li>packs those and the SDK&#39;s header folders with <code>tar</code>, and streams them out. It skips Boost and TensorFlow, over 200 MB that no lesson uses.</li>
 </ol>
-<p>A second <code>tar</code>, on your computer, unpacks the stream into <code>.sdk/aarch64/</code>. Last, the script makes the files writable, so the next run can replace them. By hand, that&#39;s:</p>
+<p>A second <code>tar</code>, on your computer, unpacks the stream into <code>.sdk/aarch64/</code>, after removing an old copy. Last, the script makes the files writable, so the next run can replace them, and checks that the files arrived. By hand, that&#39;s:</p>
 <div class="tabs" data-group="runtime"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="docker" aria-selected="true">Docker</button><button type="button" role="tab" data-tab="podman" aria-selected="false">Podman</button></div><div class="tab-panel" role="tabpanel" data-tab="docker"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials
+chmod -R u+w .sdk 2&gt;/dev/null; rm -rf .sdk/aarch64
 mkdir -p .sdk/aarch64
 docker run --rm --platform linux/amd64 docker.io/axisecp/acap-native-sdk:12.10.0-aarch64-ubuntu24.04 sh -c &#39;
-  cp -r &quot;$(aarch64-linux-gnu-gcc -print-file-name=include)&quot; /tmp/gcc-include
-  aarch64-linux-gnu-gcc -dM -E - &lt;/dev/null &gt;/tmp/gcc-include/predefined.h
+  . /opt/axis/acapsdk/environment-setup* &gt;/dev/null
+  cp -r &quot;$($CC -print-file-name=include)&quot; /tmp/gcc-include
+  $CC -dM -E - &lt;/dev/null &gt;/tmp/gcc-include/predefined.h
   tar -cf - --exclude=include/boost --exclude=include/tensorflow \
     -C /opt/axis/acapsdk/sysroots/aarch64/usr include lib/glib-2.0/include -C /tmp gcc-include&#39; |
   tar -C .sdk/aarch64 -xf -
 chmod -R u+w .sdk</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="podman" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials
+chmod -R u+w .sdk 2&gt;/dev/null; rm -rf .sdk/aarch64
 mkdir -p .sdk/aarch64
 podman run --rm --platform linux/amd64 docker.io/axisecp/acap-native-sdk:12.10.0-aarch64-ubuntu24.04 sh -c &#39;
-  cp -r &quot;$(aarch64-linux-gnu-gcc -print-file-name=include)&quot; /tmp/gcc-include
-  aarch64-linux-gnu-gcc -dM -E - &lt;/dev/null &gt;/tmp/gcc-include/predefined.h
+  . /opt/axis/acapsdk/environment-setup* &gt;/dev/null
+  cp -r &quot;$($CC -print-file-name=include)&quot; /tmp/gcc-include
+  $CC -dM -E - &lt;/dev/null &gt;/tmp/gcc-include/predefined.h
   tar -cf - --exclude=include/boost --exclude=include/tensorflow \
     -C /opt/axis/acapsdk/sysroots/aarch64/usr include lib/glib-2.0/include -C /tmp gcc-include&#39; |
   tar -C .sdk/aarch64 -xf -
@@ -265,7 +270,7 @@ chmod -R u+w .sdk</code></pre></div>
 <td><code>tools/sdk-headers.sh</code></td>
 </tr>
 </tbody></table>
-<p><strong>Terminal -&gt; Run Build Task</strong> (<strong>Ctrl+Shift+B</strong>, macOS: <strong>Cmd+Shift+B</strong>) runs the first one directly. Compiler errors show up in the <strong>Problems</strong> panel, and clicking one jumps to the line.</p>
+<p><strong>Terminal -&gt; Run Build Task</strong> (<strong>Ctrl+Shift+B</strong>, macOS: <strong>Cmd+Shift+B</strong>) runs the first one directly. Compiler errors show up in the <strong>Problems</strong> panel. When the app&#39;s <code>main.c</code> is the open file, clicking an error jumps to its line.</p>
 <h3 id="what-the-tasks-do-and-how-to-do-it-without-them"><a class="anchor" href="#what-the-tasks-do-and-how-to-do-it-without-them" aria-hidden="true">#</a>What the tasks do, and how to do it without them</h3>
 <p>The tasks are in <code>.vscode/tasks.json</code>. Each one runs a short shell command that:</p>
 <ol>
@@ -290,7 +295,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
-</div></div><p>If your <code>camera.env</code> is somewhere else, change its path in <code>.vscode/tasks.json</code>.</p>
+</div></div><p>If your <code>camera.env</code> is somewhere else, change its path in each task in <code>.vscode/tasks.json</code>.</p>
 <h2 id="5-tell-the-assistant-about-the-project-agents-md"><a class="anchor" href="#5-tell-the-assistant-about-the-project-agents-md" aria-hidden="true">#</a>5. Tell the assistant about the project: <code>AGENTS.md</code></h2>
 <p>An assistant starts every chat knowing nothing about your project. <code>AGENTS.md</code>, in the top folder of each tutorial repository, is a short note written <em>for</em> the assistant. Copilot adds it to every chat in this folder automatically, and other assistants read it too. Open it and read it; it&#39;s short. It says, among other things:</p>
 <ul>
@@ -307,6 +312,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>Time to try it. You&#39;ll add a setting to lesson 2&#39;s app, the first exercise in <a href="../02-parameters/#try-it-yourself">lesson 2&#39;s <em>Try it yourself</em></a>, with Copilot doing the typing. Before you start, check that Git has no uncommitted changes, so you can always go back:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials
 git status</code></pre></div>
+<p>If it lists changed files, for example because you did the exercise yourself first, put them aside with <code>git&nbsp;stash</code>. <code>git&nbsp;stash&nbsp;pop</code> brings them back later.</p>
 <p><strong>Understand first.</strong> Open <code>lessons/02-parameters/app/main.c</code>, start a new chat with <strong>+</strong>, choose <strong>Ask</strong>, and send:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-parameters/app/main.c reacts when a setting changes,
 step by step, from the moment I change it on the camera until the app uses
@@ -328,7 +334,7 @@ fix any errors.</code></pre></div>
 <li>Is <code>Prefix</code> in the manifest&#39;s <code>paramConfig</code>, with the default you asked for?</li>
 <li>Is it in the list of settings the app registers a callback for? Without that, a change only shows up after a restart.</li>
 <li>Is the old value freed with <code>g_free()</code> before the new one is stored?</li>
-<li>Did it change anything you didn&#39;t ask for? In our test, it also updated the lesson&#39;s <code>README.md</code> to match. That&#39;s fine here, but notice it.</li>
+<li>Did it change anything you didn&#39;t ask for? <code>AGENTS.md</code> asks it to keep changes small, but it can still slip; the list of changed files shows it.</li>
 </ul>
 <p>Click <strong>Keep</strong> to accept the changes, or <strong>Undo</strong> to throw them away. If you build before you decide, the build uses the changed files either way.</p>
 <p><strong>Test it on the camera.</strong> With <code>main.c</code> open, run the task <strong>ACAP: build, install and start this lesson</strong>. Then change the new setting and read the log:</p>
@@ -345,7 +351,7 @@ tut_params[3683567]: [AI] Hello from parameters</code></pre></div>
 <p>The new setting also appears on the app&#39;s <strong>Settings</strong> page under <strong>Apps</strong>, because the camera builds that form from the manifest.</p>
 <div class="callout tip"><strong>Tip</strong><p><strong>Why not let Copilot install it too?</strong> Copilot&#39;s terminal hasn&#39;t loaded <code>camera.env</code>, so its <code>./build.sh</code> makes a package with the placeholder vendorId <code>0000000000</code>. That&#39;s fine for checking that the code compiles, but the camera won&#39;t replace your installed app with it (error 27), and AXIS OS 13 won&#39;t install it at all (error 53). The task loads <code>camera.env</code> first. <code>AGENTS.md</code> tells the assistant this, too.</p>
 </div>
-<p><strong>Go back</strong> whenever you like. <code>git&nbsp;diff</code> shows everything that changed since your last commit, and <code>git&nbsp;restore&nbsp;.</code> undoes it all, in the folder you run it in and below:</p>
+<p><strong>Go back</strong> whenever you like. <code>git&nbsp;diff</code> shows what changed in existing files since your last commit, and <code>git&nbsp;restore&nbsp;.</code> undoes those changes, in the folder you run it in and below. New files the assistant created stay: <code>git&nbsp;status</code> lists them, and you delete them yourself.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 git diff
 git restore .</code></pre></div>
@@ -387,10 +393,10 @@ What&#39;s wrong?
 <li><strong>Ask about something new.</strong> In Ask mode: &quot;Which other parameter types can an ACAP manifest have? Show an example of each.&quot; Check the answer against the <a href="https://developer.axis.com/acap/develop/manifest-schemas/" target="_blank" rel="noopener">manifest documentation</a>. Was anything made up?</li>
 <li><strong>Use code completion.</strong> In <code>main.c</code>, type <code>ax_parameter_</code> and look at the list. Hover over <code>ax_parameter_set</code> to read what its arguments mean.</li>
 <li><strong>Add a rule.</strong> Add a line to <code>AGENTS.md</code>, such as &quot;Write all comments in Spanish&quot;. Start a new chat, ask for a small change, and see whether it follows the rule. Then remove the line.</li>
-<li><strong>Lesson 2&#39;s other exercises.</strong> Do <em>Use an enum</em> from lesson 2&#39;s <em>Try it yourself</em> with Copilot. Review, build, install, and check the camera&#39;s <strong>Settings</strong> page.</li>
+<li><strong>Use an enum.</strong> Do <em>Use an enum</em>, from lesson 2&#39;s <em>Try it yourself</em>, with Copilot. Review, build, install, and check the camera&#39;s <strong>Settings</strong> page.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>This whole lesson is about building with AI. From now on, each lesson ends with a section like this, with three kinds of prompts for that lesson&#39;s app:</p>
+<p>This whole lesson is about building with AI. Every other lesson ends with a section like this, with three kinds of prompts for that lesson&#39;s app:</p>
 <ul>
 <li><strong>Understand it:</strong> an Ask-mode question about how the code works.</li>
 <li><strong>Change it:</strong> an Agent-mode request based on one of the lesson&#39;s <em>Try it yourself</em> exercises, tested with Copilot.</li>
