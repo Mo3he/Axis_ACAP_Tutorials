@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-do">What you&#39;ll do</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-tell-the-tools-where-your-camera-is">3. Tell the tools where your camera is</a></li><li><a href="#4-allow-your-own-apps-on-the-camera">4. Allow your own apps on the camera</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-do">What you&#39;ll do</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-tell-the-tools-where-your-camera-is">3. Tell the tools where your camera is</a></li><li><a href="#4-allow-your-own-apps-on-the-camera">4. Allow your own apps on the camera</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-do"><a class="anchor" href="#what-youll-do" aria-hidden="true">#</a>What you&#39;ll do</h2>
@@ -231,6 +231,16 @@ export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></
 <li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)</li>
 </ul>
 <p>All four done? Go on to <a href="../01-hello/">lesson 1</a> and build your first app.</p>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>You&#39;ll set up an AI assistant in VS Code in <a href="../06-ai/">lesson 6</a>. Until then, any AI chat, such as Copilot Chat on github.com, can already help with setup problems. Say what you were doing, on which system, and paste the exact error:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>I&#39;m setting up the Axis ACAP tutorials on Windows 11, with WSL 2 (Ubuntu) and Docker Desktop.
+Running ./build.sh in lessons/01-hello prints this error. What does it mean, and how do I fix it?
+&lt;paste the error here&gt;</code></pre></div>
+<ul>
+<li>Name your operating system and runtime, Docker or Podman. The fix often depends on them.</li>
+<li><strong>Never paste <code>camera.env</code> or your camera password.</strong> If the camera&#39;s address or password appears in the output, replace it with a placeholder first.</li>
+<li>Read a suggested command before you run it, especially anything with <code>sudo</code> or <code>rm</code>, or that changes the firewall.</li>
+</ul>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary><p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl&nbsp;--shutdown</code> in PowerShell).</p>

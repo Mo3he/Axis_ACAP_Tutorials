@@ -198,6 +198,37 @@ static void on_param_changed(const gchar* name, const gchar* value, gpointer use
 2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. What does the web form look like now?
 3. **Watch what happens on upgrade.** Change `Message`, then reinstall the *same* package. Does your value survive? Now change the `default` in the manifest and reinstall. Which value wins?
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/02-parameters/app/main.c reacts when a setting changes, step by step, from the moment I change it on the camera until the app uses the new value. Name the functions involved.
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*, the one [lesson 6](../06-ai/README.md#6-change-an-app-together) walks through in detail. In **Agent** mode:
+
+```text
+In lessons/02-parameters, add a new string setting called Prefix, with the default "[tut]". Log it in front of the message, and react when it changes, the same way the other settings do. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- A new setting needs three things: an entry in the manifest's `paramConfig`, a read in `apply_settings()`, and its name in the list the app registers callbacks for. Without the last one, a change only shows up after a restart.
+- The old value is freed with `g_free()` before the new one is stored, and once more when the app stops.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+I changed Prefix with cam.sh set, but the log still shows the old prefix:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot added all three parts and the app logged `[AI] Hello from parameters` a few seconds after `cam.sh set tut_params Prefix '[AI]'`.
+
 ## If something goes wrong
 
 <details>

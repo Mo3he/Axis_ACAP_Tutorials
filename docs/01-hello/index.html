@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -262,6 +262,22 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre><
 <li><strong>Log levels.</strong> Add <code>syslog(LOG_WARNING, &quot;This is a warning&quot;);</code> and <code>syslog(LOG_DEBUG, &quot;This is debug&quot;);</code>. Which ones show up in the log? (Lesson 5 explains why.)</li>
 <li><strong>Make it keep running.</strong> Change <code>runMode</code> to <code>respawn</code> and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with <code>cam.sh&nbsp;stop&nbsp;tut_hello</code> (that&#39;s <code>control.cgi?action=stop&amp;package=tut_hello</code>), and change it back.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain lessons/01-hello/app/main.c line by line, for someone new to C. Where does the list of AI devices come from, and who frees its memory?</code></pre></div>
+<p><strong>Change it.</strong> This is exercises 2 and 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the list of AI devices, and change the version to 1.0.1. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The new version changes the package&#39;s file name to <code>Tutorial_Hello_1_0_1_aarch64.eap</code>. The commands above still say <code>1_0_0</code>: use the new name, or the VS Code task, which installs whatever is in <code>build/</code>.</li>
+<li>Only the warning shows up in the log. The camera drops <code>LOG_DEBUG</code> messages unless the app asks for them, as lesson 5 explains. That&#39;s expected, not a bug in the assistant&#39;s code.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The install fails with this message. What does it mean?
+&lt;paste the output of the install command&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot made exactly this change, and it built and ran on the first try.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>'vendorId' is a required property</code> (or another manifest error) during the build</summary><p><code>acap-build</code> checks the manifest against the ACAP schema before compiling. The message names the field that&#39;s missing or wrong. Compare with the manifest above.</p>

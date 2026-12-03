@@ -1,5 +1,11 @@
 # Changelog
 
+## AI assistants, December 2026
+
+- New lesson 6, *Code with an AI assistant*: set up VS Code with GitHub Copilot on Windows (WSL), Linux and macOS, give it the real SDK APIs, and change an app together, safely. With screenshots and a tested example.
+- Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.
+- New `AGENTS.md` tells AI assistants how the lessons build and run, where the real APIs are, and to keep changes small. `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install, start and read the log.
+
 ## Documentation updates, final review, December 2026
 
 - Lesson 1's manual build passes your vendor details, so it installs on AXIS OS 13; lesson 2 describes the settings callback accurately; lesson 5 points to all three tracks.

@@ -18,10 +18,10 @@ Some things people build with ACAP:
 
 The tutorials are **hands-on**. Every lesson is a small, complete app that you build on your computer and install on a real camera. You read the code, change it, and see what happens.
 
-1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, and debugging. About an afternoon in total.
+1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. About an afternoon in total.
 2. **Tracks.** Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.
 
-Most lesson pages have the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), and *if something goes wrong*.
+Most lesson pages have the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), *build it with AI* (prompts for an AI assistant, tested on a camera), and *if something goes wrong*.
 
 ## What you need
 

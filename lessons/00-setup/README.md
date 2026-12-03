@@ -297,6 +297,20 @@ Read more in Axis's [Developer Mode announcement](https://www.axis.com/for-devel
 
 All four done? Go on to [lesson 1](../01-hello/README.md) and build your first app.
 
+## Build it with AI
+
+You'll set up an AI assistant in VS Code in [lesson 6](../06-ai/README.md). Until then, any AI chat, such as Copilot Chat on github.com, can already help with setup problems. Say what you were doing, on which system, and paste the exact error:
+
+```text
+I'm setting up the Axis ACAP tutorials on Windows 11, with WSL 2 (Ubuntu) and Docker Desktop.
+Running ./build.sh in lessons/01-hello prints this error. What does it mean, and how do I fix it?
+<paste the error here>
+```
+
+- Name your operating system and runtime, Docker or Podman. The fix often depends on them.
+- **Never paste `camera.env` or your camera password.** If the camera's address or password appears in the output, replace it with a placeholder first.
+- Read a suggested command before you run it, especially anything with `sudo` or `rm`, or that changes the firewall.
+
 ## If something goes wrong
 
 <details>

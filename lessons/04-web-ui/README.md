@@ -160,6 +160,37 @@ Matching on the *end* of the path keeps it working whatever prefix the proxy for
 3. **Operator access.** Change `"access": "admin"` to `"operator"` and log in with an operator account. What can that user do now? Which access level would you choose for a page that only *shows* data?
 4. **Dark mode.** The page already follows the computer's light or dark preference with `prefers-color-scheme`. Change the colors to match your taste.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/04-web-ui, follow a click on the page's button from the browser to main.c and back. Which URL does the page call, and why doesn't it start with a slash?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/04-web-ui, add POST api/reset, which sets the click counter back to 0, and a Reset button on the page that calls it. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The page calls `api/reset`, without a leading slash. Behind the camera's reverse proxy, `/api/reset` would go to the camera's own web server, not to your app.
+- Only `POST` resets the counter. In our test a `GET` of `api/reset` answered 404, as it should.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The Reset button does nothing. The browser's developer tools (F12 -> Network) show this request and answer:
+<paste the request URL, status and response>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot added the handler and the button. We clicked twice and reset with curl: the counter went 1, 2, 0.
+
 ## If something goes wrong
 
 <details>

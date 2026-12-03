@@ -27,6 +27,7 @@ This repository is the starting point of a series. It holds the **foundations**,
 | [3. Events the camera can act on](lessons/03-events/README.md) | Send stateful and stateless events and use them in the camera's rules |
 | [4. A web page for your app](lessons/04-web-ui/README.md) | Serve a page and an API through the camera's authenticated reverse proxy |
 | [5. Debugging](lessons/05-debugging/README.md) | Recognize crashes, error exits and hangs in the log, and track them down |
+| [6. Code with an AI assistant](lessons/06-ai/README.md) | Set up VS Code with GitHub Copilot, give it the real SDK APIs, and change an app together, safely |
 
 After the foundations, pick a **track**, each in its own repository:
 
@@ -65,6 +66,10 @@ cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 ```
 
 Signed, ready-to-install packages of every lesson are published on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases), for trying a lesson before building it.
+
+### With an AI assistant
+
+The repository is set up for VS Code and AI coding assistants such as GitHub Copilot: [`AGENTS.md`](AGENTS.md) tells an assistant how the lessons build and run, `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install and read the log. Every lesson ends with a *Build it with AI* section. [Lesson 6](lessons/06-ai/README.md) explains it all.
 
 ## Configuration
 

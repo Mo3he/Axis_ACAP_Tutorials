@@ -317,6 +317,38 @@ The official [remote debug example](https://github.com/AxisCommunications/acap-n
 2. **Make the hang visible.** Add a timer that logs a `LOG_WARNING` if no tick has happened for 10 seconds. Does it work? (Hint: think about which thread runs that timer.)
 3. **Crash on purpose, differently.** Add a fourth bug that writes past the end of an array: `char name[4]; strcpy(name, "garage");`. Does it always crash? What does that tell you about memory bugs?
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Here is the log of lessons/05-debugging after I set Bug to crash. What happened, and in which function? How would I find the exact line?
+<paste the log lines>
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/05-debugging, fix bug 1, the crash, so that the app logs a warning instead of crashing. Explain what caused it. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- Compare the fix with the one in this lesson. The cause is that `find_sensor()` returns `NULL` for an unknown name, and the code reads `->celsius` through it.
+- The assistant may also remove the comments that mark the bug on purpose. Fine in your own copy; keep them if others use the lesson.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+With the fix, setting Bug to crash still logs this:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's fix worked: `cam.sh set tut_debug Bug crash` then logged `No sensor called 'garage'` every few seconds instead of a crash.
+
 ## If something goes wrong
 
 <details>
@@ -335,4 +367,4 @@ The system log merges identical lines that arrive in a burst. It's harmless, but
 
 ## Next
 
-That's the foundations. You can build, configure, connect and debug an ACAP. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/).
+You can build, configure, connect and debug an ACAP. In [lesson 6](../06-ai/README.md) you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, **pick a track**, and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/).

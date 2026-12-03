@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -152,6 +152,22 @@ g_main_loop_run(loop);</code></pre></div>
 <li><strong>Use an enum.</strong> Change <code>Enabled</code> to <code>&quot;type&quot;: &quot;enum:off|Off,quiet|Every minute,on|At the interval&quot;</code> and make the app behave differently for each choice. What does the web form look like now?</li>
 <li><strong>Watch what happens on upgrade.</strong> Change <code>Message</code>, then reinstall the <em>same</em> package. Does your value survive? Now change the <code>default</code> in the manifest and reinstall. Which value wins?</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-parameters/app/main.c reacts when a setting changes, step by step, from the moment I change it on the camera until the app uses the new value. Name the functions involved.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>, the one <a href="../06-ai/#6-change-an-app-together">lesson 6</a> walks through in detail. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-parameters, add a new string setting called Prefix, with the default &quot;[tut]&quot;. Log it in front of the message, and react when it changes, the same way the other settings do. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>A new setting needs three things: an entry in the manifest&#39;s <code>paramConfig</code>, a read in <code>apply_settings()</code>, and its name in the list the app registers callbacks for. Without the last one, a change only shows up after a restart.</li>
+<li>The old value is freed with <code>g_free()</code> before the new one is stored, and once more when the app stops.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>I changed Prefix with cam.sh set, but the log still shows the old prefix:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot added all three parts and the app logged <code>[AI] Hello from parameters</code> a few seconds after <code>cam.sh set tut_params Prefix &#39;[AI]&#39;</code>.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_idle_add</code>, as above.</p>

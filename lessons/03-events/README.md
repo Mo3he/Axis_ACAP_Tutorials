@@ -180,6 +180,37 @@ You send only the data fields; the camera adds the topic from the declaration.
 2. **A real state.** Replace the `Switch` setting with something real: for example, make the event active between 08:00 and 17:00 ("office hours"). Use a timer to check the clock every minute.
 3. **Chain lessons.** Combine lesson 2 and 3: add a `Threshold` setting, generate a random number every second, and send a stateful `TooHigh` event while the number is above the threshold.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/03-events/app/main.c, what is the difference between the Switch and the Heartbeat events? Show where each one is declared and where it is sent.
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/03-events, give the Heartbeat event a second data field, uptime: how many seconds the app has been running, as an integer. Declare it and send it. Check the axevent functions in .sdk/aarch64/include/axsdk/axevent/ before you use them. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The field has the same name and type, `AX_VALUE_TYPE_INT`, where the event is declared and where it's sent. The camera drops values that don't match the declaration.
+- The app must be reinstalled for a changed declaration to show up in the rule editor.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+My Heartbeat rule no longer fires after the change. Here is the app's log:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's change was correct, but it also wrote in a comment that Heartbeat can no longer trigger rules, quoting a note in the axevent header that only events with one data field can trigger actions. We tested it on AXIS OS 12.11: a rule with the two-field Heartbeat as its condition still fired on every pulse, and the rule editor let us filter on both fields. Assistants repeat documentation faithfully, even when the device behaves differently, so test claims like this on your camera.
+
 ## If something goes wrong
 
 <details>

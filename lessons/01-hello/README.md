@@ -272,6 +272,37 @@ The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package th
 3. **Log levels.** Add `syslog(LOG_WARNING, "This is a warning");` and `syslog(LOG_DEBUG, "This is debug");`. Which ones show up in the log? (Lesson 5 explains why.)
 4. **Make it keep running.** Change `runMode` to `respawn` and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with `cam.sh stop tut_hello` (that's `control.cgi?action=stop&package=tut_hello`), and change it back.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain lessons/01-hello/app/main.c line by line, for someone new to C. Where does the list of AI devices come from, and who frees its memory?
+```
+
+**Change it.** This is exercises 2 and 3 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the list of AI devices, and change the version to 1.0.1. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The new version changes the package's file name to `Tutorial_Hello_1_0_1_aarch64.eap`. The commands above still say `1_0_0`: use the new name, or the VS Code task, which installs whatever is in `build/`.
+- Only the warning shows up in the log. The camera drops `LOG_DEBUG` messages unless the app asks for them, as lesson 5 explains. That's expected, not a bug in the assistant's code.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The install fails with this message. What does it mean?
+<paste the output of the install command>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot made exactly this change, and it built and ran on the first try.
+
 ## If something goes wrong
 
 <details>

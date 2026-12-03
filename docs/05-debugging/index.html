@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li class="current"><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#log-levels-and-a-verbose-mode">Log levels and a verbose mode</a></li><li><a href="#bug-1-the-crash">Bug 1: the crash</a></li><li><a href="#bug-2-the-error-exit">Bug 2: the error exit</a></li><li><a href="#bug-3-the-hang">Bug 3: the hang</a></li><li><a href="#going-further-gdb">Going further: gdb</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li class="current"><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#log-levels-and-a-verbose-mode">Log levels and a verbose mode</a></li><li><a href="#bug-1-the-crash">Bug 1: the crash</a></li><li><a href="#bug-2-the-error-exit">Bug 2: the error exit</a></li><li><a href="#bug-3-the-hang">Bug 3: the hang</a></li><li><a href="#going-further-gdb">Going further: gdb</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -202,17 +202,34 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Make the hang visible.</strong> Add a timer that logs a <code>LOG_WARNING</code> if no tick has happened for 10 seconds. Does it work? (Hint: think about which thread runs that timer.)</li>
 <li><strong>Crash on purpose, differently.</strong> Add a fourth bug that writes past the end of an array: <code>char name[4]; strcpy(name, &quot;garage&quot;);</code>. Does it always crash? What does that tell you about memory bugs?</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Here is the log of lessons/05-debugging after I set Bug to crash. What happened, and in which function? How would I find the exact line?
+&lt;paste the log lines&gt;</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/05-debugging, fix bug 1, the crash, so that the app logs a warning instead of crashing. Explain what caused it. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>Compare the fix with the one in this lesson. The cause is that <code>find_sensor()</code> returns <code>NULL</code> for an unknown name, and the code reads <code>-&gt;celsius</code> through it.</li>
+<li>The assistant may also remove the comments that mark the bug on purpose. Fine in your own copy; keep them if others use the lesson.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>With the fix, setting Bug to crash still logs this:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s fix worked: <code>cam.sh set tut_debug Bug crash</code> then logged <code>No sensor called &#39;garage&#39;</code> every few seconds instead of a crash.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>cam.sh set</code> hangs for a long time</summary><p>That happens when the app is stuck (bug 3): the camera waits for the app to answer before giving up. Restart the app.</p>
 </details><details>
 <summary>The log shows <code>Last message '...' repeated 1 times, suppressed by syslog-ng</code></summary><p>The system log merges identical lines that arrive in a burst. It&#39;s harmless, but it means a line may appear fewer times than your app logged it.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>That&#39;s the foundations. You can build, configure, connect and debug an ACAP. <strong>Pick a track</strong> and build something real: <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">overlays</a>, or <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>.</p>
+<p>You can build, configure, connect and debug an ACAP. In <a href="../06-ai/">lesson 6</a> you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, <strong>pick a track</strong>, and build something real: <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">overlays</a>, or <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../04-web-ui/"><small>Previous</small>A web page for your app</a>
-        <span></span>
+        <a class="next" href="../06-ai/"><small>Next</small>Code with an AI assistant</a>
       </nav>
     </article>
   </main>
