@@ -210,11 +210,11 @@ On an HTTPS-only camera, change `http://` to `https://` in the curl commands on 
 
 ## 4. Allow your own apps on the camera
 
-The lessons are written for **AXIS OS 12.10 up to 13**, and tested on AXIS OS 12.11 and 13.0. Older versions may work, but the lessons don't cover them; if you can, upgrade AXIS OS first.
+The lessons are written for **AXIS OS 12.10 up to 13**, and tested on AXIS OS 12.11 and 13.0. They also work on AXIS OS 11.11, which we tested on an ARTPEC-8 camera; the overlays track then uses the legacy version of each lesson. Older versions may work, but the lessons don't cover them.
 
 Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: `Properties.Firmware.Version` in the `cam.sh info` output above (or **System -> About** on the camera's web page).
 
-### AXIS OS 12: allow unsigned apps
+### AXIS OS 11 and 12: allow unsigned apps
 
 1. Open the camera's web page and log in as an administrator.
 2. Go to **Apps**.

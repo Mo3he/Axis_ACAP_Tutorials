@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation updates, AXIS OS 11, December 2026
+
+- Every lesson also works on AXIS OS 11.11, tested on an AXIS P1467-LE (ARTPEC-8). The "what you need" lists and the tested cameras say so, and lesson 0's "allow unsigned apps" step covers AXIS OS 11.
+
 ## AI assistants, December 2026
 
 - New lesson 6, *Code with an AI assistant*: set up VS Code with GitHub Copilot on Windows (WSL), Linux and macOS, give it the real SDK APIs, and change an app together, safely. With screenshots and a tested example.
