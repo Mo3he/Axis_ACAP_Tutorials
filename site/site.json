@@ -87,8 +87,8 @@
       "status": "soon"
     },
     {
-      "title": "Rust",
-      "summary": "Write ACAP apps in Rust with Axis's experimental acap-rs crates.",
+      "title": "Beyond C: scripts, Go, Rust and ready-made programs",
+      "summary": "Write apps as shell scripts, in Go or in Rust, and package existing programs, such as a VPN or a video server, as ACAPs.",
       "status": "soon"
     },
     {

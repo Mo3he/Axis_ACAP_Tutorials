@@ -47,7 +47,7 @@ After the foundations, pick a **track**, each in its own repository:
 | Audio (coming soon) | Capture and play sound with PipeWire |
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |
 | Security (coming soon) | TLS, certificates, VAPIX access and signed video |
-| Rust (coming soon) | ACAP apps in Rust with acap-rs |
+| Beyond C: scripts, Go, Rust and ready-made programs (coming soon) | Shell scripts, Go, Rust with acap-rs, and packaging existing programs |
 | From lesson to product (coming soon) | Versions, signing with Axis, license keys and updates |
 
 ## Compatibility
