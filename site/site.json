@@ -42,6 +42,36 @@
       "status": "soon"
     },
     {
+      "title": "GPU image processing",
+      "summary": "Filter and transform video frames on the camera's GPU with OpenCL, after the OpenCV track.",
+      "status": "soon"
+    },
+    {
+      "title": "Storage and recordings",
+      "summary": "Keep files on the SD card or a network share, and find and read the camera's own recordings from your app.",
+      "status": "soon"
+    },
+    {
+      "title": "Web apps",
+      "summary": "Build full settings pages and dashboards for your app, with a web server behind the camera's login and a modern front end.",
+      "status": "soon"
+    },
+    {
+      "title": "Cloud",
+      "summary": "Send events, readings and pictures to AWS, Azure and Google Cloud, and get commands back.",
+      "status": "soon"
+    },
+    {
+      "title": "Industrial: OPC UA and Modbus",
+      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus.",
+      "status": "soon"
+    },
+    {
+      "title": "Inputs, outputs and serial",
+      "summary": "Read buttons and sensors on the camera's inputs, switch relays on its outputs, and talk to RS-485 devices over the serial port.",
+      "status": "soon"
+    },
+    {
       "title": "Audio",
       "summary": "Capture and play sound with PipeWire, on cameras with a microphone or speaker: levels, alerts and announcements.",
       "status": "soon"
@@ -52,48 +82,18 @@
       "status": "soon"
     },
     {
-      "title": "Inputs, outputs and serial",
-      "summary": "Read buttons and sensors on the camera's inputs, switch relays on its outputs, and talk to RS-485 devices over the serial port.",
-      "status": "soon"
-    },
-    {
-      "title": "Web apps",
-      "summary": "Build full settings pages and dashboards for your app, with a web server behind the camera's login and a modern front end.",
-      "status": "soon"
-    },
-    {
-      "title": "From lesson to product",
-      "summary": "Turn an app into a product: versions, signing it with Axis, license keys, updates, and sharing it with others.",
-      "status": "soon"
-    },
-    {
-      "title": "Storage and recordings",
-      "summary": "Keep files on the SD card or a network share, and find and read the camera's own recordings from your app.",
-      "status": "soon"
-    },
-    {
-      "title": "Industrial: OPC UA and Modbus",
-      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus.",
-      "status": "soon"
-    },
-    {
-      "title": "Cloud",
-      "summary": "Send events, readings and pictures to AWS, Azure and Google Cloud, and get commands back.",
-      "status": "soon"
-    },
-    {
       "title": "Security",
       "summary": "Encrypted connections with TLS, certificates, calling the camera's own APIs safely, and signed video.",
       "status": "soon"
     },
     {
-      "title": "GPU image processing",
-      "summary": "Filter and transform video frames on the camera's GPU with OpenCL, after the OpenCV track.",
+      "title": "Rust",
+      "summary": "Write ACAP apps in Rust with Axis's experimental acap-rs crates.",
       "status": "soon"
     },
     {
-      "title": "Rust",
-      "summary": "Write ACAP apps in Rust with Axis's experimental acap-rs crates.",
+      "title": "From lesson to product",
+      "summary": "Turn an app into a product: versions, signing it with Axis, license keys, updates, and sharing it with others.",
       "status": "soon"
     }
   ]
