@@ -31,10 +31,10 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 | Administrator access | An admin account on the device, and permission to install apps. |
 | A computer | Windows 10 or 11, Linux, or macOS (Intel or Apple silicon), with about 10 GB of free disk space. |
 | Docker or Podman | Both work. Lesson 0 shows how to install either one. |
-| Some C | You don't need to be an expert. If you can read a `for` loop and a function call, you can follow along. Every lesson explains its code. |
+| Some C | You don't need to be an expert. If you can read a `for` loop and a function call, you can follow along. Every lesson explains its code. The OpenCV track uses a little C++, which its first lesson explains. |
 
 > [!IMPORTANT]
-> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 12 you just switch on "Allow unsigned apps". The lessons are written for AXIS OS 12.10 up to 13, and tested on 12.11 and 13.0.
+> **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 11 and 12 you just switch on "Allow unsigned apps".
 
 ## Don't want to build yet?
 

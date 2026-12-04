@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials for [ACAP](https://developer.axis.com/acap/), the platform for apps that run on Axis cameras and other Axis devices. Start from zero, build real apps in C, and run them on your own camera, on Windows, Linux or macOS with Docker or Podman.
+Hands-on tutorials for [ACAP](https://developer.axis.com/acap/), the platform for apps that run on Axis cameras and other Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera, on Windows, Linux or macOS with Docker or Podman.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorials/)**
 
@@ -43,6 +43,12 @@ After the foundations, pick a **track**, each in its own repository:
 | Inputs, outputs and serial (coming soon) | Digital inputs and outputs, relays and the serial port |
 | Web apps (coming soon) | Settings pages and dashboards behind the camera's login |
 | From lesson to product (coming soon) | Versions, signing with Axis, license keys and updates |
+| Storage and recordings (coming soon) | Files on the SD card or NAS, and reading the camera's recordings |
+| Industrial: OPC UA and Modbus (coming soon) | OPC UA servers and Modbus for PLCs and factory systems |
+| Cloud (coming soon) | Events, readings and pictures to AWS, Azure and Google Cloud |
+| Security (coming soon) | TLS, certificates, VAPIX access and signed video |
+| GPU image processing (coming soon) | OpenCL filters on the camera's GPU |
+| Rust (coming soon) | ACAP apps in Rust with acap-rs |
 
 ## Compatibility
 

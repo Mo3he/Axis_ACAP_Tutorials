@@ -7,7 +7,7 @@
   "shortTitle": "ACAP Foundations",
   "kicker": "Learn ACAP · Free tutorials",
   "heroTitle": "Build your own apps for <span>Axis cameras</span>",
-  "description": "Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.",
+  "description": "Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.",
   "startButton": "Start here: set up your computer",
   "lessonsHeading": "Foundations: everyone starts here",
   "tracksHeading": "Then pick a track",
@@ -64,6 +64,36 @@
     {
       "title": "From lesson to product",
       "summary": "Turn an app into a product: versions, signing it with Axis, license keys, updates, and sharing it with others.",
+      "status": "soon"
+    },
+    {
+      "title": "Storage and recordings",
+      "summary": "Keep files on the SD card or a network share, and find and read the camera's own recordings from your app.",
+      "status": "soon"
+    },
+    {
+      "title": "Industrial: OPC UA and Modbus",
+      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus.",
+      "status": "soon"
+    },
+    {
+      "title": "Cloud",
+      "summary": "Send events, readings and pictures to AWS, Azure and Google Cloud, and get commands back.",
+      "status": "soon"
+    },
+    {
+      "title": "Security",
+      "summary": "Encrypted connections with TLS, certificates, calling the camera's own APIs safely, and signed video.",
+      "status": "soon"
+    },
+    {
+      "title": "GPU image processing",
+      "summary": "Filter and transform video frames on the camera's GPU with OpenCL, after the OpenCV track.",
+      "status": "soon"
+    },
+    {
+      "title": "Rust",
+      "summary": "Write ACAP apps in Rust with Axis's experimental acap-rs crates.",
       "status": "soon"
     }
   ]
