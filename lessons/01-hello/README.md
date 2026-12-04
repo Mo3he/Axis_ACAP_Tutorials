@@ -367,6 +367,12 @@ The app hasn't run yet, or its lines have scrolled out of the log. Start it agai
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`hello-world`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/hello-world): the smallest app, logging a line.
+
 ## Next
 
 You can build, install and read logs: the loop you'll repeat in every lesson. In [lesson 2](../02-parameters/README.md) the app gets settings that users can change while it runs.

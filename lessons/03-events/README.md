@@ -234,6 +234,12 @@ Add a text overlay with `#D` in it under **Video -> Overlays**, as described bef
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): sending events, and subscribing to them.
+
 ## Next
 
 Your app can be configured and can talk to the rest of the camera. In [lesson 4](../04-web-ui/README.md) it gets its own **web page**.

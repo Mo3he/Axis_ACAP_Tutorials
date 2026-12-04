@@ -214,6 +214,12 @@ The `apiPath` in the manifest and the path in `fetch` must match (`api` here). C
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`web-server`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server): a web server behind the camera's reverse proxy.
+
 ## Next
 
 Your app now has everything a real product needs: settings, events and a web interface. The last foundations lesson, [lesson 5](../05-debugging/README.md), is about what to do when it doesn't work.

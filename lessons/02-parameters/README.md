@@ -252,6 +252,12 @@ AXIS OS lets you *store* a line break in a parameter, but can't read it back whe
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axparameter`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axparameter): settings, and reacting when they change.
+
 ## Next
 
 Your app can be configured. In [lesson 3](../03-events/README.md) it learns to **tell the camera** when something happens, so the camera's built-in rules can react.

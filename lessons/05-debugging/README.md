@@ -365,6 +365,12 @@ The system log merges identical lines that arrive in a burst. It's harmless, but
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`remote-debug-example`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example): debugging an app on the camera with gdb.
+
 ## Next
 
 You can build, configure, connect and debug an ACAP. In [lesson 6](../06-ai/README.md) you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, **pick a track**, and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/).

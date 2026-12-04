@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -298,7 +298,12 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hel
 <p><code>Error:&nbsp;5</code> means the package doesn&#39;t fit the camera: the architecture is wrong (an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera), or the AXIS OS version is outside <code>compatibleOsVersions</code>. <code>cam.sh&nbsp;info</code> shows both. The lessons are written for 12.10 up to 13, and tested on 12.11 and 13.0.</p>
 </details><details>
 <summary><code>cam.sh logs</code> prints nothing</summary><p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with <code>cam.sh&nbsp;logs&nbsp;tut_hello</code> or the <code>systemlog.cgi</code> request from <em>Install and run it</em>.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/hello-world" target="_blank" rel="noopener"><code>hello-world</code></a>: the smallest app, logging a line.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>You can build, install and read logs: the loop you&#39;ll repeat in every lesson. In <a href="../02-parameters/">lesson 2</a> the app gets settings that users can change while it runs.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
