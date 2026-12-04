@@ -219,7 +219,7 @@ Without the tasks, open **Terminal -> New Terminal** and type the same commands,
 ### cam.sh
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 cam.sh install build/*.eap
@@ -230,7 +230,7 @@ cam.sh logs tut_params
 ### curl
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@"$(ls build/*.eap)" \

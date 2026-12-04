@@ -284,13 +284,13 @@ chmod -R u+w .sdk</code></pre></div>
 <li>runs the command from the table above.</li>
 </ol>
 <p>Without the tasks, open <strong>Terminal -&gt; New Terminal</strong> and type the same commands, as in the earlier lessons:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 cam.sh install build/*.eap
 cam.sh start tut_params
 cam.sh logs tut_params</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@&quot;$(ls build/*.eap)&quot; \

@@ -58,7 +58,7 @@ tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C
 ```
 
-Keep `follow` running in one terminal, and change settings from a second one. (Run `source ~/acap/Axis_ACAP_Tutorials/camera.env` there too.)
+Keep `follow` running in one terminal, and change settings from a second one. (Run `. ~/acap/Axis_ACAP_Tutorials/camera.env` there too.)
 
 > [!TIP]
 > `cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.

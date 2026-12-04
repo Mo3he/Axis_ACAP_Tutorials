@@ -161,13 +161,15 @@ END
 Then load it:
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
+
+The `.` (a dot, then a space) runs the file in your current terminal, so the settings it makes stay there. Bash and zsh also call it `source`.
 
 `camera.env` is listed in `.gitignore`, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
 
 If you cloned the code somewhere else, change `~/acap` in both places.
@@ -279,7 +281,7 @@ From AXIS OS 13, every app must be signed, and **unsigned apps can only be insta
    export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page
    ```
 
-   Then load the file again: `source ~/acap/Axis_ACAP_Tutorials/camera.env`.
+   Then load the file again: `. ~/acap/Axis_ACAP_Tutorials/camera.env`.
 
    If you already installed lesson apps with other vendor details, remove them first: the camera won't replace an app with one from another vendor (it reports `Error: 27`).
 

@@ -153,9 +153,10 @@ END</code></pre></div>
 <div class="callout important"><strong>Important</strong><p>Cameras with <strong>AXIS OS 13</strong> only accept HTTPS when they are new or reset, until someone turns HTTP on. For those, remove the <code>#</code> at the start of the last two lines. <code>CAM_INSECURE=1</code> makes the tools accept the camera&#39;s own self-signed certificate: fine on your own network, not on one you don&#39;t trust.</p>
 </div>
 <p>Then load it:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>The <code>.</code> (a dot, then a space) runs the file in your current terminal, so the settings it makes stay there. Bash and zsh also call it <code>source</code>.</p>
 <p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>If you cloned the code somewhere else, change <code>~/acap</code> in both places.</p>
 <p>Now ask the camera about itself:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh info</code></pre></div>
@@ -216,7 +217,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
 <p>The lesson apps have placeholders (<code>Your&nbsp;name</code> and <code>0000000000</code>). Every lesson&#39;s <code>build.sh</code> replaces them with yours when <code>VENDOR</code> and <code>VENDOR_ID</code> are set. In your <code>camera.env</code> from step 3, change the <code>VENDOR</code> line and add <code>VENDOR_ID</code>:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>export VENDOR=&#39;Your Company&#39;   # vendor name, exactly as in your Axis account
 export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></pre></div>
-<p>Then load the file again: <code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code>.</p>
+<p>Then load the file again: <code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code>.</p>
 <p>If you already installed lesson apps with other vendor details, remove them first: the camera won&#39;t replace an app with one from another vendor (it reports <code>Error:&nbsp;27</code>).</p>
 </li>
 </ol>

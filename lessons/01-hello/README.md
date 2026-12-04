@@ -347,7 +347,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_a
 <details>
 <summary>Install fails with <code>Error: 53</code> (AXIS OS 13)</summary>
 
-The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn't installed at all, the error is `Error: 2`, as below. Open `https://<camera address>/local/developer_mode/index.html`, put the vendor ID it shows in `camera.env` as `export VENDOR_ID=...`, run `source ~/acap/Axis_ACAP_Tutorials/camera.env` and build again.
+The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn't installed at all, the error is `Error: 2`, as below. Open `https://<camera address>/local/developer_mode/index.html`, put the vendor ID it shows in `camera.env` as `export VENDOR_ID=...`, run `. ~/acap/Axis_ACAP_Tutorials/camera.env` and build again.
 
 </details>
 
