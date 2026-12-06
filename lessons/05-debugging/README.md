@@ -65,7 +65,7 @@ Keep `follow` running in one terminal, and change settings from a second one. (R
 
 ## Log levels and a verbose mode
 
-The app logs a `LOG_DEBUG` line every tick, but you haven't seen any. Turn on the **Verbose** setting:
+The app writes a `LOG_DEBUG` "tick" line every 3 seconds, but you haven't seen any: its code drops messages below `LOG_INFO` unless the **Verbose** setting is on. Turn it on:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -82,10 +82,14 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
+The app now sends the tick lines, but the camera's system log still doesn't show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:
+
 ```text
-tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
+tut_debug[3096357]: root.Tut_debug.Verbose changed to 'yes'
 tut_debug[3096357]: Heartbeat 7: inside is 21 C
 ```
+
+That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on a camera at `LOG_INFO` or above, and use `LOG_DEBUG` for detail you only need while developing.
 
 The code uses `setlogmask` to drop messages below a chosen level before they're sent:
 
@@ -100,7 +104,7 @@ Use the levels consistently and the log stays readable:
 | `LOG_ERR` | Something failed and the app can't do its job |
 | `LOG_WARNING` | Something is wrong, but the app carries on |
 | `LOG_INFO` | Important, normal events: started, connected, settings changed |
-| `LOG_DEBUG` | Detail you only want while hunting a problem |
+| `LOG_DEBUG` | Detail you only want while developing (the camera's system log leaves it out) |
 
 Switch Verbose off again before you continue:
 
@@ -280,7 +284,7 @@ How hangs happen in real apps:
 - Doing heavy work inside a main loop callback. Even if it finishes eventually, everything else waits.
 
 > [!TIP]
-> A regular `LOG_DEBUG` "tick" line, like this app's, makes hangs obvious: when the ticks stop, the main loop is stuck.
+> A regular heartbeat line at `LOG_INFO`, like this app's, makes hangs obvious: when the heartbeats stop, the main loop is stuck.
 
 Set the bug back to normal before you leave:
 
