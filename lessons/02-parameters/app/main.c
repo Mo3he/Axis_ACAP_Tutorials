@@ -74,13 +74,15 @@ static gboolean apply_settings(gpointer user_data) {
 
 // Called by axparameter when a setting changes. It runs inside axparameter and
 // must not call ax_parameter_* (that would deadlock), so it only schedules
-// apply_settings() on the main loop.
+// apply_settings() on the main loop, a moment later.
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, "%s changed to '%s'", name, value);
     App* app = user_data;
-    // Several settings often change at once; apply them together, once.
+    // Several settings often change at once, and the camera reports them one at
+    // a time. Reading the settings before it's done deadlocks too, so wait a
+    // moment (300 ms), then apply them together, once.
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
-        g_idle_add(apply_settings, app);
+        g_timeout_add(300, apply_settings, app);
     }
 }
 

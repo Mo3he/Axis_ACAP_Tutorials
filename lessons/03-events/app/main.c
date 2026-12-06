@@ -124,9 +124,10 @@ static void on_param_changed(const gchar* name, const gchar* value, gpointer use
     (void)name;
     (void)value;
     App* app = user_data;
-    // Several settings often change at once; apply them together, once.
+    // Several settings often change at once; once the camera has reported them
+    // all, apply them together, once (Foundations 2).
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
-        g_idle_add(apply_settings, app);
+        g_timeout_add(300, apply_settings, app);
     }
 }
 

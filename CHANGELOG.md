@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lessons 2 and 3: a setting change no longer takes 20 seconds or more to answer. The camera reports the changes of one save one at a time, and the apps read their settings while it was still reporting, which blocked both until a timeout. They now wait 300 ms (`g_timeout_add` instead of `g_idle_add`); lesson 2 explains why. Found by the device tests.
+
 ## Documentation updates, AXIS OS 11, December 2026
 
 - The lessons now support AXIS OS 11.11 up to 13, tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. The "what you need" lists and the tested cameras say so, and lesson 0's "allow unsigned apps" step covers AXIS OS 11.

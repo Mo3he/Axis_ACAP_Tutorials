@@ -280,7 +280,7 @@ the new value. Name the functions involved.
 
 ![Copilot Chat in Ask mode explains, in seven steps, how the lesson 2 app reacts to a changed setting: ax_parameter_register_callback, on_param_changed, g_idle_add, apply_settings, get_param and the new timer.](images/chat-ask.webp)
 
-Compare the answer with the lesson text. It should mention that axparameter calls `on_param_changed` on its own thread, and that the work is moved to the main loop with `g_idle_add`. If anything is unclear, ask a follow-up question in the same chat.
+Compare the answer with the lesson text. It should mention that axparameter calls `on_param_changed` on its own thread, and that the work is moved to the main loop with `g_timeout_add`. If anything is unclear, ask a follow-up question in the same chat.
 
 **Then change it.** Switch the chat to **Agent**, and send:
 

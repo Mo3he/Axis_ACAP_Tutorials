@@ -178,19 +178,19 @@ ax_parameter_register_callback(app.params, "Message", on_param_changed, &app, &e
 The camera calls `on_param_changed` whenever `Message` changes. There's one important rule:
 
 > [!WARNING]
-> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_idle_add`:
+> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_timeout_add`:
 
 ```c
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, "%s changed to '%s'", name, value);   // the "changed to" log lines
     App* app = user_data;
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
-        g_idle_add(apply_settings, app);
+        g_timeout_add(300, apply_settings, app);
     }
 }
 ```
 
-`g_idle_add` runs `apply_settings` on the main loop as soon as it's free. The `apply_pending` flag makes sure that when several settings change at once, which happens when you save the web form, the app applies them once instead of three times.
+`g_timeout_add` runs `apply_settings` on the main loop 300 milliseconds later. When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it's still reporting would deadlock as well, so the app waits until it's done. The `apply_pending` flag makes sure the app then applies them once instead of three times.
 
 ## Try it yourself
 
@@ -234,7 +234,7 @@ I changed Prefix with cam.sh set, but the log still shows the old prefix:
 <details>
 <summary>The app freezes after a setting changes</summary>
 
-The callback probably calls `ax_parameter_get` or another `ax_parameter_*` function directly. Move that work into a function scheduled with `g_idle_add`, as above.
+The callback probably calls `ax_parameter_get` or another `ax_parameter_*` function directly. Move that work into a function scheduled with `g_timeout_add`, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: wait longer before reading them.
 
 </details>
 
