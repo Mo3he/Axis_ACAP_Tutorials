@@ -174,6 +174,8 @@ You send only the data fields; the camera adds the topic from the declaration.
 > [!TIP]
 > **Always send a stateful event's current state at startup.** The camera remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
 
+> **A VMS that subscribes later gets the current state at once** (ONVIF "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
+
 ## Try it yourself
 
 1. **Add a field.** Give `Heartbeat` a second data field, such as `"uptime"` in seconds (`AX_VALUE_TYPE_INT`). Declare it, send it, and check that the rule editor lets you filter on it.
