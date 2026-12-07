@@ -4,7 +4,7 @@
 //
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
-import { generate } from "./generate.mjs?v=3c744347b1";
+import { generate } from "./generate.mjs?v=101c376d88";
 import { Marked } from "./marked.esm.js?v=bf0068ef0c";
 import { zip } from "./zip.mjs?v=91b58c1451";
 
@@ -16,6 +16,7 @@ const SOCS = { "": "Any camera", artpec7: "ARTPEC-7", artpec8: "ARTPEC-8", artpe
 const GROUPS = [
   { title: "What it looks at or measures", roles: ["analyzer", "source"] },
   { title: "Where the results go", roles: ["sink"] },
+  { title: "Extras", roles: ["page"] },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

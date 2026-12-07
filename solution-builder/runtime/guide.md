@@ -8,21 +8,30 @@ Every app you build here has the same skeleton. It does three jobs, and only the
 
 ## How it works
 
-Open `main.cpp`. It's short on purpose: it makes an `App`, then the components, and runs the app. When `main()` ends, for any reason, C++ destroys the objects in **reverse order**: the last one made goes first. That's how the app always stops in the right order, without code for it in every place that can fail.
-
 The skeleton is in four files:
 
 | File | What's in it |
 | --- | --- |
+| `main.cpp` | Makes an `App`, then the components, and runs the app. Short on purpose. |
 | `app.h`, `app.cpp` | `App`: the main loop, the settings snapshot, the message queue, the stop order. Also the `Source` and `Sink` interfaces that components implement. |
 | `message.h` | The messages: an `Observation` is a reading that may change all the time (only the newest one matters); a `StateChange` is an on/off condition, and every change is delivered, in order. |
 | `handles.h` | `Handle<T, Free>`: holds a pointer from a C library and frees it with the right function when it goes away. |
 
-Three rules hold the app together. You'll see each of them again in the next steps:
+`app.cpp` is the longest file you'll meet in this guide, about 300 lines. Don't read it top to bottom: read it in this order, one numbered section at a time. Each answers one question.
 
-- **Only the main thread touches the camera's APIs** (axparameter, axevent, Axoverlay) and the sinks. That's the rule from Foundations 2, where a settings callback only schedules work on the main loop.
-- **Other threads hand results over** with `app.post()`. The message waits in a queue, and the main loop delivers it. (`App::push()` and `App::drain()` show how: a lock, a queue, and a file descriptor that wakes the main loop.)
-- **Stopping goes in one order:** no more settings changes, stop the threads that produce results, deliver their last results, let the sinks say goodbye (for example "offline" to an MQTT broker), then free everything.
+1. **`main.cpp`, all of it.** *What does the app consist of?* An `App`, and nothing else yet. When `main()` ends, for any reason, C++ destroys the objects in **reverse order**: the last one made goes first. The steps that follow add components after the `App`, so they are always taken down before it.
+2. **`app.h`, the classes `Settings`, `Source`, `Sink` and `App`.** *What can a component do with the app?* Read only the `public:` parts. A source or sink gets the settings in `on_settings()`; a sink gets results in `on_message()`; anything may call `app.post()`.
+3. **`app.cpp`, section 2, "Start and stop": `App::App()` and `App::run()`.** *What happens at start?* The same things as in Foundations lessons 1 and 2 (`main()` has already called `openlog()`): `ax_parameter_new()`, a callback for every setting, `g_unix_signal_add()` for SIGTERM, and, in `run()`, `g_main_loop_run()`. One thing is new: a file descriptor, `wake_fd_`, that other threads use to wake the main loop (section 4).
+4. **Section 2, `App::shutdown()`.** *What happens at stop?* Read the comment above it: four steps, always in the same order. You'll see why the order matters in the MQTT step, if you add MQTT.
+5. **Section 3, "Settings changes": `on_param_changed()` and `on_apply_settings()`.** *How does a new setting reach the components?* This is the pattern from Foundations lesson 2: the callback runs on axparameter's thread, so it only notes the new value and schedules `on_apply_settings()` on the main loop, 300 ms later. That makes a new snapshot with the new values and hands it to every source and sink. It uses the value the callback brought, not `ax_parameter_get()`: right after a change, some cameras still return the old value for a moment.
+6. **Section 4, "Messages from other threads": `App::push()`, `App::on_wake()` and `App::drain()`.** *How does a result get from another thread to the sinks?* `push()` puts it in a queue under a lock and writes to `wake_fd_`; the main loop wakes in `on_wake()`, and `drain()` hands every message to every sink. Readings are kept per name, newest only; state changes are kept in order.
+7. **Section 1, "The settings snapshot".** *How do components read a setting?* `settings.text("Name")` and `settings.number("Name", fallback, min, max)`, which never fail: a missing or bad value gives the fallback.
+
+Check yourself before the next step:
+
+- Which thread runs `on_message()`? (The main thread, always.)
+- A component on another thread calls `app.post()` while the app is stopping. What happens to the message? (Step 3 of `shutdown()` still delivers it, if it came before the stop; after that, `push()` drops it.)
+- Why does `main()` need no cleanup code? (The objects clean up after themselves when `main()` ends, in reverse order.)
 
 C++ you'll meet here, if you only know C from the Foundations lessons:
 
@@ -30,6 +39,7 @@ C++ you'll meet here, if you only know C from the Foundations lessons:
 - A **reference** (`App& app`) is like a pointer that can't be NULL and doesn't need `*` or `->`.
 - `std::string`, `std::vector` and `std::map` are text, a growing array and a lookup table that free their own memory.
 - `Handle` and `std::unique_ptr` free a C library's object for you, at the right moment.
+- `std::shared_ptr<const Settings>` is a pointer to a snapshot that stays valid for as long as anyone still holds it, even after a newer snapshot replaces it.
 
 ## Try it
 

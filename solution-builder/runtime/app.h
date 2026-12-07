@@ -34,8 +34,8 @@ public:
     explicit Settings(std::map<std::string, std::string, std::less<>> values)
         : values_(std::move(values)) {}
     std::string text(std::string_view name, std::string_view fallback = "") const;
-    // A copy with one setting changed.
-    std::shared_ptr<const Settings> with(const std::string& name, const std::string& value) const;
+    // A copy with some settings changed.
+    std::shared_ptr<const Settings> with(const std::map<std::string, std::string>& changes) const;
     int number(std::string_view name, int fallback, int min, int max) const;
 
 private:
@@ -149,6 +149,8 @@ private:
     guint sigterm_     = 0;
     guint sigint_      = 0;
     std::atomic<guint> apply_source_{0};
+    std::mutex changes_mutex_;                     // guards changes_
+    std::map<std::string, std::string> changes_;  // reported by axparameter, not yet applied
     std::atomic<bool> listening_{true};  // settings callbacks still wanted
     int exit_code_    = EXIT_SUCCESS;
     bool shut_down_   = false;

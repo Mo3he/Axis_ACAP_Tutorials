@@ -2,7 +2,6 @@
 #    asynchronous client (libpaho-mqtt3a), which the same build makes.
 ARG PAHO_VERSION=1.3.16
 WORKDIR /opt/build
-SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN curl -fsSL "https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v${PAHO_VERSION}.tar.gz" | tar -xz
 RUN . /opt/axis/acapsdk/environment-setup* && \
     cmake -S "paho.mqtt.c-${PAHO_VERSION}" -B paho-build \

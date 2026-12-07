@@ -12,13 +12,12 @@ def test_health_readings_over_mqtt(broker, mqtt, device):
 
 
 @pytest.mark.claim("HEALTH-INTERVAL")
-def test_health_interval(broker, params, mqtt, device):
-    params.set(Sys_IntervalSeconds=1)
-    time.sleep(3)
-    start = len(mqtt.received())
-    time.sleep(10)
-    # Memory changes a little almost every reading; MQTT sends only changes,
-    # so count the readings of every kind.
-    fast = len([t for t, _, _ in mqtt.received()[start:] if t.startswith(f"{broker}/health/")])
-    params.set(Sys_IntervalSeconds=5)
-    assert fast >= 4, f"only {fast} readings in 10 s at a 1 s interval"
+def test_health_interval(started, params, device):
+    # MQTT sends a reading only when it changes, so the broker can't show
+    # how often the app reads: the app's log does.
+    mark = device.log_mark(APP)
+    params.set(Sys_IntervalSeconds=2)
+    try:
+        wait_log(device, APP, mark, r"\]: Readings every 2 s", timeout=15)
+    finally:
+        params.set(Sys_IntervalSeconds=5)

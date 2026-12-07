@@ -19,7 +19,7 @@ export function loadCatalogue(root) {
   for (const f of [...rt.files, ...rt.pipelineFiles, "LICENSE", "build.sh"]) runtime.files[f] = readText(join(runtimeDir, f));
 
   const depsDir = join(root, "deps");
-  const deps = { cmake: readText(join(depsDir, "cmake.Dockerfile")).trimEnd() };
+  const deps = { cmake: readText(join(depsDir, "cmake.dockerfile.part")).trimEnd() };
   for (const [id, json] of Object.entries(readJson(join(depsDir, "deps.json")))) {
     deps[id] = {
       json,
@@ -37,7 +37,16 @@ export function loadCatalogue(root) {
     if (json.id !== id) throw new Error(`${dir}: component.json has id "${json.id}"`);
     const files = {};
     for (const f of json.files) files[f] = readText(join(dir, f));
-    components[id] = { json, guide: readText(join(dir, "guide.md")), files };
+    const optional = (f) => (existsSync(join(dir, f)) ? readText(join(dir, f)) : undefined);
+    components[id] = {
+      json,
+      guide: readText(join(dir, "guide.md")),
+      files,
+      template: json.template ? readText(join(dir, json.template)) : undefined,
+      // A section of its own on the settings page, instead of plain fields.
+      settingsHtml: optional("settings.html"),
+      settingsJs: optional("settings.js"),
+    };
   }
   // Ready-made selections, shown as ideas on the builder page.
   const recipes = [];

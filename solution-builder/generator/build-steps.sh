@@ -13,7 +13,7 @@ for r in $recipes; do
 	out="build-steps/$name"
 	node generator/cli.mjs "$r" "$out" >/dev/null
 	mkdir -p "$out/eap"
-	steps=$(ls -d "$out"/*-step-* | sort -t- -k99 -V)
+	steps=$(ls -d "$out"/*-step-* | sort -V)
 	last=$(echo "$steps" | tail -1)
 	for dir in $steps; do
 		archs=${ARCHS:-aarch64}

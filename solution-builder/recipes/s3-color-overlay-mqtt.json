@@ -1,1 +1,1 @@
-{ "appName": "color_overlay_mqtt", "title": "Color check with overlay and MQTT", "components": ["opencv-color", "overlay-text", "mqtt-publish"] }
+{"appName": "color_overlay_mqtt", "title": "Color check with overlay and MQTT", "components": ["opencv-color", "overlay-text", "mqtt-publish", "settings-page"]}

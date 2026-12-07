@@ -11,17 +11,18 @@
 // count: only the newest one per name is kept.
 static constexpr size_t MAX_WAITING = 1000;
 
-// --- Settings ------------------------------------------------------------
+// --- 1. The settings snapshot --------------------------------------------
 
 std::string Settings::text(std::string_view name, std::string_view fallback) const {
     auto it = values_.find(name);
     return it != values_.end() ? it->second : std::string(fallback);
 }
 
-std::shared_ptr<const Settings> Settings::with(const std::string& name,
-                                               const std::string& value) const {
-    auto values  = values_;
-    values[name] = value;
+std::shared_ptr<const Settings> Settings::with(const std::map<std::string, std::string>& changes) const {
+    auto values = values_;
+    for (const auto& [name, value] : changes) {
+        values[name] = value;
+    }
     return std::make_shared<const Settings>(std::move(values));
 }
 
@@ -46,7 +47,7 @@ void throw_error(const std::string& what, GError* error) {
     throw std::runtime_error(message);
 }
 
-// --- Start and stop ------------------------------------------------------
+// --- 2. Start and stop ---------------------------------------------------
 
 App::App(const char* name, std::vector<std::string> param_names)
     : name_(name), param_names_(std::move(param_names)), loop_(g_main_loop_new(nullptr, FALSE)) {
@@ -156,7 +157,7 @@ Registration App::add_worker(Worker& worker) {
     return Registration([this, &worker] { std::erase(workers_, &worker); });
 }
 
-// --- Settings ------------------------------------------------------------
+// --- 3. Settings changes -------------------------------------------------
 
 std::shared_ptr<const Settings> App::read_settings() const {
     std::map<std::string, std::string, std::less<>> values;
@@ -170,11 +171,21 @@ std::shared_ptr<const Settings> App::read_settings() const {
     return std::make_shared<const Settings>(std::move(values));
 }
 
-// Runs on axparameter's thread, which must not call axparameter: only
-// schedule the work, a moment later, once every changed setting has arrived.
-void App::on_param_changed(const gchar*, const gchar*, gpointer self) noexcept {
+// Runs on axparameter's thread, which must not call axparameter: note the
+// new value, and schedule the work, a moment later, once every changed
+// setting has arrived. The value comes with the call; reading it back with
+// ax_parameter_get() can still give the old one for a while.
+void App::on_param_changed(const gchar* name, const gchar* value, gpointer self) noexcept {
     App* app = static_cast<App*>(self);
-    if (!app->listening_) {
+    if (!app->listening_ || !name || !value) {
+        return;
+    }
+    try {
+        std::string key = name;  // "Color_Area", or "root.app_name.Color_Area"
+        key             = key.substr(key.rfind('.') + 1);
+        std::lock_guard lock(app->changes_mutex_);
+        app->changes_[key] = value;
+    } catch (...) {
         return;
     }
     guint none = 0;
@@ -188,7 +199,12 @@ gboolean App::on_apply_settings(gpointer self) noexcept {
     App* app = static_cast<App*>(self);
     app->apply_source_ = 0;
     try {
-        auto settings = app->read_settings();
+        std::map<std::string, std::string> changes;
+        {
+            std::lock_guard lock(app->changes_mutex_);
+            changes.swap(app->changes_);
+        }
+        auto settings = app->settings()->with(changes);
         app->settings_.store(settings);
         syslog(LOG_INFO, "Settings changed");
         app->settings_changed(*settings);
@@ -213,7 +229,7 @@ void App::set_param(std::string name, std::string value) {
     push(SetParam{std::move(name), std::move(value)});
 }
 
-// --- Messages ------------------------------------------------------------
+// --- 4. Messages from other threads ---------------------------------------
 
 void App::post(Message message) {
     push(std::move(message));
@@ -282,7 +298,7 @@ void App::drain() {
                 // axparameter doesn't report the app's own changes back to
                 // it, and reading it back at once may still give the old
                 // value: put the new value in the snapshot directly.
-                auto settings = this->settings()->with(set->name, set->value);
+                auto settings = this->settings()->with({{set->name, set->value}});
                 settings_.store(settings);
                 settings_changed(*settings);
             }

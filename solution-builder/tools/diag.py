@@ -1,4 +1,4 @@
-"""Solution builder spike: install a package on one camera, run it for a while,
+"""Solution builder: install a package on one camera, run it for a while,
 print the app's log, and remove it again (always). Uses the harness's Device.
 
     python diag.py <eap> <appName> [seconds]

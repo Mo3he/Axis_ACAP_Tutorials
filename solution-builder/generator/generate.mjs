@@ -7,7 +7,7 @@
 //   generate(catalogue, { components: ["opencv-color", "mqtt-publish"], appName, title })
 //   -> { ok, problems, steps: [{ n, title, component, files, diff }], guide, project }
 
-const ROLE_ORDER = { source: 0, analyzer: 0, sink: 1 };
+const ROLE_ORDER = { source: 0, analyzer: 0, sink: 1, page: 2 };
 const PKG_ORDER = ["vdostream", "axparameter", "axoverlay2", "cairo", "gio-2.0", "glib-2.0"];
 const DEP_ORDER = ["opencv", "paho"];
 const CAMERA_PARAM = { name: "Video_Camera", default: "1", type: "int:min=1;max=8", help: "which view to analyze: 1, or a view area such as 2" };
@@ -87,7 +87,8 @@ function varName(c) {
   return c.json.instance;
 }
 
-function mainCpp(sel, included) {
+function mainCpp(sel, all) {
+  const included = all.filter((c) => c.json.class);
   const sources = included.filter((c) => c.json.role === "source");
   const analyzers = included.filter((c) => c.json.role === "analyzer");
   const sinks = included.filter((c) => c.json.role === "sink");
@@ -213,6 +214,8 @@ function dockerfile(catalogue, sel, included) {
     "",
     "FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}",
     "ARG ARCH",
+    "# A failing command in a pipe (curl | tar) fails the build.",
+    'SHELL ["/bin/bash", "-o", "pipefail", "-c"]',
     "",
   ];
   if (deps.some((d) => d.json.needsCmake)) L.push(catalogue.deps.cmake, "");
@@ -265,7 +268,10 @@ function manifest(catalogue, sel, included, step) {
     },
   };
   const params = paramList(included).map(({ name, default: d, type }) => ({ name, default: d, type }));
-  if (params.length) m.acapPackageConf.configuration = { paramConfig: params };
+  const configuration = {};
+  if (included.some((c) => c.json.role === "page")) configuration.settingPage = "index.html";
+  if (params.length) configuration.paramConfig = params;
+  if (Object.keys(configuration).length) m.acapPackageConf.configuration = configuration;
   return JSON.stringify(m, null, 2) + "\n";
 }
 
@@ -281,7 +287,61 @@ function filesFor(catalogue, sel, included, step) {
   files["app/main.cpp"] = mainCpp(sel, included);
   for (const f of [...rt.json.files, ...(hasVideo ? rt.json.pipelineFiles : [])]) files[`app/${f}`] = rt.files[f];
   for (const c of included) for (const f of c.json.files) files[`app/${f}`] = c.files[f];
+  const page = included.find((c) => c.json.role === "page");
+  if (page) files["app/html/index.html"] = settingsPage(sel, page, included);
   return files;
+}
+
+// --- The settings page --------------------------------------------------------------
+
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// One field for one setting, from its manifest type.
+function field(p) {
+  const id = `f-${p.name}`;
+  const label = `        <label for="${id}">${escHtml(p.help ? p.help.charAt(0).toUpperCase() + p.help.slice(1) : p.name)}</label>`;
+  const range = p.type.match(/^int:min=(-?\d+);max=(-?\d+)$/);
+  if (range) return `${label}\n        <input id="${id}" type="number" min="${range[1]}" max="${range[2]}" data-param="${p.name}" />`;
+  if (p.type.startsWith("enum:")) {
+    const options = p.type.slice(5).split(",").map((o) => {
+      const [value, text] = o.trim().split("|");
+      return `<option value="${escHtml(value)}">${escHtml(text ?? value)}</option>`;
+    });
+    return `${label}\n        <select id="${id}" data-param="${p.name}">${options.join("")}</select>`;
+  }
+  if (p.type === "password") return `${label}\n        <input id="${id}" type="password" placeholder="(unchanged)" autocomplete="new-password" data-param="${p.name}" />`;
+  return `${label}\n        <input id="${id}" type="text" data-param="${p.name}" />`;
+}
+
+function settingsPage(sel, page, included) {
+  const sections = [];
+  const scripts = [];
+  let cameraDone = false;
+  for (const c of included.filter((x) => x.json.role !== "page")) {
+    const params = [...c.json.params];
+    if (c.json.role === "analyzer" && !cameraDone) {
+      params.unshift(CAMERA_PARAM);
+      cameraDone = true;
+    }
+    const custom = c.settingsHtml ?? "";
+    const plain = params.filter((p) => !custom.includes(`data-param="${p.name}"`));
+    if (!custom && !plain.length) continue;
+    sections.push([
+      `      <section id="settings-${c.json.id}">`,
+      `        <h2>${escHtml(c.json.title)}</h2>`,
+      `        <p class="muted">${escHtml(c.json.summary)}</p>`,
+      ...(custom ? [custom.trimEnd()] : []),
+      ...plain.map(field),
+      `        <div><button class="save" type="button">Save</button><span class="saved"></span></div>`,
+      `      </section>`,
+    ].join("\n"));
+    if (c.settingsJs) scripts.push(c.settingsJs.trimEnd());
+  }
+  return page.template
+    .replaceAll("{{TITLE}}", escHtml(sel.title))
+    .replaceAll("{{APP}}", sel.appName)
+    .replace("{{SECTIONS}}", sections.join("\n"))
+    .replace("{{SCRIPTS}}", scripts.join("\n"));
 }
 
 // --- Diffs ---------------------------------------------------------------------------
@@ -303,6 +363,21 @@ export function lineDiff(before, after) {
     else out.push("+" + b[j++]);
   }
   while (out.length && out[out.length - 1] === " ") out.pop();
+  return out.join("\n");
+}
+
+// A long diff with only a few changes: keep 3 lines around each change.
+function compact(diff, context = 3) {
+  const lines = diff.split("\n");
+  const keep = lines.map(() => false);
+  lines.forEach((l, i) => {
+    if (l[0] === "+" || l[0] === "-") for (let k = Math.max(0, i - context); k <= Math.min(lines.length - 1, i + context); k++) keep[k] = true;
+  });
+  const out = [];
+  lines.forEach((l, i) => {
+    if (keep[i]) out.push(l);
+    else if (i === 0 || keep[i - 1]) out.push(" ...");
+  });
   return out.join("\n");
 }
 
@@ -372,12 +447,16 @@ function guide(catalogue, sel, steps, resolved) {
     if (changed.length) G.push(`Changed: ${changed.map((f) => `\`${f}\``).join(", ")}.`);
     G.push("");
     if (s.n > 1) {
-      G.push("The changes in `app/main.cpp` (lines with `+` are new):");
-      G.push("");
-      G.push("```diff");
-      G.push(s.diff["app/main.cpp"]);
-      G.push("```");
-      G.push("");
+      // The change that matters most: main.cpp, or else the manifest.
+      const shown = s.diff["app/main.cpp"] ? "app/main.cpp" : s.diff["app/manifest.json"] ? "app/manifest.json" : null;
+      if (shown) {
+        G.push(`The changes in \`${shown}\` (lines with \`+\` are new):`);
+        G.push("");
+        G.push("```diff");
+        G.push(shown === "app/main.cpp" ? s.diff[shown] : compact(s.diff[shown]));
+        G.push("```");
+        G.push("");
+      }
     }
     if (s.component) {
       const c = catalogue.components[s.component].json;

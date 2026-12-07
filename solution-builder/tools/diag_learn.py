@@ -1,4 +1,4 @@
-"""Spike diagnosis: does clearing Color_Color make the app learn again?
+"""Solution builder diagnosis: does clearing Color_Color make the app learn again?
 Installs, clears the color three times, prints the log, removes the app."""
 import os
 import sys

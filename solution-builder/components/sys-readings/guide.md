@@ -21,4 +21,6 @@ Because the readings are ordinary messages, every sink shows them without knowin
 cam.sh set {{appName}} Sys_IntervalSeconds 2
 ```
 
+The log says `Readings every 2 s`, without a restart.
+
 Some cameras have no temperature sensor: then there's simply no temperature reading.

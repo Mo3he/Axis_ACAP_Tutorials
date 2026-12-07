@@ -1,0 +1,10 @@
+        <p class="muted">Drag a box over the area to check. Click a spot to take its color.</p>
+        <div class="picture">
+          <img id="colorPicture" alt="A picture from the camera" />
+          <canvas id="colorDraw"></canvas>
+        </div>
+        <button id="colorRefresh" class="plain" type="button">New picture</button>
+        <input id="colorArea" type="hidden" data-param="Color_Area" />
+        <label for="colorPick">Target color (empty: the app takes the area's color)</label>
+        <input id="colorPick" type="color" />
+        <input id="colorHex" type="text" data-param="Color_Color" placeholder="#rrggbb" />

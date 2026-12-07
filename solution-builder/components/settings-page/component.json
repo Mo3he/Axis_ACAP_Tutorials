@@ -1,0 +1,17 @@
+{
+  "id": "settings-page",
+  "title": "Settings page",
+  "summary": "A page in the camera's web interface with every setting of the app, and its log.",
+  "track": "Foundations",
+  "lesson": { "title": "A web page for your app (lesson 4)", "url": "https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/" },
+  "role": "page",
+  "class": "",
+  "instance": "page",
+  "files": [],
+  "template": "page.html",
+  "params": [],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" } }
+}

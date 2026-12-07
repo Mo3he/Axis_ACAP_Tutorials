@@ -35,6 +35,7 @@ void SysReadings::on_settings(const Settings& settings) {
         g_source_remove(timer_);
     }
     timer_ = g_timeout_add_seconds(interval_, on_timer, this);
+    syslog(LOG_INFO, "Readings every %d s", interval_);
     read();  // the first readings at once
 }
 
