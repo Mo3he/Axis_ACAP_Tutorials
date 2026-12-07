@@ -65,3 +65,14 @@ Only when the reader asks for it:
 - American English, sentence-case headings, no em dashes, `->` for menu paths such as **System -> Plain config**.
 - Images are WebP or SVG.
 - Test every command you add to a lesson.
+
+## The solution builder (`solution-builder/`)
+
+`solution-builder/` is not a lesson. It holds the work on the solution builder: apps combined from components of several tracks. The rules above apply to `lessons/`; in `solution-builder/` these differ:
+
+- The apps are **C++20**, built with `$CXX -std=c++20`, in several files: a small runtime (`app.*`, `pipeline.*`, `handles.h`, `message.h`) and one class per component.
+- Classes, references, RAII (`std::unique_ptr` with the C library's free function, in `handles.h`), `std::variant`, `std::optional`, `std::chrono` and `std::jthread` are used where they make ownership, threading or shutdown clearer. Keep to one level of abstraction: the `Sink` and `Analyzer` interfaces, and concrete classes. No deep inheritance or template tricks.
+- Exceptions may be thrown by constructors and analyzers; they are caught in `main()` and at the top of each worker. An exception must never leave a C callback (GLib, axparameter, Paho): such callbacks are `noexcept` and catch everything.
+- Threads: only the main thread touches axparameter, axevent, Axoverlay and sinks. Workers hand results to it through `App::post()`.
+- Settings are prefixed with the component, e.g. `Color_Tolerance`, `Mqtt_BrokerHost`.
+- The build, `.sdk/` and camera rules above still apply: SDK container only, exact SDK signatures, `-Wall -Wextra -Werror`, never open `camera.env`.

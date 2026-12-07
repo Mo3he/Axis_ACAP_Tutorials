@@ -1,0 +1,453 @@
+// Solution builder: turns a selection of components into a step-by-step
+// build lesson, and the project at every step.
+//
+// Pure: no DOM, no file system. The browser page and the Node tools both
+// call generate() with a catalogue they loaded themselves (see catalogue.mjs).
+//
+//   generate(catalogue, { components: ["opencv-color", "mqtt-publish"], appName, title })
+//   -> { ok, problems, steps: [{ n, title, component, files, diff }], guide, project }
+
+const ROLE_ORDER = { source: 0, analyzer: 0, sink: 1 };
+const PKG_ORDER = ["vdostream", "axparameter", "axoverlay2", "cairo", "gio-2.0", "glib-2.0"];
+const DEP_ORDER = ["opencv", "paho"];
+const CAMERA_PARAM = { name: "Video_Camera", default: "1", type: "int:min=1;max=8", help: "which view to analyze: 1, or a view area such as 2" };
+
+// --- Checking a selection ----------------------------------------------------
+
+function versionKey(v) {
+  return v.split(".").map((n) => n.padStart(5, "0")).join(".");
+}
+
+// Which components, in which order, and whether they work together.
+export function resolve(catalogue, selection) {
+  const problems = [];
+  const chosen = [];
+  for (const id of selection.components ?? []) {
+    const c = catalogue.components[id];
+    if (!c) problems.push(`There is no component "${id}".`);
+    else if (!chosen.includes(c)) chosen.push(c);
+  }
+  // Producers first (you see results in the log), then sinks; otherwise as chosen.
+  const ordered = chosen
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => ROLE_ORDER[a.c.json.role] - ROLE_ORDER[b.c.json.role] || a.i - b.i)
+    .map((x) => x.c);
+
+  const analyzers = ordered.filter((c) => c.json.role === "analyzer");
+  if (analyzers.length > 1) {
+    const [first, ...rest] = analyzers;
+    for (const other of rest) {
+      const a = first.json.frames, b = other.json.frames;
+      if (a.width !== b.width || a.height !== b.height || a.fps !== b.fps) {
+        problems.push(`${first.json.title} and ${other.json.title} need different video frames; this version supports only analyzers that share the same frames.`);
+      }
+    }
+  }
+
+  // Compatibility: the newest minimum, the oldest maximum, the chips all support.
+  let min = catalogue.runtime.json.compat.os.min;
+  let max = catalogue.runtime.json.compat.os.max;
+  let socs = null;
+  for (const c of ordered) {
+    const os = c.json.compat?.os;
+    if (os?.min && versionKey(os.min) > versionKey(min)) min = os.min;
+    if (os?.max && versionKey(os.max) < versionKey(max)) max = os.max;
+    const s = c.json.compat?.soc;
+    if (s) socs = socs ? socs.filter((x) => s.includes(x)) : [...s];
+  }
+  if (socs && socs.length === 0) problems.push("No camera chip supports all of these components together.");
+  const target = selection.soc;
+  if (target && socs && !socs.includes(target)) {
+    for (const c of ordered) {
+      if (c.json.compat?.soc && !c.json.compat.soc.includes(target)) {
+        const why = c.json.unsupportedReason?.[target] ?? `it doesn't support ${target}`;
+        problems.push(`${c.json.title} can't be used on this camera: ${why}.`);
+      }
+    }
+  }
+  return { ordered, problems, compat: { os: { min, max }, soc: socs } };
+}
+
+// --- The files of one step ------------------------------------------------------
+
+function unique(list) {
+  return [...new Set(list)];
+}
+
+// "Color check" -> "color check", but "MQTT" stays "MQTT".
+function lowerFirst(text) {
+  return /^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+}
+
+function sortBy(list, order) {
+  return [...list].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
+function varName(c) {
+  return c.json.instance;
+}
+
+function mainCpp(sel, included) {
+  const sources = included.filter((c) => c.json.role === "source");
+  const analyzers = included.filter((c) => c.json.role === "analyzer");
+  const sinks = included.filter((c) => c.json.role === "sink");
+  const params = paramList(included).map((p) => p.name);
+  const L = [];
+  L.push(`// ${sel.title}`);
+  L.push("//");
+  if (included.length) {
+    L.push("// Built from tutorial components:");
+    const w = Math.max(...included.map((c) => c.json.class.length));
+    for (const c of included) L.push(`//   ${c.json.class.padEnd(w)}  ${c.json.track} track: ${c.json.lesson.title}`);
+    L.push("//");
+  }
+  L.push("// main() builds the app from the outside in: first the app, then the sinks");
+  L.push("// that receive results, then what produces them. When main() ends, for");
+  L.push("// whatever reason, they are taken down in exactly the reverse order.");
+  L.push("");
+  L.push("#include <cstdlib>");
+  L.push("#include <syslog.h>");
+  L.push("");
+  L.push('#include "app.h"');
+  if (analyzers.length) L.push('#include "pipeline.h"');
+  for (const c of included) L.push(`#include "${c.json.files.find((f) => f.endsWith(".h"))}"`);
+  L.push("");
+  L.push(`#define APP_NAME "${sel.appName}"`);
+  L.push("");
+  L.push("int main() try {");
+  L.push("    openlog(APP_NAME, LOG_PID, LOG_USER);");
+  L.push("");
+  if (params.length) {
+    L.push("    App app(APP_NAME, {");
+    for (const p of params) L.push(`                          "${p}",`);
+    L.push("                      });");
+  } else {
+    L.push("    App app(APP_NAME, {});");
+  }
+  if (sinks.length) {
+    L.push("");
+    L.push("    // Sinks: where results go.");
+    for (const c of sinks) {
+      L.push(`    ${c.json.class} ${varName(c)}(app);`);
+      L.push(`    auto ${varName(c)}_registration = app.add_sink(${varName(c)});`);
+    }
+  }
+  if (sources.length) {
+    L.push("");
+    L.push("    // Sources: results made on the main loop.");
+    for (const c of sources) {
+      L.push(`    ${c.json.class} ${varName(c)}(app, "${c.json.instance}");`);
+      L.push(`    auto ${varName(c)}_registration = app.add_source(${varName(c)});`);
+    }
+  }
+  if (analyzers.length) {
+    const f = analyzers[0].json.frames;
+    L.push("");
+    L.push("    // Analyzers: what looks at the video, on the pipeline's thread.");
+    for (const c of analyzers) L.push(`    ${c.json.class} ${varName(c)}(app, "${c.json.instance}");`);
+    L.push(`    FramePipeline video(app, {${f.width}, ${f.height}, ${f.fps}});`);
+    for (const c of analyzers) L.push(`    video.add(${varName(c)});`);
+    L.push("    auto video_registration = app.add_worker(video);");
+    L.push("    video.start();");
+  }
+  L.push("");
+  L.push("    return app.run();");
+  L.push("} catch (const std::exception& e) {");
+  L.push('    syslog(LOG_ERR, "Could not start: %s", e.what());');
+  L.push("    return EXIT_FAILURE;");
+  L.push("}");
+  return L.join("\n") + "\n";
+}
+
+function paramList(included) {
+  const list = [];
+  if (included.some((c) => c.json.role === "analyzer")) list.push(CAMERA_PARAM);
+  for (const c of included) list.push(...c.json.params);
+  return list;
+}
+
+function depsOf(included) {
+  return sortBy(unique(included.flatMap((c) => c.json.deps ?? [])), DEP_ORDER);
+}
+
+function makefile(catalogue, sel, included) {
+  const rt = catalogue.runtime.json;
+  const hasVideo = included.some((c) => c.json.role === "analyzer");
+  const srcs = ["main.cpp", "app.cpp", ...(hasVideo ? ["pipeline.cpp"] : []),
+    ...included.flatMap((c) => c.json.files.filter((f) => f.endsWith(".cpp")))];
+  const pkgs = sortBy(unique([...rt.pkgs, ...(hasVideo ? rt.pipelinePkgs : []), ...included.flatMap((c) => c.json.pkgs)]), PKG_ORDER);
+  const deps = depsOf(included).map((d) => catalogue.deps[d].json);
+  const cxx = ["-std=c++20 -Wall -Wextra -Werror", ...deps.map((d) => d.cxxflags), "$(shell pkg-config --cflags $(PKGS))"];
+  const ld = [...deps.map((d) => d.ldlibs), "$(shell pkg-config --libs $(PKGS))"];
+  return [
+    `PROG = ${sel.appName}`,
+    `SRCS = ${srcs.join(" ")}`,
+    "OBJS = $(SRCS:.cpp=.o)",
+    `PKGS = ${pkgs.join(" ")}`,
+    "",
+    "# C++20, and every warning is an error.",
+    `CXXFLAGS += ${cxx.join(" \\\n\t")}`,
+    `LDLIBS += ${ld.join(" \\\n\t")}`,
+    "",
+    "all: $(PROG)",
+    "",
+    "$(PROG): $(OBJS)",
+    "\t$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)",
+    "",
+    "$(OBJS): *.h",
+    "",
+    "clean:",
+    "\trm -f $(PROG) $(OBJS) *.eap *LICENSE.txt",
+    "",
+  ].join("\n");
+}
+
+function dockerfile(catalogue, sel, included) {
+  const deps = depsOf(included).map((d) => catalogue.deps[d]);
+  const L = [
+    `# ${sel.title}`,
+    "# Build it with ./build.sh in this folder.",
+    "ARG ARCH=aarch64",
+    "ARG SDK_VERSION=12.10.0",
+    "ARG UBUNTU_VERSION=24.04",
+    "",
+    "FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}",
+    "ARG ARCH",
+    "",
+  ];
+  if (deps.some((d) => d.json.needsCmake)) L.push(catalogue.deps.cmake, "");
+  for (const d of deps) L.push(d.dockerfile, "");
+  L.push("# Build the app. The camera shows the package's LICENSE file.");
+  L.push("WORKDIR /opt/app");
+  L.push("COPY app/ ./");
+  if (deps.length) {
+    L.push("# Add the notices of the libraries linked into the app.");
+    L.push("RUN { cat LICENSE; \\");
+    L.push("      printf '\\n\\n==== Third-party software in this package ====\\n\\n'; \\");
+    for (const d of deps) for (const line of d.license.trimEnd().split("\n")) L.push("      " + line);
+    L.push("    } > LICENSE.full && mv LICENSE.full LICENSE");
+  }
+  L.push(
+    "# The manifest has placeholder vendor details. Set your own with",
+    '# VENDOR="Your Company" VENDOR_ID=<your Developer Mode vendorId> ./build.sh',
+    "ARG VENDOR",
+    "ARG VENDOR_ID",
+    'RUN if [ -n "$VENDOR" ]; then \\',
+    "        jq --arg v \"$VENDOR\" '.acapPackageConf.setup.vendor = $v' manifest.json > m.tmp && mv m.tmp manifest.json; \\",
+    "    fi && \\",
+    '    if [ -n "$VENDOR_ID" ]; then \\',
+    "        jq --arg id \"$VENDOR_ID\" '.acapPackageConf.setup.vendorId = $id' manifest.json > m.tmp && mv m.tmp manifest.json; \\",
+    "    fi",
+    "RUN . /opt/axis/acapsdk/environment-setup* && acap-build .",
+    "",
+  );
+  return L.join("\n");
+}
+
+function manifest(catalogue, sel, included, step) {
+  const { compat } = resolve(catalogue, { components: included.map((c) => c.json.id) });
+  const groups = unique(included.flatMap((c) => c.json.resources?.linuxGroups ?? []));
+  const resources = {};
+  if (groups.length) resources.linux = { user: { groups } };
+  if (included.some((c) => c.json.resources?.overlay)) resources.overlay = { enabled: true, required: true };
+  const m = { schemaVersion: "2.0.0" };
+  if (Object.keys(resources).length) m.resources = resources;
+  m.acapPackageConf = {
+    setup: {
+      appName: sel.appName,
+      friendlyName: sel.title,
+      vendor: "Your name",
+      vendorId: "0000000000",
+      vendorUrl: "https://example.com",
+      version: `1.0.${step}`,
+      runMode: "respawn",
+      compatibleOsVersions: [{ min: compat.os.min, max: compat.os.max }],
+    },
+  };
+  const params = paramList(included).map(({ name, default: d, type }) => ({ name, default: d, type }));
+  if (params.length) m.acapPackageConf.configuration = { paramConfig: params };
+  return JSON.stringify(m, null, 2) + "\n";
+}
+
+function filesFor(catalogue, sel, included, step) {
+  const rt = catalogue.runtime;
+  const hasVideo = included.some((c) => c.json.role === "analyzer");
+  const files = {};
+  files["build.sh"] = rt.files["build.sh"];
+  files["Dockerfile"] = dockerfile(catalogue, sel, included);
+  files["app/LICENSE"] = rt.files["LICENSE"];
+  files["app/manifest.json"] = manifest(catalogue, sel, included, step);
+  files["app/Makefile"] = makefile(catalogue, sel, included);
+  files["app/main.cpp"] = mainCpp(sel, included);
+  for (const f of [...rt.json.files, ...(hasVideo ? rt.json.pipelineFiles : [])]) files[`app/${f}`] = rt.files[f];
+  for (const c of included) for (const f of c.json.files) files[`app/${f}`] = c.files[f];
+  return files;
+}
+
+// --- Diffs ---------------------------------------------------------------------------
+
+// The whole new file, each line marked: "+" new, "-" removed, " " unchanged.
+export function lineDiff(before, after) {
+  const a = before ? before.split("\n") : [];
+  const b = after.split("\n");
+  const n = a.length, m = b.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) { out.push(" " + b[j]); i++; j++; }
+    else if (i < n && (j >= m || lcs[i + 1][j] >= lcs[i][j + 1])) out.push("-" + a[i++]);
+    else out.push("+" + b[j++]);
+  }
+  while (out.length && out[out.length - 1] === " ") out.pop();
+  return out.join("\n");
+}
+
+// --- The guide -----------------------------------------------------------------------
+
+function sections(md) {
+  const out = {};
+  let key = null;
+  for (const line of md.split("\n")) {
+    const h = line.match(/^## (.+)$/);
+    if (h) { key = h[1].toLowerCase(); out[key] = []; }
+    else if (key) out[key].push(line);
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].join("\n").trim();
+  return out;
+}
+
+function fill(text, sel) {
+  return text.replaceAll("{{appName}}", sel.appName);
+}
+
+function paramTable(params) {
+  if (!params.length) return "";
+  return ["| Setting | Default | What it does |", "| --- | --- | --- |",
+    ...params.map((p) => `| \`${p.name}\` | ${p.default === "" ? "(empty)" : `\`${p.default}\``} | ${p.help ?? ""} |`)].join("\n");
+}
+
+function guide(catalogue, sel, steps, resolved) {
+  const comps = resolved.ordered;
+  const G = [];
+  G.push(`# Build it: ${sel.title}`);
+  G.push("");
+  G.push(`In this guide you build one ACAP app from ${comps.length === 1 ? "a component" : `${comps.length} components`} of the tutorial tracks, one step at a time. After every step you build the app, install it and see what the new part does, before you add the next one.`);
+  G.push("");
+  G.push("| Component | What it does | From |");
+  G.push("| --- | --- | --- |");
+  for (const c of comps) G.push(`| ${c.json.title} | ${c.json.summary} | [${c.json.lesson.title}](${c.json.lesson.url}) |`);
+  G.push("");
+  G.push("## Before you start");
+  G.push("");
+  G.push("- Do the [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) first: they set up your computer, `build.sh` and `cam.sh`.");
+  G.push("- You don't need to have done the lessons the components come from, but each step links to the lesson that explains its part in detail.");
+  G.push(`- Your camera needs AXIS OS ${resolved.compat.os.min} or later${resolved.compat.soc ? `, and one of these chips: ${resolved.compat.soc.map((s) => s.toUpperCase().replace("ARTPEC", "ARTPEC-")).join(", ")}` : ""}.`);
+  G.push(`- Make a folder for the app, for example \`${sel.appName}\`. Each step tells you which files to add or change in it. If you get stuck, every step's files are in the reference solution.`);
+  G.push("");
+  for (const s of steps) {
+    const part = s.component ? catalogue.components[s.component] : catalogue.runtime;
+    const sec = sections(part.guide);
+    G.push(`## Step ${s.n}: ${s.title}`);
+    G.push("");
+    if (sec["what it does"]) G.push(fill(sec["what it does"], sel), "");
+    const added = Object.keys(s.files).filter((f) => !(s.prev && f in s.prev));
+    const changed = Object.keys(s.files).filter((f) => s.prev && f in s.prev && s.prev[f] !== s.files[f]);
+    G.push("### The files");
+    G.push("");
+    if (added.length) G.push(`New: ${added.map((f) => `\`${f}\``).join(", ")}.`);
+    if (changed.length) G.push(`Changed: ${changed.map((f) => `\`${f}\``).join(", ")}.`);
+    G.push("");
+    if (s.n > 1) {
+      G.push("The changes in `app/main.cpp` (lines with `+` are new):");
+      G.push("");
+      G.push("```diff");
+      G.push(s.diff["app/main.cpp"]);
+      G.push("```");
+      G.push("");
+    }
+    if (s.component) {
+      const c = catalogue.components[s.component].json;
+      const params = s.n === steps.find((x) => x.component && catalogue.components[x.component].json.role === "analyzer")?.n
+        ? [CAMERA_PARAM, ...c.params] : c.params;
+      if (params.length) {
+        G.push("New settings in `app/manifest.json`:");
+        G.push("");
+        G.push(paramTable(params));
+        G.push("");
+      }
+      const deps = (c.deps ?? []).filter((d) => !steps.some((x) => x.n < s.n && x.component && (catalogue.components[x.component].json.deps ?? []).includes(d)));
+      if (deps.length) {
+        G.push(`The \`Dockerfile\` now also builds ${deps.map((d) => catalogue.deps[d].json.title).join(" and ")}, and the \`Makefile\` links ${deps.length === 1 ? "it" : "them"} into the app.`);
+        G.push("");
+      }
+    }
+    if (sec["how it works"]) G.push("### How it works", "", fill(sec["how it works"], sel), "");
+    if (sec["how it connects"]) G.push("### How it connects", "", fill(sec["how it connects"], sel), "");
+    if (sec["try it"]) G.push("### Try it", "", fill(sec["try it"], sel), "");
+  }
+  G.push("## Test it all together");
+  G.push("");
+  const has = (role) => comps.some((c) => c.json.role === role);
+  const ids = comps.map((c) => c.json.id);
+  G.push("With every part in place:");
+  G.push("");
+  if (has("analyzer") || has("source")) G.push("- The log shows the results as they change: `cam.sh logs " + sel.appName + "`.");
+  if (ids.includes("overlay-text")) G.push("- The live view shows a panel with a row for every reading and state.");
+  if (ids.includes("mqtt-publish")) G.push("- `mosquitto_sub -t 'camera1/#' -v` shows the same readings and states arriving at the broker.");
+  G.push("");
+  G.push("Then check that it copes when things go wrong. These are the cases the app's design is for:");
+  G.push("");
+  G.push(`- **Change a setting while it runs**, for example with \`cam.sh set ${sel.appName} ...\`. It applies without a restart.`);
+  if (ids.includes("mqtt-publish")) G.push("- **Stop the broker** for a minute. The app keeps running and the panel keeps updating; when the broker is back, what you missed arrives.");
+  G.push(`- **Stop the app** with \`cam.sh stop ${sel.appName}\`. The log ends with \`Stopped\`${ids.includes("mqtt-publish") ? ", and the broker gets `offline` and the final states first" : ""}.`);
+  G.push("");
+  G.push("## Where to go next");
+  G.push("");
+  G.push("- Read the lessons the components come from, linked above: they explain each part in more depth.");
+  G.push("- Change a component: for example, make the color check report the area's brightness as well, as a new `Observation`. Every sink shows it without changes.");
+  G.push("- Write your own component: copy one of the same role, rename the class, and add it to `main.cpp`, the `Makefile` and the manifest, as in the steps above.");
+  G.push("");
+  return G.join("\n");
+}
+
+// --- Putting it together -----------------------------------------------------------
+
+export function generate(catalogue, selection) {
+  const sel = {
+    appName: selection.appName ?? "my_solution",
+    title: selection.title ?? "My solution",
+    components: selection.components ?? [],
+    soc: selection.soc,
+  };
+  const resolved = resolve(catalogue, sel);
+  if (resolved.problems.length) return { ok: false, problems: resolved.problems, steps: [], guide: "", project: {} };
+
+  const steps = [];
+  let prev = null;
+  const included = [];
+  const plan = [null, ...resolved.ordered];
+  plan.forEach((c, k) => {
+    if (c) included.push(c);
+    const files = filesFor(catalogue, sel, included, k + 1);
+    const diff = {};
+    for (const [f, text] of Object.entries(files)) {
+      if (!prev || prev[f] !== text) diff[f] = lineDiff(prev?.[f] ?? "", text);
+    }
+    steps.push({
+      n: k + 1,
+      title: c ? `add ${lowerFirst(c.json.title)}` : "the app skeleton",
+      component: c?.json.id ?? null,
+      files,
+      prev,
+      diff,
+    });
+    prev = files;
+  });
+  const text = guide(catalogue, sel, steps, resolved);
+  for (const s of steps) delete s.prev;
+  return { ok: true, problems: [], steps, guide: text, project: steps[steps.length - 1].files, compat: resolved.compat };
+}

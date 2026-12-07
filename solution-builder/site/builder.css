@@ -1,0 +1,125 @@
+/* The solution builder page */
+.builder {
+  padding-bottom: 3rem;
+}
+.builder .ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.builder .ideas span {
+  color: var(--muted);
+}
+.builder .idea,
+.builder .step-files {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.builder .idea:hover,
+.builder .step-files:hover {
+  border-color: var(--accent);
+}
+.builder .picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+.builder fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0.75rem 1rem 1rem;
+  margin: 0;
+}
+.builder legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+.builder fieldset ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.builder fieldset li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.builder fieldset li:last-child {
+  border-bottom: 0;
+}
+.builder fieldset label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.builder fieldset label strong {
+  color: var(--text);
+}
+.builder fieldset input {
+  margin-top: 0.3rem;
+}
+.builder .track {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.builder li.unsupported label {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.builder li.unsupported em {
+  color: var(--amber);
+  font-style: normal;
+}
+.builder .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 1rem 0 2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.builder .options select,
+.builder .options input {
+  font: inherit;
+  margin-left: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.builder .options input:invalid {
+  border-color: var(--amber);
+}
+.builder .hint {
+  color: var(--muted);
+}
+.builder .downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.builder .step-files {
+  margin: -0.4rem 0 1rem;
+}
+.builder .code .add {
+  color: #22c55e;
+}
+.builder .code .del {
+  color: #ef4444;
+  text-decoration: line-through;
+}

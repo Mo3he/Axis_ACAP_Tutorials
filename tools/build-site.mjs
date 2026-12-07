@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
+import { loadCatalogue } from "../solution-builder/generator/catalogue.mjs";
 
 // A short hash of a file's content, added to its URL (?v=...). A changed
 // image, stylesheet or script gets a new URL, so browsers never show a stale
@@ -495,15 +496,62 @@ ${cards}
       </ol>
     </section>
     ${tracks ? `<section class="path" id="tracks"><h2>${esc(config.tracksHeading || "Then pick a track")}</h2><ul class="track-cards">${tracks}</ul></section>` : ""}
+    ${config.builder ? `<section class="path" id="builder"><h2>${esc(config.builder.heading)}</h2><p>${esc(config.builder.text)}</p><p><a class="btn btn-primary" href="builder/">${esc(config.builder.button)}</a></p></section>` : ""}
   </main>`;
   fs.writeFileSync(
     path.join(OUT, "index.html"),
     page({ title: config.title, description: config.description, depth: 0, canonical: `${SITE}/${repoName}/`, body: landing }),
   );
 
-  const count = lessons.length + 1;
+  buildBuilder();
+  const count = lessons.length + 2;
   checkLinks();
   console.log(`Built ${count} pages into docs/`);
+}
+
+// The solution builder: a page where readers combine components from the
+// tracks into one app, and get a step-by-step guide to build it themselves.
+// The page runs solution-builder/generator/generate.mjs in the browser, on a
+// catalogue made here from solution-builder/.
+function buildBuilder() {
+  if (!config.builder) return;
+  const sb = path.join(ROOT, "solution-builder");
+  const catalogue = loadCatalogue(sb);
+  const dir = path.join(OUT, "builder");
+  fs.mkdirSync(dir, { recursive: true });
+  const catalogueFile = `catalogue-${catalogue.version}.json`;
+  fs.writeFileSync(path.join(dir, catalogueFile), JSON.stringify(catalogue));
+  const scripts = {
+    "generate.mjs": path.join(sb, "generator/generate.mjs"),
+    "zip.mjs": path.join(sb, "site/zip.mjs"),
+    "builder.mjs": path.join(sb, "site/builder.mjs"),
+    "builder.css": path.join(sb, "site/builder.css"),
+    "marked.esm.js": path.join(ROOT, "node_modules/marked/lib/marked.esm.js"),
+  };
+  for (const [name, from] of Object.entries(scripts)) fs.copyFileSync(from, path.join(dir, name));
+  const body = `  <header class="lesson-hero">
+    <div class="kicker"><span class="k">${esc(config.shortTitle)} &middot; Solution builder</span></div>
+    <h1>${esc(config.builder.heading)}</h1>
+    <p>${esc(config.builder.intro)}</p>
+  </header>
+  </div></div>
+  <link rel="stylesheet" href="builder.css?v=${versionOf(scripts["builder.css"])}">
+  <main class="wrap builder" id="builder" data-catalogue="${catalogueFile}">
+    <section id="pick"><p class="hint">Loading the components&hellip;</p></section>
+    <section id="result"></section>
+    <noscript><p>The solution builder needs JavaScript.</p></noscript>
+  </main>
+  <script type="module" src="builder.mjs?v=${versionOf(scripts["builder.mjs"])}"></script>`;
+  fs.writeFileSync(
+    path.join(dir, "index.html"),
+    page({
+      title: `${config.builder.heading} | ${config.shortTitle}`,
+      description: config.builder.text,
+      depth: 1,
+      canonical: `${SITE}/${repoName}/builder/`,
+      body,
+    }),
+  );
 }
 
 // Fail the build when a link points at a page or #anchor that doesn't exist.

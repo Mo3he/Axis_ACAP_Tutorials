@@ -1,0 +1,23 @@
+{
+  "id": "overlay-text",
+  "title": "Text panel on the video",
+  "summary": "Shows every reading and state as a small table on the video.",
+  "track": "Overlays",
+  "lesson": { "title": "Overlays 2: live values", "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/" },
+  "role": "sink",
+  "class": "OverlayText",
+  "instance": "overlay",
+  "files": ["overlay_text.h", "overlay_text.cpp"],
+  "consumes": ["observations", "states"],
+  "params": [
+    { "name": "Overlay_Title", "default": "Camera", "type": "string", "help": "the panel's title" },
+    { "name": "Overlay_Position", "default": "bottomLeft", "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right", "help": "the corner the panel sits in" },
+    { "name": "Overlay_TextColor", "default": "#ffffff", "type": "string", "help": "text color as #rrggbb" },
+    { "name": "Overlay_BackgroundOpacity", "default": "60", "type": "int:min=0;max=100", "help": "how solid the background is, in percent" }
+  ],
+  "resources": { "overlay": true },
+  "pkgs": ["axoverlay2", "cairo", "vdostream"],
+  "deps": [],
+  "compat": { "os": { "min": "12.10.68", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9"] },
+  "unsupportedReason": { "cv25": "Axoverlay 2 doesn't run on Ambarella chips", "cv75": "Axoverlay 2 doesn't run on Ambarella chips" }
+}

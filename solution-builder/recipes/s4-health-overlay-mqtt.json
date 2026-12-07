@@ -1,0 +1,1 @@
+{ "appName": "health_overlay_mqtt", "title": "Camera health on the video and over MQTT", "components": ["sys-readings", "overlay-text", "mqtt-publish"] }

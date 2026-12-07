@@ -1,0 +1,26 @@
+{
+  "id": "sys-readings",
+  "title": "Camera health",
+  "summary": "Reads the chip temperature, processor load and memory in use.",
+  "track": "Overlays",
+  "lesson": { "title": "Overlays 2: live values", "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/" },
+  "role": "source",
+  "class": "SysReadings",
+  "instance": "health",
+  "files": ["sys_readings.h", "sys_readings.cpp"],
+  "produces": {
+    "observations": [
+      { "name": "temperature", "label": "Temperature", "type": "number", "unit": "°C" },
+      { "name": "cpu_load", "label": "CPU load", "type": "number" },
+      { "name": "memory", "label": "Memory", "type": "number", "unit": "%" }
+    ],
+    "states": []
+  },
+  "params": [
+    { "name": "Sys_IntervalSeconds", "default": "5", "type": "int:min=1;max=3600", "help": "how often to read, in seconds" }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

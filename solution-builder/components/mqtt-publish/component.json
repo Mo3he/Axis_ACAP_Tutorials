@@ -1,0 +1,23 @@
+{
+  "id": "mqtt-publish",
+  "title": "MQTT",
+  "summary": "Sends every reading and state to an MQTT broker.",
+  "track": "IoT",
+  "lesson": { "title": "IoT 2: your own MQTT client", "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/02-mqtt-client/" },
+  "role": "sink",
+  "class": "MqttPublish",
+  "instance": "mqtt",
+  "files": ["mqtt_publish.h", "mqtt_publish.cpp"],
+  "consumes": ["observations", "states"],
+  "params": [
+    { "name": "Mqtt_BrokerHost", "default": "", "type": "string", "help": "the broker's address; empty: don't connect" },
+    { "name": "Mqtt_BrokerPort", "default": "1883", "type": "int:min=1;max=65535", "help": "the broker's port" },
+    { "name": "Mqtt_Username", "default": "", "type": "string", "help": "login, if the broker needs one" },
+    { "name": "Mqtt_Password", "default": "", "type": "password", "help": "password for that login" },
+    { "name": "Mqtt_TopicPrefix", "default": "camera1", "type": "string", "help": "the start of every topic" }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": ["paho"],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

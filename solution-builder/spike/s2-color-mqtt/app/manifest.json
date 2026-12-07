@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": [
+          "video"
+        ]
+      }
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "sol_color_mqtt",
+      "friendlyName": "Color check with MQTT",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "0.1.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Video_Camera",
+          "default": "1",
+          "type": "int:min=1;max=8"
+        },
+        {
+          "name": "Color_Area",
+          "default": "40,40,20,20",
+          "type": "string"
+        },
+        {
+          "name": "Color_Color",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Color_Tolerance",
+          "default": "30",
+          "type": "int:min=1;max=255"
+        },
+        {
+          "name": "Mqtt_BrokerHost",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_BrokerPort",
+          "default": "1883",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Mqtt_Username",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_Password",
+          "default": "",
+          "type": "password"
+        },
+        {
+          "name": "Mqtt_TopicPrefix",
+          "default": "camera1",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

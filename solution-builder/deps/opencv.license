@@ -1,0 +1,6 @@
+printf 'OpenCV %s, modules core and imgproc, linked into the app.\n' "$OPENCV_VERSION"; \
+printf 'Source: https://github.com/opencv/opencv/tree/%s\n' "$OPENCV_VERSION"; \
+printf 'License: Apache License 2.0, below.\n\n'; \
+cat "/opt/build/opencv-${OPENCV_VERSION}/COPYRIGHT"; echo; cat "/opt/build/opencv-${OPENCV_VERSION}/LICENSE"; \
+printf '\n\n---- zlib, bundled with OpenCV and linked into the app ----\n\n'; \
+cat "/opt/build/opencv-${OPENCV_VERSION}/3rdparty/zlib/LICENSE"; \
