@@ -38,6 +38,9 @@ void MqttPublish::on_settings(const Settings& settings) {
     if (client_ && config == config_) {
         return;
     }
+    // A clean disconnect doesn't trigger the will: say "offline" under the
+    // old prefix first, or it would stay "online" there for good.
+    say_offline(Clock::now() + std::chrono::seconds(1));
     disconnect(1000);
     config_ = config;
     sent_.clear();
@@ -154,15 +157,19 @@ void MqttPublish::on_message(const Message& message) {
 
 // Say "offline" ourselves (a clean disconnect doesn't trigger the will), and
 // wait, up to the deadline, until the broker has it.
-void MqttPublish::finish(Clock::time_point deadline) {
-    if (!client_) {
+void MqttPublish::say_offline(Clock::time_point deadline) {
+    if (!client_ || !MQTTAsync_isConnected(client_)) {
         return;
     }
     MQTTAsync_token token = publish(status_topic_, "offline", true);
     auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now());
-    if (token && left.count() > 0 && MQTTAsync_isConnected(client_)) {
+    if (token && left.count() > 0) {
         MQTTAsync_waitForCompletion(client_, token, left.count());
     }
+}
+
+void MqttPublish::finish(Clock::time_point deadline) {
+    say_offline(deadline);
     disconnect(500);
 }
 

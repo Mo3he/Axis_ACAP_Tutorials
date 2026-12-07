@@ -34,3 +34,15 @@ def test_mqtt_offline_on_stop(broker, mqtt, device):
     finally:
         device.app_control("start", APP)
     wait_until(lambda: device.app_status(APP) == "Running", 60, what="running again")
+
+
+# claim MQTT-PREFIX: A new Mqtt_TopicPrefix leaves "offline" under the old prefix and "online" under the new one
+@pytest.mark.claim("MQTT-PREFIX")
+def test_mqtt_new_prefix_moves_the_status(broker, params, mqtt, device):
+    wait_until(lambda: ("online", False) in on(mqtt, f"{broker}/status"), 15, what="online")
+    start = len(mqtt.received())
+    new = broker + "b"
+    mqtt.subscribe(f"{new}/#")
+    params.set(Mqtt_TopicPrefix=new)
+    wait_until(lambda: ("offline", False) in on(mqtt, f"{broker}/status", start), 20, what="old prefix offline")
+    wait_until(lambda: ("online", False) in on(mqtt, f"{new}/status", start), 20, what="new prefix online")

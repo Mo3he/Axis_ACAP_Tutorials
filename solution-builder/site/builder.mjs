@@ -34,14 +34,21 @@ function readHash() {
   };
 }
 
-function writeHash(state) {
+function stateQuery(state) {
   const p = new URLSearchParams();
   if (state.components.length) p.set("c", state.components.join(","));
   if (state.soc) p.set("soc", state.soc);
   if (state.appName) p.set("name", state.appName);
   p.set("v", catalogue.version);
-  history.replaceState(null, "", "#" + p.toString());
+  return p.toString();
 }
+
+function writeHash(state) {
+  history.replaceState(null, "", "#" + stateQuery(state));
+}
+
+// The section a shared link points at (#...&s=step-2-add-color-check).
+const wantedSection = new URLSearchParams(location.hash.slice(1)).get("s");
 
 let state = readHash();
 
@@ -59,6 +66,14 @@ marked.use({
     link({ href, tokens }) {
       const external = /^https?:/.test(href) && !href.startsWith("https://axis.mohome.net");
       return `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${this.parser.parseInline(tokens)}</a>`;
+    },
+    blockquote({ tokens }) {
+      const body = this.parser.parse(tokens);
+      const alert = body.match(/^<p>\[!(NOTE|TIP|WARNING|IMPORTANT)\]\s*/);
+      if (!alert) return `<blockquote>${body}</blockquote>\n`;
+      const kind = alert[1].toLowerCase();
+      const title = { note: "Note", tip: "Tip", warning: "Warning", important: "Important" }[kind];
+      return `<div class="callout ${kind}"><strong>${title}</strong>${body.replace(alert[0], "<p>")}</div>\n`;
     },
     code({ text, lang }) {
       const label = lang ? `<span class="lang">${esc(lang)}</span>` : "";
@@ -164,6 +179,16 @@ function render() {
     button.addEventListener("click", () => download(`${appName}-step-${step.n}.zip`, filesOf(appName, step.files)));
     h2.after(button);
   });
+  // Section links keep the selection in the address, so they can be shared.
+  out.querySelectorAll("a.anchor").forEach((a) => {
+    const id = a.getAttribute("href").slice(1);
+    a.href = `#${stateQuery(state)}&s=${encodeURIComponent(id)}`;
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+      document.getElementById(id)?.scrollIntoView();
+    });
+  });
   document.getElementById("getFinal").addEventListener("click", () => download(`${appName}.zip`, filesOf(appName, result.project)));
   document.getElementById("getSteps").addEventListener("click", () =>
     download(`${appName}-steps.zip`, [
@@ -203,3 +228,4 @@ root.addEventListener("click", (e) => {
 });
 
 render();
+if (wantedSection) document.getElementById(wantedSection)?.scrollIntoView();

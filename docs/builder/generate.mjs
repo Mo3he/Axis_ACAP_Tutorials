@@ -98,7 +98,7 @@ function mainCpp(sel, included) {
   if (included.length) {
     L.push("// Built from tutorial components:");
     const w = Math.max(...included.map((c) => c.json.class.length));
-    for (const c of included) L.push(`//   ${c.json.class.padEnd(w)}  ${c.json.track} track: ${c.json.lesson.title}`);
+    for (const c of included) L.push(`//   ${c.json.class.padEnd(w)}  ${c.json.track} track, ${c.json.lesson.title}`);
     L.push("//");
   }
   L.push("// main() builds the app from the outside in: first the app, then the sinks");
@@ -339,8 +339,18 @@ function guide(catalogue, sel, steps, resolved) {
   G.push("");
   G.push("| Component | What it does | From |");
   G.push("| --- | --- | --- |");
-  for (const c of comps) G.push(`| ${c.json.title} | ${c.json.summary} | [${c.json.lesson.title}](${c.json.lesson.url}) |`);
+  for (const c of comps) G.push(`| ${c.json.title} | ${c.json.summary} | ${c.json.track} track: [${c.json.lesson.title}](${c.json.lesson.url}) |`);
   G.push("");
+  // The no-code path: when the lesson apps already send camera events and
+  // the only output is MQTT, the camera's own MQTT client can do the job.
+  const producers = comps.filter((c) => c.json.role !== "sink");
+  const sinks = comps.filter((c) => c.json.role === "sink");
+  if (producers.length && producers.every((c) => c.json.lessonEvent) && sinks.length === 1 && sinks[0].json.id === "mqtt-publish") {
+    const events = producers.map((c) => `\`${c.json.lessonEvent.app}\` sends a "${c.json.lessonEvent.event}" camera event`).join(", and ");
+    G.push("> [!TIP]");
+    G.push(`> **You may not need to build this.** The lesson's own app does part of it already: ${events}. The camera's built-in MQTT client can publish camera events to a broker, with no app of yours (IoT track, [Events over MQTT](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/01-events-mqtt/)). Build it yourself to learn how the parts fit together, or when you need what the camera can't do alone: your own topics and payloads, readings as well as states, or settings in one place.`);
+    G.push("");
+  }
   G.push("## Before you start");
   G.push("");
   G.push("- Do the [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) first: they set up your computer, `build.sh` and `cam.sh`.");

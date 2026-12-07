@@ -519,6 +519,9 @@ function buildBuilder() {
   const catalogue = loadCatalogue(sb);
   const dir = path.join(OUT, "builder");
   fs.mkdirSync(dir, { recursive: true });
+  // The catalogue's name follows its content: a changed component gets a new
+  // file, and a shared link (#...&v=) names the catalogue it was made with.
+  catalogue.version = crypto.createHash("sha256").update(JSON.stringify(catalogue)).digest("hex").slice(0, 10);
   const catalogueFile = `catalogue-${catalogue.version}.json`;
   fs.writeFileSync(path.join(dir, catalogueFile), JSON.stringify(catalogue));
   const scripts = {
@@ -529,6 +532,14 @@ function buildBuilder() {
     "marked.esm.js": path.join(ROOT, "node_modules/marked/lib/marked.esm.js"),
   };
   for (const [name, from] of Object.entries(scripts)) fs.copyFileSync(from, path.join(dir, name));
+  // builder.mjs imports the others: give each import its content version too.
+  const builderJs = path.join(dir, "builder.mjs");
+  let source = fs.readFileSync(builderJs, "utf8");
+  for (const name of ["generate.mjs", "zip.mjs", "marked.esm.js"]) {
+    source = source.replace(`from "./${name}"`, `from "./${name}?v=${versionOf(scripts[name])}"`);
+  }
+  fs.writeFileSync(builderJs, source);
+  scripts["builder.mjs"] = builderJs;
   const body = `  <header class="lesson-hero">
     <div class="kicker"><span class="k">${esc(config.shortTitle)} &middot; Solution builder</span></div>
     <h1>${esc(config.builder.heading)}</h1>

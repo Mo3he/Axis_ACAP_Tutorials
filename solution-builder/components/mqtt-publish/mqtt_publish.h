@@ -43,6 +43,7 @@ private:
     };
 
     void connect();
+    void say_offline(Clock::time_point deadline);
     void disconnect(int timeout_ms);
     MQTTAsync_token publish(const std::string& topic, const std::string& payload, bool retained);
 

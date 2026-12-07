@@ -3,26 +3,89 @@
   "title": "Color check",
   "summary": "Checks whether an area of the picture has a chosen color.",
   "track": "OpenCV",
-  "lesson": { "title": "OpenCV 2: check a color", "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/02-color/" },
+  "lesson": {
+    "title": "Check a color (lesson 2)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/02-color/"
+  },
   "role": "analyzer",
   "class": "ColorMatch",
   "instance": "color",
-  "files": ["color_match.h", "color_match.cpp"],
-  "frames": { "width": 640, "height": 360, "fps": 5 },
+  "files": [
+    "color_match.h",
+    "color_match.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
   "produces": {
     "observations": [
-      { "name": "seen_color", "label": "Seen color", "type": "string" },
-      { "name": "difference", "label": "Difference", "type": "number" }
+      {
+        "name": "seen_color",
+        "label": "Seen color",
+        "type": "string"
+      },
+      {
+        "name": "difference",
+        "label": "Difference",
+        "type": "number"
+      }
     ],
-    "states": [{ "name": "match", "label": "Color matches", "data": ["seen_color"] }]
+    "states": [
+      {
+        "name": "match",
+        "label": "Color matches",
+        "data": [
+          "seen_color"
+        ]
+      }
+    ]
   },
   "params": [
-    { "name": "Color_Area", "default": "40,40,20,20", "type": "string", "help": "left,top,width,height of the area, in percent of the picture" },
-    { "name": "Color_Color", "default": "", "type": "string", "help": "the target color as #rrggbb; empty: learn the area's color now" },
-    { "name": "Color_Tolerance", "default": "30", "type": "int:min=1;max=255", "help": "how far red, green and blue may be from the target" }
+    {
+      "name": "Color_Area",
+      "default": "40,40,20,20",
+      "type": "string",
+      "help": "left,top,width,height of the area, in percent of the picture"
+    },
+    {
+      "name": "Color_Color",
+      "default": "",
+      "type": "string",
+      "help": "the target color as #rrggbb; empty: learn the area's color now"
+    },
+    {
+      "name": "Color_Tolerance",
+      "default": "30",
+      "type": "int:min=1;max=255",
+      "help": "how far red, green and blue may be from the target"
+    }
   ],
-  "resources": { "linuxGroups": ["video"] },
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
   "pkgs": [],
-  "deps": ["opencv"],
-  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+  "deps": [
+    "opencv"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "lessonEvent": {
+    "app": "ocv_color",
+    "event": "Color matches"
+  }
 }
