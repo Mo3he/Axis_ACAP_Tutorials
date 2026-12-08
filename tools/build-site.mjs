@@ -308,7 +308,7 @@ function crumbFor(depth) {
   return isHub ? [`${SITE}/#learn`, "All projects"] : [`${SITE}/${config.hub.repo.split("/")[1]}/`, "All tutorials"];
 }
 
-function page({ title, description, depth, body, canonical, hue = config.hue }) {
+function page({ title, description, depth, body, canonical, hue = config.hue, image = "https://axis.mohome.net/og-learn-acap" }) {
   const up = depth ? "../" : "";
   return `<!DOCTYPE html>
 <html lang="en"${hue ? ` style="--hue:${Number(hue)}"` : ""}>
@@ -322,7 +322,7 @@ function page({ title, description, depth, body, canonical, hue = config.hue }) 
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image" content="${image}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="627">
@@ -557,6 +557,7 @@ function buildBuilder() {
     path.join(dir, "index.html"),
     page({
       hue: config.builder.hue ?? config.hue,
+      image: config.builder.image,
       title: `${config.builder.heading} | ${config.shortTitle}`,
       description: config.builder.text,
       depth: 1,
