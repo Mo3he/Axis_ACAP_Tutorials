@@ -530,11 +530,36 @@ td code {
 .track-cards a {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 70%), var(--surface);
 }
-/* A track card in the track's own color. */
-.track-cards li[style] {
+/* The builder section on the landing page: the rainbow of all the tracks. */
+.landing #builder h2::before {
+  background: linear-gradient(180deg, hsl(35 85% 55%), hsl(145 65% 50%), hsl(212 80% 58%), hsl(262 70% 62%), hsl(325 70% 60%));
+}
+.landing #builder {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(120deg, hsl(35 85% 55% / 0.08), hsl(145 65% 50% / 0.08), hsl(212 80% 58% / 0.08),
+      hsl(262 70% 62% / 0.08), hsl(325 70% 60% / 0.08)), var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.landing #builder::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, hsl(35 85% 55%), hsl(145 65% 50%), hsl(185 70% 48%), hsl(212 80% 58%),
+      hsl(262 70% 62%), hsl(325 70% 60%));
+}
+
+/* A part of a page in its own color: a track card, the builder section. */
+.track-cards li[style],
+.path[style] {
   --c: hsl(var(--hue) 69% 58%);
 }
-[data-theme="light"] .track-cards li[style] {
+[data-theme="light"] .track-cards li[style],
+[data-theme="light"] .path[style] {
   --c: hsl(var(--hue) 76% 29%);
 }
 .lesson-cards a:hover,

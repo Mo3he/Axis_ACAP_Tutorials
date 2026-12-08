@@ -308,10 +308,10 @@ function crumbFor(depth) {
   return isHub ? [`${SITE}/#learn`, "All projects"] : [`${SITE}/${config.hub.repo.split("/")[1]}/`, "All tutorials"];
 }
 
-function page({ title, description, depth, body, canonical }) {
+function page({ title, description, depth, body, canonical, hue = config.hue }) {
   const up = depth ? "../" : "";
   return `<!DOCTYPE html>
-<html lang="en"${config.hue ? ` style="--hue:${Number(config.hue)}"` : ""}>
+<html lang="en"${hue ? ` style="--hue:${Number(hue)}"` : ""}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -496,7 +496,7 @@ ${cards}
       </ol>
     </section>
     ${tracks ? `<section class="path" id="tracks"><h2>${esc(config.tracksHeading || "Then pick a track")}</h2><ul class="track-cards">${tracks}</ul></section>` : ""}
-    ${config.builder ? `<section class="path" id="builder"><h2>${esc(config.builder.heading)}</h2><p>${esc(config.builder.text)}</p><p><a class="btn btn-primary" href="builder/">${esc(config.builder.button)}</a></p></section>` : ""}
+    ${config.builder ? `<section class="path" id="builder"${config.builder.hue ? ` style="--hue:${Number(config.builder.hue)}"` : ""}><h2>${esc(config.builder.heading)}</h2><p>${esc(config.builder.text)}</p><p><a class="btn btn-primary" href="builder/">${esc(config.builder.button)}</a></p></section>` : ""}
   </main>`;
   fs.writeFileSync(
     path.join(OUT, "index.html"),
@@ -556,6 +556,7 @@ function buildBuilder() {
   fs.writeFileSync(
     path.join(dir, "index.html"),
     page({
+      hue: config.builder.hue ?? config.hue,
       title: `${config.builder.heading} | ${config.shortTitle}`,
       description: config.builder.text,
       depth: 1,

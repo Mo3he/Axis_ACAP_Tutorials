@@ -108,6 +108,7 @@
     "heading": "Build your own solution",
     "text": "Combine parts from the tracks, such as a color check, a panel on the video and MQTT, into one app. You get a guide that has you build it step by step, and test each part as you add it.",
     "intro": "Pick the parts you want. The guide below has you build the app yourself, one part at a time: build, install and test after every step, and see how the parts work together. Each step's files are there if you get stuck.",
-    "button": "Open the solution builder"
+    "button": "Open the solution builder",
+    "hue": 12
   }
 }
