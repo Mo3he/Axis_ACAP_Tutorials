@@ -37,6 +37,12 @@
       "lessons": "5 lessons"
     },
     {
+      "title": "Inputs and outputs",
+      "summary": "Read buttons and sensors on the camera's inputs, and switch relays and lights on its outputs.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_IO/",
+      "lessons": "3 lessons"
+    },
+    {
       "title": "Scene metadata",
       "summary": "Use what the camera's own analytics see: objects, their class and position, from the Device Data Hub, without running a model yourself.",
       "status": "soon"
@@ -62,13 +68,8 @@
       "status": "soon"
     },
     {
-      "title": "Industrial: OPC UA and Modbus",
-      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus.",
-      "status": "soon"
-    },
-    {
-      "title": "Inputs, outputs and serial",
-      "summary": "Read buttons and sensors on the camera's inputs, switch relays on its outputs, and talk to RS-485 devices over the serial port.",
+      "title": "Industrial: OPC UA, Modbus and serial",
+      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus, and talk to RS-485 devices over the serial port.",
       "status": "soon"
     },
     {
@@ -96,5 +97,11 @@
       "summary": "Turn an app into a product: versions, signing it with Axis, license keys, updates, and sharing it with others.",
       "status": "soon"
     }
-  ]
+  ],
+  "builder": {
+    "heading": "Build your own solution",
+    "text": "Combine parts from the tracks, such as a color check, a panel on the video and MQTT, into one app. You get a guide that has you build it step by step, and test each part as you add it.",
+    "intro": "Pick the parts you want. The guide below has you build the app yourself, one part at a time: build, install and test after every step, and see how the parts work together. Each step's files are there if you get stuck.",
+    "button": "Open the solution builder"
+  }
 }

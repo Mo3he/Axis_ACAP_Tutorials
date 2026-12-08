@@ -1,0 +1,1 @@
+{"appName": "color_events", "title": "Color check with camera events", "components": ["opencv-color", "camera-events", "log-results", "settings-page"]}

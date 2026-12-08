@@ -1,0 +1,79 @@
+{
+  "id": "cv-detect",
+  "title": "Object detector",
+  "summary": "Finds people, cars, dogs and 70 more kinds of everyday things, and where they are, with a neural network on the camera's AI accelerator.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Detect objects (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/"
+  },
+  "role": "analyzer",
+  "class": "ObjectDetector",
+  "instance": "detect",
+  "files": [
+    "object_detector.h",
+    "object_detector.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "count",
+        "label": "Objects found",
+        "type": "number"
+      }
+    ],
+    "detections": [
+      {
+        "name": "objects",
+        "label": "Objects"
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Detect_MinConfidence",
+      "default": "50",
+      "type": "int:min=1;max=99",
+      "help": "how sure, in percent, the model must be to report an object"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ],
+    "deepLearningProcessor": true
+  },
+  "pkgs": [
+    "liblarod"
+  ],
+  "deps": [],
+  "dockerfile": "detect.dockerfile.part",
+  "license": "detect.license",
+  "packageFiles": [
+    "model/detect.tflite",
+    "model/detect-labels.txt"
+  ],
+  "excludes": [
+    "cv-classify",
+    "cv-custom"
+  ],
+  "compat": {
+    "os": {
+      "min": "12.10.68",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "readyLog": "\\]: Model loaded in \\d+ ms"
+}

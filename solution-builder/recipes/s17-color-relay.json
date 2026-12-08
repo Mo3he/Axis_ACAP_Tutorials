@@ -1,0 +1,1 @@
+{"appName": "color_relay", "title": "Color check drives a relay", "components": ["opencv-color", "io-output", "log-results", "settings-page"]}

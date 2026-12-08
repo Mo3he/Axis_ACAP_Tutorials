@@ -1,0 +1,1 @@
+{"appName": "hardhat_check", "title": "Hard hat check with camera events", "components": ["cv-custom", "count-and-hold", "camera-events", "log-results", "settings-page"], "defaults": {"Count_Object": "no-hardhat"}}

@@ -1,0 +1,95 @@
+{
+  "id": "cv-classify",
+  "title": "Image classifier",
+  "summary": "Names what the camera sees with a neural network on the camera's AI accelerator, and says when a chosen thing is in view.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Classify what the camera sees (lesson 2)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/"
+  },
+  "role": "analyzer",
+  "class": "Classifier",
+  "instance": "classify",
+  "files": [
+    "classifier.h",
+    "classifier.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "top",
+        "label": "Top class",
+        "type": "string"
+      },
+      {
+        "name": "score",
+        "label": "Top score",
+        "type": "number",
+        "unit": "%"
+      }
+    ],
+    "states": [
+      {
+        "name": "seen",
+        "label": "Watched thing seen",
+        "data": [
+          "watch",
+          "score"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Classify_Watch",
+      "default": "",
+      "type": "string",
+      "help": "a kind of thing to watch for, as in the model's labels, such as \"coffee mug\"; empty: none"
+    },
+    {
+      "name": "Classify_MinConfidence",
+      "default": "50",
+      "type": "int:min=1;max=99",
+      "help": "how sure, in percent, the model must be that it's the watched thing"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ],
+    "deepLearningProcessor": true
+  },
+  "pkgs": [
+    "liblarod"
+  ],
+  "deps": [],
+  "dockerfile": "classify.dockerfile.part",
+  "license": "classify.license",
+  "packageFiles": [
+    "model/classify.tflite",
+    "model/classify-labels.txt"
+  ],
+  "excludes": [
+    "cv-detect",
+    "cv-custom"
+  ],
+  "compat": {
+    "os": {
+      "min": "12.10.68",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "readyLog": "\\]: Model loaded in \\d+ ms"
+}

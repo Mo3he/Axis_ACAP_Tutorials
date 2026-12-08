@@ -1,0 +1,1 @@
+{"appName": "temp_alarm", "title": "Temperature alarm with MQTT commands", "components": ["sys-readings", "threshold", "camera-events", "mqtt-publish", "mqtt-commands", "settings-page"]}

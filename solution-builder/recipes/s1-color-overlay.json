@@ -1,0 +1,1 @@
+{"appName": "color_overlay", "title": "Color check on the video", "components": ["opencv-color", "overlay-text", "settings-page"]}

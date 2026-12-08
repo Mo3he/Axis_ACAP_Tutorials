@@ -1,0 +1,1 @@
+{"appName": "color_mqtt", "title": "Color check over MQTT", "components": ["opencv-color", "mqtt-publish", "settings-page"]}

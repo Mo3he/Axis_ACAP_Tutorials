@@ -1,0 +1,1 @@
+{"appName": "health_ha", "title": "Camera health in Home Assistant", "components": ["sys-readings", "mqtt-publish", "home-assistant", "overlay-text", "settings-page"]}

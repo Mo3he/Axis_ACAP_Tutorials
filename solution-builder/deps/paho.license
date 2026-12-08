@@ -1,0 +1,4 @@
+printf '\n\n---- Eclipse Paho MQTT C %s, linked into the app ----\n' "$PAHO_VERSION"; \
+printf 'Source: https://github.com/eclipse-paho/paho.mqtt.c/tree/v%s\n' "$PAHO_VERSION"; \
+printf 'License: Eclipse Distribution License 1.0, below.\n\n'; \
+cat "/opt/build/paho.mqtt.c-${PAHO_VERSION}/NOTICE"; echo; cat "/opt/build/paho.mqtt.c-${PAHO_VERSION}/edl-v10"; \

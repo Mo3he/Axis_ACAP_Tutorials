@@ -1,0 +1,81 @@
+{
+  "id": "opencv-measure",
+  "title": "Picture measurements",
+  "summary": "Measures the picture's brightness, the color in its middle and its edges, and says when it's dark.",
+  "track": "OpenCV",
+  "lesson": {
+    "title": "Add OpenCV (lesson 1)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/01-opencv/"
+  },
+  "role": "analyzer",
+  "class": "PictureMeasure",
+  "instance": "picture",
+  "files": [
+    "picture_measure.h",
+    "picture_measure.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "brightness",
+        "label": "Brightness",
+        "type": "number"
+      },
+      {
+        "name": "center_color",
+        "label": "Center color",
+        "type": "string"
+      },
+      {
+        "name": "edges",
+        "label": "Edges",
+        "type": "number",
+        "unit": "%"
+      }
+    ],
+    "states": [
+      {
+        "name": "dark",
+        "label": "Picture is dark",
+        "data": [
+          "brightness"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Measure_DarkBelow",
+      "default": "40",
+      "type": "int:min=0;max=255",
+      "help": "the \"dark\" state is on while the brightness (0 to 255) is below this"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [],
+  "deps": [
+    "opencv"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  }
+}

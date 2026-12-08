@@ -1,0 +1,1 @@
+{"appName": "gauge_trend", "title": "Gauge trend on the video with an alarm level", "components": ["opencv-gauge", "threshold", "overlay-graphics", "log-results", "settings-page"]}

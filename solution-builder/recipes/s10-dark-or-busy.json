@@ -1,0 +1,1 @@
+{"appName": "dark_or_busy", "title": "Dark or busy scene", "components": ["cv-motion", "camera-events", "log-results", "settings-page"]}

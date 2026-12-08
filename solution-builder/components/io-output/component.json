@@ -1,0 +1,65 @@
+{
+  "id": "io-output",
+  "title": "Digital output",
+  "summary": "Switches an output port, such as a relay for a light or a buzzer, with one of the on/off states: following it, inverted, or as a pulse.",
+  "track": "Inputs and outputs",
+  "lesson": {
+    "title": "An input switches an output (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IO/03-input-drives-output/"
+  },
+  "role": "sink",
+  "class": "DigitalOutput",
+  "instance": "output",
+  "ctor": "(app, APP_NAME, {{states}})",
+  "needs": "states",
+  "files": [
+    "digital_output.h",
+    "digital_output.cpp"
+  ],
+  "consumes": [
+    "states"
+  ],
+  "params": [
+    {
+      "name": "Output_Port",
+      "default": "2",
+      "type": "int:min=1;max=64",
+      "help": "the output to switch, numbered from 1 as on the camera's I/O ports page"
+    },
+    {
+      "name": "Output_Follows",
+      "default": "",
+      "type": "string",
+      "help": "the state that switches it, as source/name (such as color/match) or its label; empty: the first state"
+    },
+    {
+      "name": "Output_Mode",
+      "default": "follow",
+      "type": "enum:follow|Follow the state, invert|Opposite of the state, pulse|Pulse when the state turns on",
+      "help": "how the output follows the state"
+    },
+    {
+      "name": "Output_PulseMs",
+      "default": "1000",
+      "type": "int:min=100;max=60000",
+      "help": "how long a pulse lasts, in milliseconds"
+    }
+  ],
+  "resources": {
+    "dbus": [
+      "com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"
+    ]
+  },
+  "pkgs": [
+    "gio-2.0",
+    "jansson",
+    "libcurl"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

@@ -65,3 +65,17 @@ Only when the reader asks for it:
 - American English, sentence-case headings, no em dashes, `->` for menu paths such as **System -> Plain config**.
 - Images are WebP or SVG.
 - Test every command you add to a lesson.
+
+## The solution builder (`solution-builder/`)
+
+`solution-builder/` is not a lesson. It holds the work on the solution builder: apps combined from components of several tracks. The rules above apply to `lessons/`; in `solution-builder/` these differ:
+
+- The apps are **C++20**, built with `$CXX -std=c++20`, in several files: a small runtime (`app.*`, `pipeline.*`, `handles.h`, `message.h`) and one class per component.
+- Classes, references, RAII (`std::unique_ptr` with the C library's free function, in `handles.h`), `std::variant`, `std::optional`, `std::chrono` and `std::jthread` are used where they make ownership, threading or shutdown clearer. Keep to one level of abstraction: the `Sink` and `Analyzer` interfaces, and concrete classes. No deep inheritance or template tricks.
+- Exceptions may be thrown by constructors and analyzers; they are caught in `main()` and at the top of each worker. An exception must never leave a C callback (GLib, axparameter, Paho): such callbacks are `noexcept` and catch everything.
+- Threads: only the main thread touches axparameter, axevent, Axoverlay and sinks. Workers hand results to it through `App::post()`.
+- Settings are prefixed with the component, e.g. `Color_Tolerance`, `Mqtt_BrokerHost`.
+- Roles: `analyzer` (frames, on the pipeline's thread), `source` (main loop, e.g. a timer or an input), `rule` (a `Sink` that answers messages with new ones through `App::post()`), `sink` and `page`. Messages are readings (`Observation`), on/off states (`StateChange`) and boxes (`Detections`, fractions of the picture). A reading and a state of one component never share a name.
+- A component is described by its `component.json`: besides files, settings and `produces`, it can say what it `requires` (another component) or `needs` (`states`, `signals`, `numbers`, `detections`), what it `excludes`, its own `dockerfile` part, `license` notice and `packageFiles` (such as a model), `resources` (overlay, deep learning processor, D-Bus methods), a `reverseProxy`, and a `readyLog` line the stop test waits for. A recipe can set its own setting `defaults`.
+- Each component has device-test fragments (`devtest.py`, `devtest+<other>.py`); `generator/make-suite.mjs` assembles a recipe's suite. Check with `node generator/check-guides.mjs` and `generator/build-steps.sh`, which builds every step.
+- The build, `.sdk/` and camera rules above still apply: SDK container only, exact SDK signatures, `-Wall -Wextra -Werror`, never open `camera.env`.

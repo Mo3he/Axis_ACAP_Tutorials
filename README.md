@@ -37,13 +37,13 @@ After the foundations, pick a **track**, each in its own repository:
 | [OpenCV](https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV) | Computer vision without AI: check a color, read a gauge, notice a change |
 | [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections |
 | [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) | MQTT, Home Assistant, commands, REST API and dashboard |
+| [Inputs and outputs](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO) | Read the camera's digital inputs, switch its outputs and relays, and link the two |
 | Scene metadata (coming soon) | Objects and tracks from the camera's analytics, through the Device Data Hub |
 | GPU image processing (coming soon) | OpenCL filters on the camera's GPU |
 | Storage and recordings (coming soon) | Files on the SD card or NAS, and reading the camera's recordings |
 | Web apps (coming soon) | Settings pages and dashboards behind the camera's login |
 | Cloud (coming soon) | Events, readings and pictures to AWS, Azure and Google Cloud |
-| Industrial: OPC UA and Modbus (coming soon) | OPC UA servers and Modbus for PLCs and factory systems |
-| Inputs, outputs and serial (coming soon) | Digital inputs and outputs, relays and the serial port |
+| Industrial: OPC UA, Modbus and serial (coming soon) | OPC UA servers, Modbus and RS-485 serial devices for PLCs and factory systems |
 | Audio (coming soon) | Capture and play sound with PipeWire |
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |
 | Security (coming soon) | TLS, certificates, VAPIX access and signed video |

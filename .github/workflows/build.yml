@@ -44,6 +44,40 @@ jobs:
           path: out/*.eap
           if-no-files-found: error
 
+  # The solution builder: every step of every recipe must build (the guide
+  # has readers build each one), and the guides may only name code that
+  # exists. One job, so Docker reuses the OpenCV and Paho layers.
+  solutions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Guides name only code that exists
+        run: node solution-builder/generator/check-guides.mjs
+
+      - name: Device-test suites assemble for every recipe
+        run: |
+          set -euo pipefail
+          for recipe in solution-builder/recipes/*.json; do
+            node solution-builder/generator/make-suite.mjs "$recipe" "$RUNNER_TEMP/suites"
+          done
+          python3 -m py_compile "$RUNNER_TEMP"/suites/*/*.py
+
+      - name: Build every step of every recipe
+        run: solution-builder/generator/build-steps.sh
+
+      - name: Verify packages
+        run: |
+          set -euo pipefail
+          for package in solution-builder/build-steps/*/eap/*.eap; do
+            tar tzf "$package" >/dev/null
+          done
+          ls solution-builder/build-steps/*/eap/
+
   site:
     runs-on: ubuntu-latest
     steps:

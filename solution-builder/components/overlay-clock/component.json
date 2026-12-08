@@ -1,0 +1,57 @@
+{
+  "id": "overlay-clock",
+  "title": "Clock on the video",
+  "summary": "Draws the date and time in a corner of the video, in every stream.",
+  "track": "Overlays",
+  "lesson": {
+    "title": "A clock on the video (lesson 1)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/01-clock/"
+  },
+  "role": "sink",
+  "class": "OverlayClock",
+  "instance": "clock",
+  "files": [
+    "overlay_clock.h",
+    "overlay_clock.cpp",
+    "overlay_service.h"
+  ],
+  "consumes": [],
+  "params": [
+    {
+      "name": "Clock_Format",
+      "default": "%Y-%m-%d %H:%M:%S",
+      "type": "string",
+      "help": "what to show, as for strftime: %H:%M:%S is the time, %Y-%m-%d the date"
+    },
+    {
+      "name": "Clock_Position",
+      "default": "topRight",
+      "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right",
+      "help": "the corner the clock sits in"
+    }
+  ],
+  "resources": {
+    "overlay": true
+  },
+  "pkgs": [
+    "axoverlay2",
+    "cairo",
+    "vdostream"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "12.10.68",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9"
+    ]
+  },
+  "unsupportedReason": {
+    "cv25": "Axoverlay 2 doesn't run on Ambarella chips",
+    "cv75": "Axoverlay 2 doesn't run on Ambarella chips"
+  }
+}

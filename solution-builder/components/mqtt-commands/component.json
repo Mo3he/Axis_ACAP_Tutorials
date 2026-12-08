@@ -1,0 +1,33 @@
+{
+  "id": "mqtt-commands",
+  "title": "MQTT commands",
+  "summary": "Takes commands over MQTT, such as from Home Assistant: change a setting, or switch an alarm on and off.",
+  "track": "IoT",
+  "lesson": {
+    "title": "Commands from Home Assistant (lesson 4)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/04-commands/"
+  },
+  "role": "sink",
+  "class": "MqttCommands",
+  "instance": "commands",
+  "ctor": "(app, mqtt, \"commands\")",
+  "requires": ["mqtt-publish"],
+  "files": ["mqtt_commands.h", "mqtt_commands.cpp"],
+  "consumes": [],
+  "produces": {
+    "observations": [],
+    "states": [{ "name": "alarm", "label": "Alarm", "data": [] }]
+  },
+  "params": [
+    {
+      "name": "Commands_Allowed",
+      "default": "*",
+      "type": "string",
+      "help": "which settings commands may change: * for all but the MQTT settings and passwords, or a list such as Overlay_Title,Sys_IntervalSeconds; empty: none"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": ["paho"],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}
