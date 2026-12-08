@@ -544,6 +544,25 @@ td code {
   position: relative;
   overflow: hidden;
 }
+.landing #builder {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 2rem;
+}
+.landing #builder h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.6rem;
+}
+.landing #builder p {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .landing #builder {
+    grid-template-columns: 1fr;
+    row-gap: 1.1rem;
+  }
+}
 .landing #builder::before {
   content: "";
   position: absolute;
