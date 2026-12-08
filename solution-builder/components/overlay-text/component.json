@@ -12,7 +12,8 @@
   "instance": "overlay",
   "files": [
     "overlay_text.h",
-    "overlay_text.cpp"
+    "overlay_text.cpp",
+    "overlay_service.h"
   ],
   "consumes": [
     "observations",

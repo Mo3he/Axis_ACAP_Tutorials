@@ -1,0 +1,1 @@
+{"appName": "what_is_it", "title": "What the camera sees, shown in Home Assistant", "components": ["cv-classify", "mqtt-publish", "home-assistant", "settings-page"]}

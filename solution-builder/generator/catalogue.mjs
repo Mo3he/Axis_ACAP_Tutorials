@@ -46,7 +46,19 @@ export function loadCatalogue(root) {
       // A section of its own on the settings page, instead of plain fields.
       settingsHtml: optional("settings.html"),
       settingsJs: optional("settings.js"),
+      // Build steps of its own, such as downloading a model, and their notice.
+      dockerfile: json.dockerfile ? readText(join(dir, json.dockerfile)).trimEnd() : undefined,
+      license: json.license ? readText(join(dir, json.license)) : undefined,
     };
+  }
+  // A file several components share (such as overlay_service.h) must be the
+  // same in each: an app gets only one copy.
+  const seen = {};
+  for (const [id, c] of Object.entries(components)) {
+    for (const [f, text] of Object.entries(c.files)) {
+      if (seen[f] && seen[f].text !== text) throw new Error(`components ${seen[f].id} and ${id} have different copies of ${f}`);
+      seen[f] ??= { id, text };
+    }
   }
   // Ready-made selections, shown as ideas on the builder page.
   const recipes = [];

@@ -1,0 +1,72 @@
+{
+  "id": "overlay-graphics",
+  "title": "Graph on the video",
+  "summary": "Draws a line graph of one reading over the last minute, with a gauge of its value now.",
+  "track": "Overlays",
+  "lesson": {
+    "title": "Graphics on the video (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/03-graphics/"
+  },
+  "role": "sink",
+  "class": "OverlayGraphics",
+  "instance": "graphics",
+  "needs": "numbers",
+  "files": [
+    "overlay_graphics.h",
+    "overlay_graphics.cpp",
+    "overlay_service.h"
+  ],
+  "consumes": [
+    "observations"
+  ],
+  "params": [
+    {
+      "name": "Graphics_Signal",
+      "default": "",
+      "type": "string",
+      "help": "the reading to draw, as source/name (such as health/cpu_load) or its label; empty: the first number that arrives"
+    },
+    {
+      "name": "Graphics_Min",
+      "default": "0",
+      "type": "int:min=-1000000;max=1000000",
+      "help": "the value at the bottom of the graph and the start of the gauge"
+    },
+    {
+      "name": "Graphics_Max",
+      "default": "0",
+      "type": "int:min=-1000000;max=1000000",
+      "help": "the value at the top of the graph and the end of the gauge; 0: grow with the readings"
+    },
+    {
+      "name": "Graphics_Position",
+      "default": "bottomRight",
+      "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right",
+      "help": "the corner the graph sits in"
+    }
+  ],
+  "resources": {
+    "overlay": true
+  },
+  "pkgs": [
+    "axoverlay2",
+    "cairo",
+    "vdostream"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "12.10.68",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9"
+    ]
+  },
+  "unsupportedReason": {
+    "cv25": "Axoverlay 2 doesn't run on Ambarella chips",
+    "cv75": "Axoverlay 2 doesn't run on Ambarella chips"
+  }
+}

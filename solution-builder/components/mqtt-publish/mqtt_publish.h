@@ -15,9 +15,12 @@
 // It uses Paho's asynchronous client: connecting and sending happen on
 // Paho's own threads, so a slow or missing broker never holds up the video
 // or the overlay. While disconnected, up to 100 messages wait.
+//
+// Other parts can listen too, with subscribe(): MQTT commands does.
 #pragma once
 
 #include <MQTTAsync.h>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <string>
@@ -35,6 +38,15 @@ public:
     void on_settings(const Settings& settings) override;
     void finish(Clock::time_point deadline) override;
 
+    // Gets the topic below the prefix, such as "set/Overlay_Title", and the
+    // payload. It runs on Paho's thread: it may only do what is safe from any
+    // thread, such as App::set_param() and App::post().
+    using Handler = std::function<void(const std::string& topic, const std::string& payload)>;
+    // Listen to <prefix>/<filter>, such as "set/#" ("#" at the end: anything
+    // below), now and after every reconnect, until the Registration goes.
+    // Main thread.
+    [[nodiscard]] Registration subscribe(std::string filter, Handler handler);
+
 private:
     struct Config {
         std::string host, user, password, prefix;
@@ -43,6 +55,7 @@ private:
     };
 
     void connect();
+    void subscribe_all();
     void say_offline(Clock::time_point deadline);
     void disconnect(int timeout_ms);
     MQTTAsync_token publish(const std::string& topic, const std::string& payload, bool retained);
@@ -60,4 +73,8 @@ private:
     // "source/name" -> state JSON. Paho's thread reads it on (re)connect.
     std::mutex states_mutex_;
     std::map<std::string, std::string> states_;
+    // What other parts listen to. Paho's thread calls the handlers with the
+    // lock held, so a Registration that goes waits for a call in progress.
+    std::mutex handlers_mutex_;
+    std::multimap<std::string, Handler> handlers_;  // filter -> handler
 };

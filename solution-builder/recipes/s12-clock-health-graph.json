@@ -1,0 +1,1 @@
+{"appName": "clock_health", "title": "Camera clock and health graph on the video", "components": ["sys-readings", "overlay-text", "overlay-clock", "overlay-graphics", "settings-page"]}

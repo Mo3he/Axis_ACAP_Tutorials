@@ -1,0 +1,1 @@
+{"appName": "door_contact", "title": "Door contact", "components": ["io-input", "camera-events", "mqtt-publish", "log-results", "settings-page"]}

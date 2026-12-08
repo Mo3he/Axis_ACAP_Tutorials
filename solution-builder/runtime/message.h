@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <variant>
+#include <vector>
 
 using Value = std::variant<bool, double, std::string>;
 
@@ -29,7 +30,23 @@ struct StateChange {
     std::map<std::string, std::string> data;  // extra details, e.g. the color seen
 };
 
-using Message = std::variant<Observation, StateChange>;
+// What an object detector found in one frame. Like a reading, only the
+// latest one matters. Positions are fractions of the picture, 0 to 1, from
+// its top left corner, so they fit any size the picture is shown at.
+struct Detection {
+    std::string label;  // e.g. "person"
+    double score = 0;   // 0 to 1
+    double left = 0, top = 0, width = 0, height = 0;
+};
+
+struct Detections {
+    std::string source;
+    std::string name;   // e.g. "objects"
+    std::string label;  // e.g. "Objects"
+    std::vector<Detection> objects;
+};
+
+using Message = std::variant<Observation, StateChange, Detections>;
 
 inline std::string to_text(const Value& value) {
     if (const bool* b = std::get_if<bool>(&value)) {

@@ -7,8 +7,8 @@
 //   generate(catalogue, { components: ["opencv-color", "mqtt-publish"], appName, title })
 //   -> { ok, problems, steps: [{ n, title, component, files, diff }], guide, project }
 
-const ROLE_ORDER = { source: 0, analyzer: 0, sink: 1, page: 2 };
-const PKG_ORDER = ["vdostream", "axparameter", "axoverlay2", "cairo", "gio-2.0", "glib-2.0"];
+const ROLE_ORDER = { source: 0, analyzer: 0, rule: 1, sink: 2, page: 3 };
+const PKG_ORDER = ["vdostream", "liblarod", "axparameter", "axevent", "axoverlay2", "bbox", "cairo", "gio-2.0", "glib-2.0", "libcurl", "jansson"];
 const DEP_ORDER = ["opencv", "paho"];
 const CAMERA_PARAM = { name: "Video_Camera", default: "1", type: "int:min=1;max=8", help: "which view to analyze: 1, or a view area such as 2" };
 
@@ -19,8 +19,16 @@ function versionKey(v) {
 }
 
 // Which components, in which order, and whether they work together.
+//
+// problems: why the selection can't be built yet. conflicts: the ones that
+// adding more parts can't fix (the builder page greys out what would cause one).
 export function resolve(catalogue, selection) {
   const problems = [];
+  const conflicts = [];
+  const clash = (text) => {
+    problems.push(text);
+    conflicts.push(text);
+  };
   const chosen = [];
   for (const id of selection.components ?? []) {
     const c = catalogue.components[id];
@@ -32,6 +40,21 @@ export function resolve(catalogue, selection) {
     .map((c, i) => ({ c, i }))
     .sort((a, b) => ROLE_ORDER[a.c.json.role] - ROLE_ORDER[b.c.json.role] || a.i - b.i)
     .map((x) => x.c);
+  // A part comes after the parts it builds on (Home Assistant after MQTT), so
+  // every step compiles.
+  for (let moved = true, guard = 0; moved && guard < 50; guard++) {
+    moved = false;
+    for (const c of [...ordered]) {
+      for (const r of c.json.requires ?? []) {
+        const i = ordered.findIndex((p) => p.json.id === r), j = ordered.indexOf(c);
+        if (i > j) {
+          ordered.splice(j, 1);
+          ordered.splice(ordered.indexOf(ordered[i - 1]) + 1, 0, c);
+          moved = true;
+        }
+      }
+    }
+  }
 
   const analyzers = ordered.filter((c) => c.json.role === "analyzer");
   if (analyzers.length > 1) {
@@ -39,8 +62,54 @@ export function resolve(catalogue, selection) {
     for (const other of rest) {
       const a = first.json.frames, b = other.json.frames;
       if (a.width !== b.width || a.height !== b.height || a.fps !== b.fps) {
-        problems.push(`${first.json.title} and ${other.json.title} need different video frames; this version supports only analyzers that share the same frames.`);
+        clash(`${first.json.title} and ${other.json.title} need different video frames; this version supports only analyzers that share the same frames.`);
       }
+    }
+  }
+
+  // Sinks tell results apart by name: a reading and a state can't share one.
+  for (const c of ordered) {
+    const states = new Set((c.json.produces?.states ?? []).map((st) => st.name));
+    for (const o of c.json.produces?.observations ?? []) {
+      if (states.has(o.name)) problems.push(`${c.json.title} reports a reading and a state both called "${o.name}".`);
+    }
+  }
+
+  // A part that builds on another, such as Home Assistant on MQTT.
+  for (const c of ordered) {
+    for (const r of c.json.requires ?? []) {
+      if (!ordered.some((p) => p.json.id === r)) problems.push(`${c.json.title} needs ${catalogue.components[r]?.json.title ?? r} too: add it.`);
+    }
+  }
+
+  // Parts that can't share one app, such as two models on the AI accelerator.
+  const clashes = new Set();
+  for (const c of ordered) {
+    for (const x of c.json.excludes ?? []) {
+      const other = ordered.find((p) => p.json.id === x);
+      const pair = [c.json.id, x].sort().join("+");
+      if (other && !clashes.has(pair)) {
+        clashes.add(pair);
+        clash(`${c.json.title} and ${other.json.title} can't be in one app: pick one of them.`);
+      }
+    }
+  }
+
+  // A part that only works with states (camera events) needs a part that reports one.
+  for (const c of ordered) {
+    if (c.json.needs === "signals" && !ordered.some((p) => p.json.produces)) {
+      problems.push(`${c.json.title} needs a part that measures or checks something.`);
+    }
+    if (c.json.needs === "states" && !ordered.some((p) => (p.json.produces?.states ?? []).length)) {
+      const makers = Object.values(catalogue.components).filter((p) => (p.json.produces?.states ?? []).length).map((p) => p.json.title);
+      problems.push(`${c.json.title} needs a part that reports an on/off state${makers.length ? `, such as ${makers.join(" or ")}` : ""}.`);
+    }
+    if (c.json.needs === "detections" && !ordered.some((p) => (p.json.produces?.detections ?? []).length)) {
+      const makers = Object.values(catalogue.components).filter((p) => (p.json.produces?.detections ?? []).length).map((p) => p.json.title);
+      problems.push(`${c.json.title} needs a part that finds objects${makers.length ? `, such as ${makers.join(" or ")}` : ""}.`);
+    }
+    if (c.json.needs === "numbers" && !ordered.some((p) => p !== c && (p.json.produces?.observations ?? []).some((o) => o.type === "number"))) {
+      problems.push(`${c.json.title} needs a part that measures a number, such as a temperature or a gauge.`);
     }
   }
 
@@ -55,17 +124,18 @@ export function resolve(catalogue, selection) {
     const s = c.json.compat?.soc;
     if (s) socs = socs ? socs.filter((x) => s.includes(x)) : [...s];
   }
-  if (socs && socs.length === 0) problems.push("No camera chip supports all of these components together.");
+  if (socs && socs.length === 0) clash("No camera chip supports all of these components together.");
+  if (versionKey(min) > versionKey(max)) clash(`These components need different AXIS OS versions (${min} or later, but ${max} or earlier).`);
   const target = selection.soc;
   if (target && socs && !socs.includes(target)) {
     for (const c of ordered) {
       if (c.json.compat?.soc && !c.json.compat.soc.includes(target)) {
         const why = c.json.unsupportedReason?.[target] ?? `it doesn't support ${target}`;
-        problems.push(`${c.json.title} can't be used on this camera: ${why}.`);
+        clash(`${c.json.title} can't be used on this camera: ${why}.`);
       }
     }
   }
-  return { ordered, problems, compat: { os: { min, max }, soc: socs } };
+  return { ordered, problems, conflicts, compat: { os: { min, max }, soc: socs } };
 }
 
 // --- The files of one step ------------------------------------------------------
@@ -92,6 +162,7 @@ function mainCpp(sel, all) {
   const sources = included.filter((c) => c.json.role === "source");
   const analyzers = included.filter((c) => c.json.role === "analyzer");
   const sinks = included.filter((c) => c.json.role === "sink");
+  const rules = included.filter((c) => c.json.role === "rule");
   const params = paramList(included).map((p) => p.name);
   const L = [];
   L.push(`// ${sel.title}`);
@@ -114,6 +185,7 @@ function mainCpp(sel, all) {
   for (const c of included) L.push(`#include "${c.json.files.find((f) => f.endsWith(".h"))}"`);
   L.push("");
   L.push(`#define APP_NAME "${sel.appName}"`);
+  L.push(`#define APP_LABEL "${sel.title.replace(/["\\]/g, "")}"`);
   L.push("");
   L.push("int main() try {");
   L.push("    openlog(APP_NAME, LOG_PID, LOG_USER);");
@@ -129,7 +201,15 @@ function mainCpp(sel, all) {
     L.push("");
     L.push("    // Sinks: where results go.");
     for (const c of sinks) {
-      L.push(`    ${c.json.class} ${varName(c)}(app);`);
+      L.push(`    ${c.json.class} ${varName(c)}${ctorArgs(c, all)};`);
+      L.push(`    auto ${varName(c)}_registration = app.add_sink(${varName(c)});`);
+    }
+  }
+  if (rules.length) {
+    L.push("");
+    L.push("    // Rules: turn results into new results, such as a count into \"present\".");
+    for (const c of rules) {
+      L.push(`    ${c.json.class} ${varName(c)}${c.json.ctor ? ctorArgs(c, all) : `(app, "${c.json.instance}")`};`);
       L.push(`    auto ${varName(c)}_registration = app.add_sink(${varName(c)});`);
     }
   }
@@ -158,6 +238,24 @@ function mainCpp(sel, all) {
   L.push("    return EXIT_FAILURE;");
   L.push("}");
   return L.join("\n") + "\n";
+}
+
+// A component's constructor arguments: "(app)", or its own "ctor" with
+// {{states}} filled in from the states the other parts report.
+function ctorArgs(c, all) {
+  if (!c.json.ctor) return "(app)";
+  const states = all.flatMap((p) => (p.json.produces?.states ?? []).map((st) => ({ source: p.json.instance, ...st })));
+  const list = states.length
+    ? "{\n" + states.map((st) => `                            {"${st.source}", "${st.name}", "${st.label}", {${(st.data ?? []).map((d) => `"${d}"`).join(", ")}}},`).join("\n") + "\n                        }"
+    : "{}";
+  const signals = all.flatMap((p) => [
+    ...(p.json.produces?.observations ?? []).map((o) => ({ source: p.json.instance, name: o.name, label: o.label, kind: o.type, unit: o.unit ?? "" })),
+    ...(p.json.produces?.states ?? []).map((st) => ({ source: p.json.instance, name: st.name, label: st.label, kind: "state", unit: "" })),
+  ]);
+  const signalList = signals.length
+    ? "{\n" + signals.map((g) => `                            {"${g.source}", "${g.name}", "${g.label}", "${g.kind}", "${g.unit}"},`).join("\n") + "\n                        }"
+    : "{}";
+  return c.json.ctor.replace("{{states}}", list).replace("{{signals}}", signalList);
 }
 
 function paramList(included) {
@@ -220,14 +318,17 @@ function dockerfile(catalogue, sel, included) {
   ];
   if (deps.some((d) => d.json.needsCmake)) L.push(catalogue.deps.cmake, "");
   for (const d of deps) L.push(d.dockerfile, "");
+  const own = included.filter((c) => c.dockerfile);
+  for (const c of own) L.push(c.dockerfile, "");
   L.push("# Build the app. The camera shows the package's LICENSE file.");
   L.push("WORKDIR /opt/app");
   L.push("COPY app/ ./");
-  if (deps.length) {
-    L.push("# Add the notices of the libraries linked into the app.");
+  const notices = [...deps, ...own.filter((c) => c.license)];
+  if (notices.length) {
+    L.push("# Add the notices of the libraries and models in the package.");
     L.push("RUN { cat LICENSE; \\");
     L.push("      printf '\\n\\n==== Third-party software in this package ====\\n\\n'; \\");
-    for (const d of deps) for (const line of d.license.trimEnd().split("\n")) L.push("      " + line);
+    for (const d of notices) for (const line of d.license.trimEnd().split("\n")) L.push("      " + line);
     L.push("    } > LICENSE.full && mv LICENSE.full LICENSE");
   }
   L.push(
@@ -241,10 +342,22 @@ function dockerfile(catalogue, sel, included) {
     '    if [ -n "$VENDOR_ID" ]; then \\',
     "        jq --arg id \"$VENDOR_ID\" '.acapPackageConf.setup.vendorId = $id' manifest.json > m.tmp && mv m.tmp manifest.json; \\",
     "    fi",
-    "RUN . /opt/axis/acapsdk/environment-setup* && acap-build .",
+    ...packageFilesLines(included),
     "",
   );
   return L.join("\n");
+}
+
+// acap-build packages the program, the manifest and html/; other files, such
+// as a model, are added with -a.
+function packageFilesLines(included) {
+  const extra = unique(included.flatMap((c) => c.json.packageFiles ?? []));
+  if (!extra.length) return ["RUN . /opt/axis/acapsdk/environment-setup* && acap-build ."];
+  return [
+    "# -a adds extra files, such as a model, to the package.",
+    "RUN . /opt/axis/acapsdk/environment-setup* && \\",
+    `    acap-build . ${extra.map((f) => `-a ${f}`).join(" ")}`,
+  ];
 }
 
 function manifest(catalogue, sel, included, step) {
@@ -253,12 +366,17 @@ function manifest(catalogue, sel, included, step) {
   const resources = {};
   if (groups.length) resources.linux = { user: { groups } };
   if (included.some((c) => c.json.resources?.overlay)) resources.overlay = { enabled: true, required: true };
+  // The AI accelerator, if the camera has one; without it the model runs on the CPU.
+  if (included.some((c) => c.json.resources?.deepLearningProcessor)) resources.deepLearningProcessor = { enabled: true, required: false };
+  const dbus = unique(included.flatMap((c) => c.json.resources?.dbus ?? []));
+  if (dbus.length) resources.dbus = { requiredMethods: dbus };
   const m = { schemaVersion: "2.0.0" };
   if (Object.keys(resources).length) m.resources = resources;
   m.acapPackageConf = {
     setup: {
       appName: sel.appName,
-      friendlyName: sel.title,
+      // The package's file name is made from this: no ":", "/" or quotes.
+      friendlyName: sel.title.replace(/[:/\\"'`]/g, "").replace(/\s+/g, " ").trim(),
       vendor: "Your name",
       vendorId: "0000000000",
       vendorUrl: "https://example.com",
@@ -270,6 +388,9 @@ function manifest(catalogue, sel, included, step) {
   const params = paramList(included).map(({ name, default: d, type }) => ({ name, default: d, type }));
   const configuration = {};
   if (included.some((c) => c.json.role === "page")) configuration.settingPage = "index.html";
+  // A web server of the app's own, reached through the camera (and its login).
+  const proxies = included.flatMap((c) => c.json.reverseProxy ?? []);
+  if (proxies.length) configuration.reverseProxy = proxies;
   if (params.length) configuration.paramConfig = params;
   if (Object.keys(configuration).length) m.acapPackageConf.configuration = configuration;
   return JSON.stringify(m, null, 2) + "\n";
@@ -307,6 +428,10 @@ function field(p) {
       const [value, text] = o.trim().split("|");
       return `<option value="${escHtml(value)}">${escHtml(text ?? value)}</option>`;
     });
+    return `${label}\n        <select id="${id}" data-param="${p.name}">${options.join("")}</select>`;
+  }
+  if (p.type.startsWith("bool:")) {
+    const options = p.type.slice(5).split(",").map((v) => `<option value="${escHtml(v)}">${escHtml(v)}</option>`);
     return `${label}\n        <select id="${id}" data-param="${p.name}">${options.join("")}</select>`;
   }
   if (p.type === "password") return `${label}\n        <input id="${id}" type="password" placeholder="(unchanged)" autocomplete="new-password" data-param="${p.name}" />`;
@@ -505,7 +630,20 @@ function guide(catalogue, sel, steps, resolved) {
 
 // --- Putting it together -----------------------------------------------------------
 
-export function generate(catalogue, selection) {
+// A recipe can start some settings at other values than the components'
+// defaults, such as the object a hard hat check counts.
+function withDefaults(catalogue, defaults) {
+  if (!defaults || !Object.keys(defaults).length) return catalogue;
+  const components = {};
+  for (const [id, c] of Object.entries(catalogue.components)) {
+    const params = c.json.params.map((p) => (p.name in defaults ? { ...p, default: String(defaults[p.name]) } : p));
+    components[id] = { ...c, json: { ...c.json, params } };
+  }
+  return { ...catalogue, components };
+}
+
+export function generate(baseCatalogue, selection) {
+  const catalogue = withDefaults(baseCatalogue, selection.defaults);
   const sel = {
     appName: selection.appName ?? "my_solution",
     title: selection.title ?? "My solution",

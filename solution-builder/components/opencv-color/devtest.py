@@ -11,6 +11,12 @@ def far_from(hexcolor):
 
 def learn(params, device, tolerance=40):
     """Clears the target color; returns the color the app learns instead."""
+    # Only a change is reported to the app: if the setting is empty already
+    # (the app's own save of a color it just learned may not have landed
+    # yet), set another color first.
+    if not params.get("Color_Color"):
+        params.set(Color_Color="#808080")
+        time.sleep(1)
     mark = device.log_mark(APP)
     params.set(Color_Color="", Color_Tolerance=tolerance)
     try:

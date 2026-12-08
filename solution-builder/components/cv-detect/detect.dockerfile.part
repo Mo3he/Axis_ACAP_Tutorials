@@ -1,0 +1,12 @@
+# The detector's model: SSD MobileNet v2, 8-bit quantized, trained on COCO
+#    (80 kinds of everyday things), from Google's Coral test data, as in
+#    Computer vision lesson 3. Pinned to a commit and checked by SHA-256, so
+#    every build uses exactly the same model. The names start with "detect"
+#    so they can't clash with another part's model.
+ARG DETECT_MODEL_BASE=https://raw.githubusercontent.com/google-coral/test_data/104342d2d3480b3e66203073dac24f4e2dbb4c41
+WORKDIR /opt/app/model
+RUN curl -fsSL -o detect.tflite "$DETECT_MODEL_BASE/ssd_mobilenet_v2_coco_quant_postprocess.tflite" && \
+    curl -fsSL -o detect-labels.txt "$DETECT_MODEL_BASE/coco_labels.txt" && \
+    curl -fsSL -o detect-LICENSE.txt "$DETECT_MODEL_BASE/LICENSE" && \
+    printf '%s\n' "42fb3d70ffb7bb37dd518f730f7be784b831c2078f30c497d0019cc2e987fa26  detect.tflite" "dc183f003fc753c4c43fae6fdf7f387559449573f13fa32e517fb7453fd380f1  detect-labels.txt" "f9946796a8a5bd5981565142fa42e3b0cc36aef6f80e86beaf5905b3c0fef1b5  detect-LICENSE.txt" >SHA256SUMS && \
+    sha256sum -c SHA256SUMS && rm SHA256SUMS

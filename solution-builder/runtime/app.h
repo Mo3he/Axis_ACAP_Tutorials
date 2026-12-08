@@ -96,6 +96,9 @@ public:
     App& operator=(const App&) = delete;
 
     std::shared_ptr<const Settings> settings() const { return settings_.load(); }
+    // A file in the app's own folder for data it keeps: the camera keeps it
+    // when the app is upgraded, and removes it with the app.
+    std::string storage(const std::string& file) const { return "/usr/local/packages/" + name_ + "/localdata/" + file; }
 
     // Safe from any thread.
     void post(Message message);
@@ -121,6 +124,7 @@ private:
     std::shared_ptr<const Settings> read_settings() const;
     void push(Item item);
     void drain();
+    bool pending();
     void deliver(const Message& message);
     void shutdown();
     void settings_changed(const Settings& settings);
@@ -141,7 +145,7 @@ private:
 
     std::mutex mutex_;  // guards the three below
     std::deque<Item> ordered_;
-    std::map<std::string, Observation> latest_;  // "source/name" -> newest reading
+    std::map<std::string, Message> latest_;  // "source/name" -> newest reading or detections
     bool accepting_ = true;
 
     int wake_fd_       = -1;
@@ -151,6 +155,11 @@ private:
     std::atomic<guint> apply_source_{0};
     std::mutex changes_mutex_;                     // guards changes_
     std::map<std::string, std::string> changes_;  // reported by axparameter, not yet applied
+    struct OwnWrite {
+        std::string value;
+        Clock::time_point when;
+    };
+    std::map<std::string, OwnWrite> own_writes_;  // main thread: saved by set_param()
     std::atomic<bool> listening_{true};  // settings callbacks still wanted
     int exit_code_    = EXIT_SUCCESS;
     bool shut_down_   = false;

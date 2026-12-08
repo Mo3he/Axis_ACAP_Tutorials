@@ -10,17 +10,25 @@ def test_page_served(started, device):
     assert 'id="settings-' in r.text, "no component sections"
 
 
+def number_field(device, params):
+    """A number setting on the page, and a new value for it within its range:
+    (name, old, new)."""
+    html = device.get(f"/local/{APP}/index.html").text
+    fields = re.findall(r'type="number" min="(-?\d+)" max="(-?\d+)" data-param="(\w+)"', html)
+    low, high, name = next(f for f in fields if f[2] != "Video_Camera")
+    old = params.get(name)
+    value = int(old) + 1 if int(old) + 1 <= int(high) else int(old) - 1
+    return name, old, str(value)
+
+
 @pytest.mark.claim("PAGE-SAVES")
 def test_page_save_reaches_app(started, params, device):
     wait_log(device, APP, started, r"\]: Running", timeout=30)
     mark = device.log_mark(APP)
     # What the page's Save button sends: param.cgi?action=update&root.<app>.<name>=...
     # A harmless setting, changed and put back.
-    names = [k.split(".")[-1] for k in params.all()]
-    name = next(n for n in ("Color_Tolerance", "Overlay_BackgroundOpacity", "Sys_IntervalSeconds", "Mqtt_BrokerPort")
-                if n in names)
-    old = params.get(name)
-    params.set(**{name: int(old) + 1})
+    name, old, new = number_field(device, params)
+    params.set(**{name: new})
     try:
         wait_log(device, APP, mark, r"\]: Settings changed", timeout=15)
     finally:
@@ -61,9 +69,7 @@ print(json.dumps(out))
 def test_page_in_a_browser(started, params, device):
     from devlib.browser import Browser
     current = {k.split(".")[-1]: v for k, v in params.all().items()}
-    name = next(n for n in ("Overlay_Title", "Mqtt_TopicPrefix", "Color_Area") if n in current)
-    old = current[name]
-    new = {"Overlay_Title": "Browser test", "Mqtt_TopicPrefix": "devtestpage"}.get(name, "10,10,30,30")
+    name, old, new = number_field(device, params)
     browser = Browser()
     try:
         result = browser.run(PAGE_SCRIPT, {"ip": device.ip, "user": device.user, "password": device.password,

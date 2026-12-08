@@ -1,0 +1,86 @@
+{
+  "id": "count-and-hold",
+  "title": "Count and hold",
+  "summary": "Counts the objects of one kind the detector finds, and says when enough are present, without flickering.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Act on what it sees (lesson 4)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/"
+  },
+  "role": "rule",
+  "class": "CountAndHold",
+  "instance": "count",
+  "needs": "detections",
+  "files": [
+    "count_and_hold.h",
+    "count_and_hold.cpp"
+  ],
+  "consumes": [
+    "detections"
+  ],
+  "produces": {
+    "observations": [
+      {
+        "name": "count",
+        "label": "Objects counted",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "present",
+        "label": "Object present",
+        "data": [
+          "object",
+          "count"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Count_Object",
+      "default": "person",
+      "type": "string",
+      "help": "which kind of object to count: a name from the detector's labels, such as person, car or dog"
+    },
+    {
+      "name": "Count_MinConfidence",
+      "default": "50",
+      "type": "int:min=1;max=99",
+      "help": "how sure, in percent, the detector must be to count an object"
+    },
+    {
+      "name": "Count_MinCount",
+      "default": "1",
+      "type": "int:min=1;max=50",
+      "help": "how many must be in view for \"present\""
+    },
+    {
+      "name": "Count_HoldSeconds",
+      "default": "3",
+      "type": "int:min=0;max=600",
+      "help": "seconds they must be gone before \"present\" goes off"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "lessonEvent": {
+    "app": "cv_act",
+    "event": "Object present"
+  }
+}

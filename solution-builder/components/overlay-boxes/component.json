@@ -1,0 +1,50 @@
+{
+  "id": "overlay-boxes",
+  "title": "Boxes on the video",
+  "summary": "Draws a box around every object the detector finds, on the live video.",
+  "track": "Overlays",
+  "lesson": {
+    "title": "Draw what the detector sees (lesson 4)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/04-boxes/"
+  },
+  "role": "sink",
+  "class": "OverlayBoxes",
+  "instance": "boxes",
+  "needs": "detections",
+  "files": [
+    "overlay_boxes.h",
+    "overlay_boxes.cpp"
+  ],
+  "consumes": [
+    "detections"
+  ],
+  "params": [
+    {
+      "name": "Boxes_MinScore",
+      "default": "50",
+      "type": "int:min=1;max=99",
+      "help": "draw objects the detector is at least this sure of, in percent"
+    },
+    {
+      "name": "Boxes_Labels",
+      "default": "",
+      "type": "string",
+      "help": "which objects to draw, such as person,car; empty: all"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [
+    "bbox"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "12.10.68",
+      "max": "13"
+    }
+  }
+}

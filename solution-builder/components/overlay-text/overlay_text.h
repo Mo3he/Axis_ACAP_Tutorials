@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "app.h"
+#include "overlay_service.h"
 
 class OverlayText final : public Sink {
 public:
@@ -57,6 +58,7 @@ private:
     static gboolean on_tick(gpointer self) noexcept;
 
     App& app_;
+    OverlayService axoverlay_;  // first in, last out: the overlays go before it
     std::string title_ = "Camera";
     Corner corner_     = Corner::BottomLeft;
     std::array<double, 3> color_{1, 1, 1};

@@ -1,0 +1,87 @@
+{
+  "id": "opencv-change",
+  "title": "Area change",
+  "summary": "Notices when an area looks different from normal: a door left open, an empty shelf, a covered camera.",
+  "track": "OpenCV",
+  "lesson": {
+    "title": "Notice a change (lesson 4)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/04-change/"
+  },
+  "role": "analyzer",
+  "class": "AreaChange",
+  "instance": "change",
+  "files": [
+    "area_change.h",
+    "area_change.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "percent",
+        "label": "Area changed by",
+        "type": "number",
+        "unit": "%"
+      }
+    ],
+    "states": [
+      {
+        "name": "changed",
+        "label": "Area changed",
+        "data": [
+          "percent"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Change_Area",
+      "default": "30,30,40,40",
+      "type": "string",
+      "help": "left,top,width,height of the area, in percent of the picture"
+    },
+    {
+      "name": "Change_MinChange",
+      "default": "20",
+      "type": "int:min=1;max=100",
+      "help": "how much of the area must differ, in percent"
+    },
+    {
+      "name": "Change_NewReference",
+      "default": "no",
+      "type": "bool:no,yes",
+      "help": "yes: save the current view as normal (goes back to no)"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [],
+  "deps": [
+    "opencv"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "lessonEvent": {
+    "app": "ocv_change",
+    "event": "Area changed"
+  }
+}

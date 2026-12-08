@@ -1,0 +1,19 @@
+{
+  "id": "camera-events",
+  "title": "Camera events",
+  "summary": "Turns every on/off state into a camera event, for the camera's own rules: record, switch an output, send an email.",
+  "track": "Foundations",
+  "lesson": { "title": "Events the camera can act on (lesson 3)", "url": "https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/" },
+  "role": "sink",
+  "class": "CameraEvents",
+  "instance": "events",
+  "ctor": "(app, APP_NAME, APP_LABEL, {{states}})",
+  "needs": "states",
+  "files": ["camera_events.h", "camera_events.cpp"],
+  "consumes": ["states"],
+  "params": [],
+  "resources": {},
+  "pkgs": ["axevent"],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

@@ -28,18 +28,12 @@ static void set_corner(axo_props* props, int corner) {
 }
 
 OverlayText::OverlayText(App& app) : app_(app) {
-    // Connect to the overlay service, and get an event for every stream that
-    // wants overlays, as in the Overlays lessons.
-    axo_err* axo_error = nullptr;
-    if (!axo_start(nullptr, &axo_error)) {
-        std::string message = axo_err_get_message(axo_error);
-        axo_err_clear(&axo_error);
-        throw std::runtime_error("Could not start Axoverlay 2: " + message);
-    }
+    // axoverlay_ has connected to the overlay service (overlay_service.h).
+    // Get an event for every stream that wants overlays, as in the Overlays
+    // lessons.
     GError* error = nullptr;
     events_.reset(vdo_stream_get(0, &error));
     if (!events_) {
-        axo_stop(nullptr);
         throw_error("Could not watch video streams", error);
     }
     Handle<VdoMap, g_object_unref> filter(vdo_map_new());
@@ -47,7 +41,6 @@ OverlayText::OverlayText(App& app) : app_(app) {
     int fd = -1;
     if (!vdo_stream_attach(events_.get(), filter.get(), &error) ||
         (fd = vdo_stream_get_event_fd(events_.get(), &error)) < 0) {
-        axo_stop(nullptr);
         throw_error("Could not watch video streams", error);
     }
     channel_.reset(g_io_channel_unix_new(fd));
@@ -62,8 +55,7 @@ OverlayText::~OverlayText() {
     if (watch_) {
         g_source_remove(watch_);
     }
-    overlays_.clear();  // before axo_stop()
-    axo_stop(nullptr);
+    overlays_.clear();  // before axoverlay_ goes
 }
 
 // --- What to show ----------------------------------------------------------

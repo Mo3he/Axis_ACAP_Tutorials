@@ -1,0 +1,29 @@
+{
+  "id": "rest-api",
+  "title": "REST API and live status",
+  "summary": "Serves the newest readings and states as JSON, and as a live stream, through the camera's web server.",
+  "track": "IoT",
+  "lesson": {
+    "title": "REST API and live dashboard (lesson 5)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/05-rest-api/"
+  },
+  "role": "sink",
+  "class": "RestApi",
+  "instance": "api",
+  "needs": "signals",
+  "files": ["rest_api.h", "rest_api.cpp"],
+  "consumes": ["observations", "states", "detections"],
+  "params": [
+    {
+      "name": "Api_IntervalSeconds",
+      "default": "2",
+      "type": "int:min=1;max=3600",
+      "help": "how often the live status may send news, in seconds"
+    }
+  ],
+  "reverseProxy": [{ "apiPath": "api", "target": "http://127.0.0.1:2306", "access": "admin" }],
+  "resources": {},
+  "pkgs": ["jansson"],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

@@ -10,6 +10,8 @@ It's the panel from the Overlays track, lesson 2. There it showed four readings 
 
 Axoverlay 2 needs one overlay per video stream, so the component watches VDO's stream events, as in the Overlays lessons: an overlay is made when a stream starts and removed when it stops.
 
+The lessons call `axo_start()` at the start of `main()` and `axo_stop()` at the end. Here that's the job of `overlay_service.h`: an app can have more than one part that draws, such as this panel and a clock, and `axo_stop()` removes *every* overlay of the program. So each part holds an `OverlayService`; the first one starts Axoverlay, and the last one to go stops it.
+
 ## How it connects
 
 Sinks run on the main thread, so `OverlayText` may use Axoverlay and axparameter freely. It doesn't know which component sent a message: it shows any `Observation` and `StateChange`. That's why the same panel works with the color check, the camera health readings, or anything you add later.

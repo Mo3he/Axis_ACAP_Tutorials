@@ -1,0 +1,86 @@
+{
+  "id": "cv-motion",
+  "title": "Brightness and motion",
+  "summary": "Measures the picture's brightness and how much it moves, and says when it's dark or something moves.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Read video frames (lesson 1)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/01-frames/"
+  },
+  "role": "analyzer",
+  "class": "SceneMeter",
+  "instance": "scene",
+  "files": [
+    "scene_meter.h",
+    "scene_meter.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "brightness",
+        "label": "Brightness",
+        "type": "number"
+      },
+      {
+        "name": "motion_level",
+        "label": "Motion level",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "dark",
+        "label": "Scene is dark",
+        "data": [
+          "brightness"
+        ]
+      },
+      {
+        "name": "motion",
+        "label": "Motion",
+        "data": [
+          "motion"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Scene_DarkBelow",
+      "default": "40",
+      "type": "int:min=0;max=255",
+      "help": "the \"dark\" state is on while the brightness (0 to 255) is below this"
+    },
+    {
+      "name": "Scene_MotionAbove",
+      "default": "8",
+      "type": "int:min=1;max=255",
+      "help": "the \"motion\" state goes on when the motion is above this"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  }
+}

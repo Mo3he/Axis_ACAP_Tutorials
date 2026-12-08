@@ -1,0 +1,27 @@
+{
+  "id": "threshold",
+  "title": "Threshold",
+  "summary": "Watches one number, such as the temperature, and reports \"above\" while it is above a level, without flickering.",
+  "track": "Foundations",
+  "lesson": { "title": "Events the camera can act on (lesson 3)", "url": "https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/" },
+  "role": "rule",
+  "class": "Threshold",
+  "instance": "threshold",
+  "needs": "numbers",
+  "files": ["threshold.h", "threshold.cpp"],
+  "consumes": ["observations"],
+  "produces": {
+    "observations": [],
+    "states": [{ "name": "above", "label": "Above threshold", "data": ["value"] }]
+  },
+  "params": [
+    { "name": "Threshold_Signal", "default": "", "type": "string", "help": "the reading to watch, as source/name (such as health/temperature) or its label; empty: the first number that arrives" },
+    { "name": "Threshold_Level", "default": "70", "type": "string", "help": "above this value the state turns on; decimals such as 1.5 work" },
+    { "name": "Threshold_Hysteresis", "default": "2", "type": "string", "help": "the state turns off again only below the level minus this" },
+    { "name": "Threshold_HoldSeconds", "default": "5", "type": "int:min=0;max=3600", "help": "how long a change must last before it counts, in seconds" }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

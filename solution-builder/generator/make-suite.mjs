@@ -31,7 +31,13 @@ if (problems.length) {
 const ids = ordered.map((c) => c.json.id);
 const app = recipe.appName;
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
-const fill = (text) => text.replaceAll("{{APP}}", app);
+// Log lines that say a part is ready, such as "Model loaded": the stop test
+// waits for them, since an app can't stop in the middle of loading a model.
+const ready = ordered.map((c) => c.json.readyLog).filter(Boolean);
+// Whether any part reports readings (numbers or text), not only states.
+const readings = ordered.some((c) => (c.json.produces?.observations ?? []).length);
+const fill = (text) =>
+  text.replaceAll("{{APP}}", app).replaceAll("{{READY}}", JSON.stringify(ready)).replaceAll("{{READINGS}}", readings ? "True" : "False");
 
 let conftest = read("devtest", "conftest.py");
 const parts = [read("runtime", "devtest.py")];
@@ -47,7 +53,9 @@ for (const id of ids) {
 
 const claims = [];
 for (const part of parts) {
-  for (const m of part.matchAll(/^# claim ([A-Z0-9-]+): (.+)$/gm)) claims.push({ id: m[1].toLowerCase(), claim: m[2], tests: [m[1]] });
+  for (const m of part.matchAll(/^# claim ([A-Z0-9-]+): (.+)$/gm)) {
+    if (!claims.some((c) => c.tests[0] === m[1])) claims.push({ id: m[1].toLowerCase(), claim: m[2], tests: [m[1]] });
+  }
 }
 const header = `"""Solution builder recipe ${app} (${recipe.title}): ${ids.join(", ")}.
 Assembled by solution-builder/generator/make-suite.mjs from the components'

@@ -6,7 +6,7 @@ It's the app from the OpenCV track, lesson 2, turned into a component.
 
 ## How it works
 
-`ColorMatch` is an **analyzer**: it looks at video frames. The frames come from a `FramePipeline` (`pipeline.h`, `pipeline.cpp`, new in this step), which runs the same frame loop as the OpenCV lessons, on its own thread:
+`ColorMatch` is an **analyzer**: it looks at video frames. The frames come from a `FramePipeline` (`pipeline.h` and `pipeline.cpp`, which come with the first analyzer you add), which runs the same frame loop as the OpenCV lessons, on its own thread:
 
 - It opens a 640x360 NV12 stream, as the OpenCV lessons do.
 - For every frame, it calls `analyze()` on each analyzer that is due. The color check asks for one frame a second (`interval()`).

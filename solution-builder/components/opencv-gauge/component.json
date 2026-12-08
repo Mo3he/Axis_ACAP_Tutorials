@@ -1,0 +1,110 @@
+{
+  "id": "opencv-gauge",
+  "title": "Gauge reader",
+  "summary": "Reads a dial gauge, such as a pressure or temperature gauge, and says when it's above a limit.",
+  "track": "OpenCV",
+  "lesson": {
+    "title": "Read a gauge (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/03-gauge/"
+  },
+  "role": "analyzer",
+  "class": "GaugeReader",
+  "instance": "gauge",
+  "files": [
+    "gauge_reader.h",
+    "gauge_reader.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "value",
+        "label": "Gauge",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "above",
+        "label": "Gauge above limit",
+        "data": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Gauge_Center",
+      "default": "50,50",
+      "type": "string",
+      "help": "the gauge's center, x,y in percent of the picture"
+    },
+    {
+      "name": "Gauge_Min",
+      "default": "35,70",
+      "type": "string",
+      "help": "the lowest mark, x,y in percent"
+    },
+    {
+      "name": "Gauge_Max",
+      "default": "65,70",
+      "type": "string",
+      "help": "the highest mark, x,y in percent"
+    },
+    {
+      "name": "Gauge_Clockwise",
+      "default": "yes",
+      "type": "bool:no,yes",
+      "help": "the needle goes clockwise from the lowest to the highest mark"
+    },
+    {
+      "name": "Gauge_MinValue",
+      "default": "0",
+      "type": "string",
+      "help": "the value at the lowest mark"
+    },
+    {
+      "name": "Gauge_MaxValue",
+      "default": "100",
+      "type": "string",
+      "help": "the value at the highest mark"
+    },
+    {
+      "name": "Gauge_AlarmAbove",
+      "default": "80",
+      "type": "string",
+      "help": "the \"above limit\" state is on above this value"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [],
+  "deps": [
+    "opencv"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  },
+  "lessonEvent": {
+    "app": "ocv_gauge",
+    "event": "Gauge above limit"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "io-input",
+  "title": "Digital input",
+  "summary": "Reports whether a digital input, such as a door contact or a button, is active.",
+  "track": "Inputs and outputs",
+  "lesson": {
+    "title": "Read an input (lesson 1)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-input/"
+  },
+  "role": "source",
+  "class": "DigitalInput",
+  "instance": "input",
+  "files": [
+    "digital_input.h",
+    "digital_input.cpp"
+  ],
+  "produces": {
+    "observations": [],
+    "states": [
+      {
+        "name": "active",
+        "label": "Input active",
+        "data": [
+          "port"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Input_Port",
+      "default": "1",
+      "type": "int:min=1;max=64",
+      "help": "the input to watch, numbered from 1 as on the camera's I/O ports page"
+    }
+  ],
+  "resources": {},
+  "pkgs": [
+    "axevent"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

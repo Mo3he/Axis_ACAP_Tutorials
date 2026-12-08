@@ -82,6 +82,7 @@ App::App(const char* name, std::vector<std::string> param_names)
 
 App::~App() {
     shutdown();
+    params_.reset();  // removes the settings callbacks while `this` is whole
     for (guint id : {wake_source_, sigterm_, sigint_}) {
         if (id) {
             g_source_remove(id);
@@ -111,11 +112,11 @@ void App::shutdown() {
         return;
     }
     shut_down_ = true;
+    syslog(LOG_INFO, "Stopping");
 
+    // Callbacks that still arrive are ignored; ax_parameter_free() removes
+    // them. (Unregistering one by one is slow: it can take seconds.)
     listening_ = false;
-    for (const std::string& param : param_names_) {
-        ax_parameter_unregister_callback(params_.get(), param.c_str());
-    }
     if (guint id = apply_source_.exchange(0)) {
         g_source_remove(id);
     }
@@ -124,7 +125,10 @@ void App::shutdown() {
         worker->stop_and_join();
     }
 
-    drain();
+    // A rule can answer a message with a new one: deliver until all is said.
+    for (int round = 0; round < 3 && pending(); ++round) {
+        drain();
+    }
     {
         std::lock_guard lock(mutex_);
         accepting_ = false;
@@ -172,9 +176,8 @@ std::shared_ptr<const Settings> App::read_settings() const {
 }
 
 // Runs on axparameter's thread, which must not call axparameter: note the
-// new value, and schedule the work, a moment later, once every changed
-// setting has arrived. The value comes with the call; reading it back with
-// ax_parameter_get() can still give the old one for a while.
+// change, and schedule the work a moment later, once every changed setting
+// has arrived.
 void App::on_param_changed(const gchar* name, const gchar* value, gpointer self) noexcept {
     App* app = static_cast<App*>(self);
     if (!app->listening_ || !name || !value) {
@@ -195,6 +198,10 @@ void App::on_param_changed(const gchar* name, const gchar* value, gpointer self)
     }
 }
 
+// Calls can arrive late and out of order, so the value that came with the
+// last one isn't always the current one: read each changed setting again.
+// One exception: a call that only echoes a value the app saved itself a
+// moment ago, while reading it back still gives the old value.
 gboolean App::on_apply_settings(gpointer self) noexcept {
     App* app = static_cast<App*>(self);
     app->apply_source_ = 0;
@@ -203,6 +210,19 @@ gboolean App::on_apply_settings(gpointer self) noexcept {
         {
             std::lock_guard lock(app->changes_mutex_);
             changes.swap(app->changes_);
+        }
+        auto now = Clock::now();
+        std::erase_if(app->own_writes_, [now](const auto& write) {
+            return now - write.second.when > std::chrono::seconds(5);
+        });
+        for (auto& [name, value] : changes) {
+            auto own       = app->own_writes_.find(name);
+            bool echo      = own != app->own_writes_.end() && value == own->second.value;
+            gchar* current = nullptr;
+            if (!echo && ax_parameter_get(app->params_.get(), name.c_str(), &current, nullptr)) {
+                value = current;
+            }
+            g_free(current);
         }
         auto settings = app->settings()->with(changes);
         app->settings_.store(settings);
@@ -245,12 +265,17 @@ void App::push(Item item) {
         if (!accepting_) {
             return;
         }
-        Observation* reading = nullptr;
+        // Readings and detections: only the newest of each is kept.
+        std::string key;
         if (Message* message = std::get_if<Message>(&item)) {
-            reading = std::get_if<Observation>(message);
+            if (const Observation* reading = std::get_if<Observation>(message)) {
+                key = reading->source + "/" + reading->name;
+            } else if (const Detections* found = std::get_if<Detections>(message)) {
+                key = found->source + "/" + found->name;
+            }
         }
-        if (reading) {
-            latest_[reading->source + "/" + reading->name] = std::move(*reading);
+        if (!key.empty()) {
+            latest_[key] = std::move(std::get<Message>(item));
         } else if (ordered_.size() < MAX_WAITING) {
             ordered_.push_back(std::move(item));
         } else {
@@ -278,7 +303,7 @@ gboolean App::on_wake(gint fd, GIOCondition, gpointer self) noexcept {
 
 void App::drain() {
     std::deque<Item> ordered;
-    std::map<std::string, Observation> latest;
+    std::map<std::string, Message> latest;
     {
         std::lock_guard lock(mutex_);
         ordered.swap(ordered_);
@@ -298,6 +323,7 @@ void App::drain() {
                 // axparameter doesn't report the app's own changes back to
                 // it, and reading it back at once may still give the old
                 // value: put the new value in the snapshot directly.
+                own_writes_[set->name] = {set->value, Clock::now()};
                 auto settings = this->settings()->with({{set->name, set->value}});
                 settings_.store(settings);
                 settings_changed(*settings);
@@ -308,9 +334,14 @@ void App::drain() {
             g_main_loop_quit(loop_.get());
         }
     }
-    for (auto& [key, reading] : latest) {
-        deliver(Message{std::move(reading)});
+    for (auto& [key, message] : latest) {
+        deliver(message);
     }
+}
+
+bool App::pending() {
+    std::lock_guard lock(mutex_);
+    return !ordered_.empty() || !latest_.empty();
 }
 
 void App::deliver(const Message& message) {

@@ -1,0 +1,20 @@
+{
+  "id": "log-results",
+  "title": "Log",
+  "summary": "Writes every state change, and the readings now and then, to the app's log.",
+  "track": "Foundations",
+  "lesson": { "title": "Debugging (lesson 5)", "url": "https://axis.mohome.net/Axis_ACAP_Tutorials/05-debugging/" },
+  "role": "sink",
+  "class": "LogResults",
+  "instance": "log",
+  "needs": "signals",
+  "files": ["log_results.h", "log_results.cpp"],
+  "consumes": ["observations", "states"],
+  "params": [
+    { "name": "Log_ReadingsEvery", "default": "10", "type": "int:min=0;max=3600", "help": "seconds between log lines for each reading; 0: states only" }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+}

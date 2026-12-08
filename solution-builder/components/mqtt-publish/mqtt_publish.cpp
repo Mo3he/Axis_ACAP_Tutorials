@@ -1,6 +1,7 @@
 #include "mqtt_publish.h"
 
 #include <cstdio>
+#include <set>
 #include <syslog.h>
 #include <thread>
 
@@ -131,6 +132,54 @@ MQTTAsync_token MqttPublish::publish(const std::string& topic, const std::string
     return opts.token;
 }
 
+// --- Listening, for other parts -------------------------------------------
+
+Registration MqttPublish::subscribe(std::string filter, Handler handler) {
+    std::multimap<std::string, Handler>::iterator it;
+    {
+        std::lock_guard lock(handlers_mutex_);
+        it = handlers_.emplace(filter, std::move(handler));
+    }
+    // Connected already: subscribe now. Otherwise on_connected() does.
+    if (client_ && MQTTAsync_isConnected(client_)) {
+        std::string topic = config_.prefix + "/" + filter;
+        MQTTAsync_subscribe(client_, topic.c_str(), 1, nullptr);
+    }
+    return Registration([this, it] {
+        std::lock_guard lock(handlers_mutex_);
+        handlers_.erase(it);
+    });
+}
+
+// Ask the broker for every topic a part listens to. A clean session forgets
+// them when the connection goes, so this runs on every (re)connect.
+void MqttPublish::subscribe_all() {
+    std::set<std::string> filters;
+    {
+        std::lock_guard lock(handlers_mutex_);
+        for (const auto& [filter, handler] : handlers_) {
+            filters.insert(filter);
+        }
+    }
+    for (const std::string& filter : filters) {
+        std::string topic = config_.prefix + "/" + filter;
+        int rc            = MQTTAsync_subscribe(client_, topic.c_str(), 1, nullptr);
+        if (rc != MQTTASYNC_SUCCESS) {
+            syslog(LOG_WARNING, "MQTT: could not subscribe to %s (%d)", topic.c_str(), rc);
+        } else {
+            syslog(LOG_INFO, "MQTT: listening on %s", topic.c_str());
+        }
+    }
+}
+
+// "set/#" matches "set/Overlay_Title"; any other filter only itself.
+static bool matches(const std::string& filter, const std::string& topic) {
+    if (filter.ends_with("#")) {
+        return topic.starts_with(filter.substr(0, filter.size() - 1));
+    }
+    return topic == filter;
+}
+
 void MqttPublish::on_message(const Message& message) {
     if (const Observation* reading = std::get_if<Observation>(&message)) {
         std::string topic = config_.prefix + "/" + reading->source + "/" + reading->name;
@@ -191,6 +240,7 @@ void MqttPublish::on_connected(void* self, char* cause) noexcept {
         for (const auto& [key, json] : states) {
             sink->publish(sink->config_.prefix + "/" + key, json, true);
         }
+        sink->subscribe_all();
     } catch (...) {
     }
 }
@@ -207,8 +257,27 @@ void MqttPublish::on_lost(void* self, char* cause) noexcept {
     syslog(LOG_WARNING, "MQTT: connection lost (%s), reconnecting", cause ? cause : "?");
 }
 
-int MqttPublish::on_arrived(void*, char* topic, int, MQTTAsync_message* message) noexcept {
+// A message on a topic a part listens to: hand it to that part, here on
+// Paho's thread, and free Paho's copy.
+int MqttPublish::on_arrived(void* self, char* topic, int length, MQTTAsync_message* message) noexcept {
+    auto* sink = static_cast<MqttPublish*>(self);
+    try {
+        std::string full  = length > 0 ? std::string(topic, length) : std::string(topic);
+        std::string start = sink->config_.prefix + "/";
+        if (full.starts_with(start)) {
+            std::string below = full.substr(start.size());
+            std::string payload(static_cast<const char*>(message->payload), message->payloadlen);
+            std::lock_guard lock(sink->handlers_mutex_);
+            for (const auto& [filter, handler] : sink->handlers_) {
+                if (matches(filter, below)) {
+                    handler(below, payload);
+                }
+            }
+        }
+    } catch (const std::exception& e) {
+        syslog(LOG_WARNING, "MQTT: could not handle a message: %s", e.what());
+    }
     MQTTAsync_freeMessage(&message);
     MQTTAsync_free(topic);
-    return 1;
+    return 1;  // handled: Paho may forget it
 }

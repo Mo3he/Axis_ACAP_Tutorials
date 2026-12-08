@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New **solution builder** (`/builder/`): pick components from the tracks and get a step-by-step guide that has you build the combined app yourself, in C++20, with each step's files and a device-tested reference solution. 24 components cover every lesson of the Foundations, OpenCV, Computer vision, Overlays and IoT tracks and the new Inputs and outputs track; 18 ready-made ideas. Parts that can't work together are greyed out, with the reason.
+- The new **Inputs and outputs** track is listed with the others.
 - The lesson apps declare AXIS OS 11.11 as their minimum (`compatibleOsVersions`), as the README already said; they declared 12.10.68. AXIS OS before 12.10 ignores the field.
 - Lesson 5: the Verbose section says what really happens: the app sends its `LOG_DEBUG` tick lines, but AXIS OS keeps debug-level messages out of the system log, so only the heartbeats show. The hang tip now points at the heartbeat lines.
 - Lessons 2 and 3: a setting change no longer takes 20 seconds or more to answer. The camera reports the changes of one save one at a time, and the apps read their settings while it was still reporting, which blocked both until a timeout. They now wait 300 ms (`g_timeout_add` instead of `g_idle_add`); lesson 2 explains why. Found by the device tests.

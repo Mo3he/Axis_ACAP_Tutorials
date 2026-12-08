@@ -1,0 +1,1 @@
+{"appName": "status_api", "title": "Color check with a live status API", "components": ["opencv-color", "rest-api", "settings-page"]}

@@ -1,0 +1,5 @@
+printf '\n\n---- model/classify.tflite and model/classify-labels.txt ----\n'; \
+printf '%s\n' "MobileNetV2, 8-bit quantized, trained on ImageNet, with its ImageNet labels, by Google, from the Coral test data." \
+  "Source: https://github.com/google-coral/test_data/tree/${CLASSIFY_MODEL_BASE##*/}" \
+  "License: Apache License 2.0, below."; \
+echo; cat model/classify-LICENSE.txt; \

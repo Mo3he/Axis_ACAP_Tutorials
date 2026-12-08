@@ -1,0 +1,1 @@
+{"appName": "panel_watch", "title": "Industrial panel: gauge, warning lamp and door", "components": ["opencv-gauge", "opencv-color", "opencv-change", "camera-events", "mqtt-publish", "home-assistant", "settings-page"]}

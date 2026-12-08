@@ -1,0 +1,1 @@
+{"appName": "people_counter", "title": "People counter with camera events and MQTT", "components": ["cv-detect", "count-and-hold", "camera-events", "mqtt-publish", "settings-page"]}

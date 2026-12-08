@@ -1,0 +1,1 @@
+{"appName": "tamper_watch", "title": "Tamper watch: covered, dark or moved", "components": ["opencv-change", "opencv-measure", "camera-events", "log-results", "settings-page"]}

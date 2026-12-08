@@ -1,0 +1,15 @@
+printf '\n\n---- model/custom-artpec8.tflite and model/custom-artpec9.tflite ----\n'; \
+printf '%s\n' \
+  "YOLOv5n hard hat detectors, trained for the tutorial from YOLOv5 by Ultralytics with" \
+  "Axis's patches for ARTPEC-8 and ARTPEC-9. They are licensed under the GNU AGPL 3.0, below." \
+  "" \
+  "Their source: the training kit in lessons/05-train/train of" \
+  "https://github.com/Mo3he/Axis_ACAP_Tutorial_CV, which builds them from" \
+  "https://github.com/ultralytics/yolov5 (commit 95ebf68f92196975e53ebc7e971d0130432ad107)" \
+  "and https://github.com/AxisCommunications/axis-model-zoo/blob/main/docs/yolov5.md" \
+  "" \
+  "Training data: the Hard Hats dataset by Roboflow Universe Projects," \
+  "https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5," \
+  "licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)." \
+  ""; \
+echo; cat model/custom-YOLOv5_LICENSE.txt; \

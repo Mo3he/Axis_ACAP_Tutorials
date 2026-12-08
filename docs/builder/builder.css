@@ -2,15 +2,19 @@
 .builder {
   padding-bottom: 3rem;
 }
-.builder .ideas {
+.builder details.ideas {
+  margin: 1rem 0;
+}
+.builder details.ideas summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.builder details.ideas div {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  align-items: center;
-  margin: 1rem 0;
-}
-.builder .ideas span {
-  color: var(--muted);
+  margin-top: 0.6rem;
 }
 .builder .idea,
 .builder .step-files {
@@ -27,67 +31,135 @@
 .builder .step-files:hover {
   border-color: var(--accent);
 }
-.builder .picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1rem;
+.builder .bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg, var(--surface));
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 0;
+  margin-bottom: 1rem;
 }
-.builder fieldset {
+.builder .chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2rem;
+}
+.builder .chosen .label {
+  font-weight: 600;
+  margin-right: 0.2rem;
+}
+.builder .chip,
+.builder .clear {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.builder .chip span {
+  color: var(--muted);
+  margin-left: 0.2rem;
+}
+.builder .chip:hover span {
+  color: var(--amber);
+}
+.builder .clear {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+}
+.builder .group {
+  margin-bottom: 1.25rem;
+}
+.builder .group h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.builder .group h3 small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-left: 0.4rem;
+}
+.builder .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  align-items: start;
+  gap: 0.6rem;
+}
+.builder .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 0.75rem 1rem 1rem;
-  margin: 0;
-}
-.builder legend {
-  padding: 0 0.4rem;
-  font-weight: 600;
-}
-.builder fieldset ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.builder fieldset li {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.builder fieldset li:last-child {
-  border-bottom: 0;
-}
-.builder fieldset label {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
   cursor: pointer;
+  font-size: 0.88rem;
   color: var(--muted);
-  font-size: 0.92rem;
+  transition: border-color 0.15s, opacity 0.15s;
 }
-.builder fieldset label strong {
+.builder .tile:hover {
+  border-color: var(--accent-line);
+}
+.builder .tile input {
+  position: absolute;
+  left: 0.7rem;
+  top: 0.8rem;
+}
+.builder .tile .head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.builder .tile strong {
   color: var(--text);
 }
-.builder fieldset input {
-  margin-top: 0.3rem;
+.builder .tile.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
-.builder .track {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.builder .tile.blocked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+.builder .tile .summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.builder .tile .why,
+.builder .tile .needs {
+  font-size: 0.8rem;
+}
+.builder .tile .why {
+  color: var(--amber);
+}
+.builder .tile .needs {
   color: var(--accent);
 }
-.builder li.unsupported label {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.builder li.unsupported em {
-  color: var(--amber);
-  font-style: normal;
+.builder .tile[hidden],
+.builder .group[hidden] {
+  display: none;
 }
 .builder .options {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
-  margin: 1rem 0 2rem;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.5rem;
   color: var(--muted);
   font-size: 0.92rem;
 }
@@ -100,6 +172,10 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
+}
+.builder #filter {
+  margin-left: 0;
+  min-width: 14rem;
 }
 .builder .options input:invalid {
   border-color: var(--amber);

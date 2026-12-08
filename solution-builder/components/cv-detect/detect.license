@@ -1,0 +1,5 @@
+printf '\n\n---- model/detect.tflite and model/detect-labels.txt ----\n'; \
+printf '%s\n' "SSD MobileNet v2, 8-bit quantized, trained on COCO, with its COCO labels, by Google, from the Coral test data." \
+  "Source: https://github.com/google-coral/test_data/tree/${DETECT_MODEL_BASE##*/}" \
+  "License: Apache License 2.0, below."; \
+echo; cat model/detect-LICENSE.txt; \
