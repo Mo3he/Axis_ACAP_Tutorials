@@ -1,5 +1,6 @@
 {
   "repo": "Mo3he/Axis_ACAP_Tutorials",
+  "hue": 145,
   "hub": {
     "repo": "Mo3he/Axis_ACAP_Tutorials"
   },
@@ -16,31 +17,36 @@
       "title": "Computer vision",
       "summary": "Read video frames, run AI models on the camera's accelerator, detect objects, act on what you see, and train your own detector.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/",
-      "lessons": "5 lessons"
+      "lessons": "5 lessons",
+      "hue": 262
     },
     {
       "title": "OpenCV",
       "summary": "Computer vision without AI: check a color, read a dial gauge, and notice when an area changes, with OpenCV on the camera.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/",
-      "lessons": "4 lessons"
+      "lessons": "4 lessons",
+      "hue": 185
     },
     {
       "title": "Overlays and video",
       "summary": "Draw text, live readings, graphics and the boxes from an object detector on the live video.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/",
-      "lessons": "4 lessons"
+      "lessons": "4 lessons",
+      "hue": 325
     },
     {
       "title": "IoT and integrations",
       "summary": "Send camera data to MQTT and Home Assistant, take commands back, and build a REST API with a live dashboard.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/",
-      "lessons": "5 lessons"
+      "lessons": "5 lessons",
+      "hue": 212
     },
     {
       "title": "Inputs and outputs",
       "summary": "Read buttons and sensors on the camera's inputs, and switch relays and lights on its outputs.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_IO/",
-      "lessons": "3 lessons"
+      "lessons": "3 lessons",
+      "hue": 35
     },
     {
       "title": "Scene metadata",
