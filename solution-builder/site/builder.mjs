@@ -146,7 +146,7 @@ function tile(c) {
   const needs = !why ? needsNote(c) : "";
   const classes = ["tile", checked ? "on" : "", why ? "blocked" : ""].filter(Boolean).join(" ");
   const search = `${c.title} ${c.track} ${c.summary}`.toLowerCase();
-  return `<label class="${classes}" data-search="${esc(search)}" title="${esc(why || c.summary)}">
+  return `<label class="${classes}" data-group="${groupOf(c)}" data-search="${esc(search)}" title="${esc(why || c.summary)}">
       <input type="checkbox" value="${c.id}"${checked ? " checked" : ""}${why ? " disabled" : ""}>
       <span class="head"><strong>${esc(c.title)}</strong><small class="track">${esc(c.track)}</small></span>
       <span class="summary">${esc(c.summary)}</span>
@@ -164,7 +164,7 @@ function picker() {
       </section>`;
   }).join("");
   const chosen = state.components.map((id) => catalogue.components[id].json)
-    .map((c) => `<button type="button" class="chip" data-remove="${c.id}" title="Remove">${esc(c.title)} <span aria-hidden="true">&times;</span></button>`)
+    .map((c) => `<button type="button" class="chip" data-group="${groupOf(c)}" data-remove="${c.id}" title="Remove">${esc(c.title)} <span aria-hidden="true">&times;</span></button>`)
     .join("");
   const ideas = (catalogue.recipes || [])
     .map((r, i) => `<button type="button" class="idea" data-idea="${i}">${esc(r.title)}</button>`)
