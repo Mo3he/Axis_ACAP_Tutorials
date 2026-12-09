@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutorial Web UI</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 36rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.3rem 1rem;
+        margin: 0;
+      }
+      dt {
+        color: var(--muted);
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0.5rem 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tutorial Web UI</h1>
+      <section>
+        <dl>
+          <dt>Running for</dt>
+          <dd id="uptime">...</dd>
+          <dt>Clicks</dt>
+          <dd id="clicks">...</dd>
+          <dt>Message</dt>
+          <dd id="message">...</dd>
+        </dl>
+      </section>
+      <section>
+        <button id="click" type="button">Click me</button>
+      </section>
+      <section>
+        <label for="newMessage">New message (saved as a parameter)</label>
+        <input id="newMessage" maxlength="200" />
+        <button id="save" type="button">Save</button>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // Relative URLs: this page is /local/tut_webui/index.html, so "api/status"
+      // goes to /local/tut_webui/api/status, which the camera forwards to the app.
+      const $ = (id) => document.getElementById(id);
+
+      function show(status) {
+        $("uptime").textContent = status.uptime + " s";
+        $("clicks").textContent = status.clicks;
+        $("message").textContent = status.message;
+        $("error").textContent = "";
+      }
+
+      async function call(path, options) {
+        try {
+          // TODO 4: Fetch "api/" + path with options, throw an Error if the answer isn't ok (say
+          //    its status), and return the answer's JSON.
+        } catch (error) {
+          $("error").textContent = "The app did not answer: " + error.message + ". Is it running?";
+          return null;
+        }
+      }
+
+      async function refresh() {
+        const status = await call("status");
+        if (status) show(status);
+      }
+
+      $("click").onclick = async () => {
+        const status = await call("click", { method: "POST" });
+        if (status) show(status);
+      };
+
+      $("save").onclick = async () => {
+        await call("message", { method: "POST", body: $("newMessage").value });
+        $("newMessage").value = "";
+        refresh();
+      };
+
+      refresh();
+      setInterval(refresh, 2000);
+    </script>
+  </body>
+</html>

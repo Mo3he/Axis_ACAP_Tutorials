@@ -160,6 +160,26 @@ Matching on the *end* of the path keeps it working whatever prefix the proxy for
 3. **Operator access.** Change `"access": "admin"` to `"operator"` and log in with an operator account. What can that user do now? Which access level would you choose for a page that only *shows* data?
 4. **Dark mode.** The page already follows the computer's light or dark preference with `prefers-color-scheme`. Change the colors to match your taste.
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/manifest.json`: In configuration, add a reverseProxy entry with apiPath `api`, target `http://localhost:2300` and access `admin`, so the camera forwards /local/tut_webui/api/... to the app.
+2. `app/main.c`: Listen on 127.0.0.1, port PORT: add that address to the service with g_socket_listener_add_address() (log the error and return EXIT_FAILURE if it fails), connect on_request to the service's incoming signal, and start the service.
+3. `app/main.c`: Answer POST .../click: add one to app->clicks and send the status, like GET .../status above.
+4. `app/html/index.html`: Fetch "api/" + path with options, throw an Error if the answer isn't ok (say its status), and return the answer's JSON.
+
+<!-- /exercise-steps -->
+
+The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.

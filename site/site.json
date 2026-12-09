@@ -65,7 +65,7 @@
     },
     {
       "title": "Web apps",
-      "summary": "Build full settings pages and dashboards for your app, with a web server behind the camera's login and a modern front end.",
+      "summary": "Give your app a web API with FastCGI or a CivetWeb server behind the camera's login, and package a modern front end, such as Angular, as its settings page.",
       "status": "soon"
     },
     {
@@ -74,8 +74,8 @@
       "status": "soon"
     },
     {
-      "title": "Industrial: OPC UA, Modbus and serial",
-      "summary": "Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus, and talk to RS-485 devices over the serial port.",
+      "title": "Industrial: OPC UA and Modbus",
+      "summary": "Share camera readings, vision results and alarms with PLCs and factory systems, with Modbus TCP and an OPC UA server.",
       "status": "soon"
     },
     {

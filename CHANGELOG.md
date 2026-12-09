@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Lessons 2, 3 and 4: a new *Build it yourself* section and an `exercise` folder: the lesson's app with the important pieces taken out and a `TODO` comment in their place, including the manifest and Makefile lines. Made from the lesson by `tools/exercises.mjs`, so the two can't drift apart.
+- Lesson 2: what happens to the settings on an upgrade, a reinstall and an uninstall, and which camera accounts can read and change them, checked on an AXIS P3288-LV with AXIS OS 13.0.
+- Lesson 3: one event for several things of the same kind with a **source** field (two doors), with an exercise.
+- The coming-soon Web apps track names FastCGI, CivetWeb and an Angular settings page; the Industrial track is OPC UA and Modbus (serial is in the backlog).
+- `BACKLOG.md` lists what's planned for later.
+
 ## 1.0.2
 
 - Lesson apps in this release: Hello 1.0.1, Parameters 1.0.1, Events 1.0.1, Web UI 1.0.2, Debugging 1.0.1. Lesson 1's exercise now bumps the version to 1.0.2.

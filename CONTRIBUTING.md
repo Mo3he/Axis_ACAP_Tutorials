@@ -1,6 +1,6 @@
 # Contributing
 
-Corrections, clearer explanations and new lessons are all welcome. If a step didn't work for you, an issue with your camera model, AXIS OS version, operating system and runtime (Docker or Podman) helps the most.
+Corrections, clearer explanations and new lessons are all welcome. If a step didn't work for you, an issue with your camera model, AXIS OS version, operating system and runtime (Docker or Podman) helps the most. [BACKLOG.md](BACKLOG.md) lists what's planned for later.
 
 ## Lesson layout
 
@@ -53,6 +53,10 @@ CAM=... CAM_USER=... CAM_PASS=... npm run screenshots
 ```
 
 Add a new shot to the `SHOTS` list in that file rather than taking screenshots by hand, so they can be refreshed when AXIS OS changes.
+
+## Exercises
+
+A lesson can have a fill-in-the-TODO exercise. List the pieces to take out of the lesson's files in `lessons/NN-name/exercise.json` (see the comment at the top of `tools/exercises.mjs`). `npm run site` then makes `exercise/`, a copy of the lesson with a `TODO` comment in place of each piece, and writes the step list into the lesson's *Build it yourself* section, between the `exercise-steps` markers. Don't edit `exercise/` by hand: change the lesson or `exercise.json`. CI fails if `exercise/` doesn't match.
 
 ## Before you open a pull request
 

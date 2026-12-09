@@ -14,6 +14,7 @@ code: yes
 - How to read them from C with the **axparameter** library
 - How to react the moment someone changes a setting, without restarting the app
 - How to run code on a timer with a **GLib main loop**, the backbone of almost every ACAP
+- Which settings survive an upgrade, and which camera accounts can read and change them
 
 ## The idea
 
@@ -194,11 +195,53 @@ static void on_param_changed(const gchar* name, const gchar* value, gpointer use
 
 `g_timeout_add` runs `apply_settings` on the main loop 300 milliseconds later. When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it's still reporting would deadlock as well, so the app waits until it's done. The `apply_pending` flag makes sure the app then applies them once instead of three times.
 
+### 4. Where the values live, and who can see them
+
+The camera keeps the values, not your app, so they outlast the app's process:
+
+| You do this | The values |
+| --- | --- |
+| Restart the app or the camera | Are kept |
+| Install a newer version of the app, or the same one again | Are kept |
+| Uninstall the app | Are deleted; the next install starts from the defaults in the manifest |
+
+The camera's user accounts decide who can see them, through `param.cgi` and the web page:
+
+| Account | Can read the settings | Can change them |
+| --- | --- | --- |
+| Viewer | No | No |
+| Operator | Yes | No |
+| Administrator | Yes | Yes |
+
+So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter. We checked both tables on an AXIS P3288-LV with AXIS OS 13.0.
+
 ## Try it yourself
 
 1. **Add a setting.** Add `{ "name": "Prefix", "default": "[tut]", "type": "string" }` to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.
 2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. What does the web form look like now?
-3. **Watch what happens on upgrade.** Change `Message`, then reinstall the *same* package. Does your value survive? Now change the `default` in the manifest and reinstall. Which value wins?
+3. **Change a default.** Change `Message` on the camera, then change its `default` in the manifest, raise the version and install the new package. Which value does the app use now, yours or the new default? And a setting you add in the new version?
+
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/manifest.json`: Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig.
+2. `app/Makefile`: Add axparameter to the libraries the app uses.
+3. `app/main.c`: Open the app's parameters with ax_parameter_new(APP_NAME, &error) into app.params. If it fails, log the error and return EXIT_FAILURE.
+4. `app/main.c`: Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup("").
+5. `app/main.c`: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.
+6. `app/main.c`: Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.
+
+<!-- /exercise-steps -->
+
+TODO 2 is in the Makefile: until it's done, the build ends with `undefined reference to 'ax_parameter_free'`. The header is found, but the library isn't linked: the error you'd get in your own app if you forgot it. Stuck? The finished code is in [`app/`](app/).
 
 ## Build it with AI
 

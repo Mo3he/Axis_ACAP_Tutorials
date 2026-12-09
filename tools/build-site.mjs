@@ -11,6 +11,7 @@
 //   site/images/               images used by start.md (diagrams as SVG + WebP)
 //   site/base.css              the shared look of axis.mohome.net project pages
 //   site/tutorial.css          styles for lesson pages
+//   lessons/NN-name/exercise.json  makes the lesson's exercise/ (tools/exercises.mjs)
 //
 // Output: docs/ (served at https://axis.mohome.net/<repo>/). Commit it.
 //
@@ -26,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { loadCatalogue } from "../solution-builder/generator/catalogue.mjs";
+import { makeExercises } from "./exercises.mjs";
 
 // A short hash of a file's content, added to its URL (?v=...). A changed
 // image, stylesheet or script gets a new URL, so browsers never show a stale
@@ -601,5 +603,6 @@ function checkLinks() {
   }
 }
 
+makeExercises();
 await renderDiagrams();
 build();

@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "file": "app/manifest.json",
+      "cut": "      \"reverseProxy\": [\n        {\n          \"apiPath\": \"api\",\n          \"target\": \"http://localhost:2300\",\n          \"access\": \"admin\"\n        }\n      ],\n",
+      "todo": "In configuration, add a reverseProxy entry with apiPath `api`, target `http://localhost:2300` and access `admin`, so the camera forwards /local/tut_webui/api/... to the app."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    GInetAddress* loopback  = g_inet_address_new_loopback(G_SOCKET_FAMILY_IPV4);\n    GSocketAddress* address = g_inet_socket_address_new(loopback, PORT);\n    if (!g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE_STREAM,\n                                       G_SOCKET_PROTOCOL_TCP, NULL, NULL, &error)) {\n        // Usually another app already uses the port.\n        syslog(LOG_ERR, \"Could not listen on 127.0.0.1:%d: %s\", PORT, error->message);\n        return EXIT_FAILURE;\n    }\n    g_object_unref(address);\n    g_object_unref(loopback);\n    g_signal_connect(service, \"incoming\", G_CALLBACK(on_request), &app);\n    g_socket_service_start(service);\n",
+      "todo": "Listen on 127.0.0.1, port PORT: add that address to the service with g_socket_listener_add_address() (log the error and return EXIT_FAILURE if it fails), connect on_request to the service's incoming signal, and start the service."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "        } else if (g_str_equal(method, \"POST\") && g_str_has_suffix(path, \"/click\")) {\n            app->clicks++;\n            send_status(app, out);\n",
+      "todo": "Answer POST .../click: add one to app->clicks and send the status, like GET .../status above."
+    },
+    {
+      "file": "app/html/index.html",
+      "cut": "          const response = await fetch(\"api/\" + path, options);\n          if (!response.ok) throw new Error(response.status + \" \" + response.statusText);\n          return await response.json();\n",
+      "comment": "//",
+      "todo": "Fetch \"api/\" + path with options, throw an Error if the answer isn't ok (say its status), and return the answer's JSON."
+    }
+  ]
+}

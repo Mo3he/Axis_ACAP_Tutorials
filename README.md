@@ -41,9 +41,9 @@ After the foundations, pick a **track**, each in its own repository:
 | Scene metadata (coming soon) | Objects and tracks from the camera's analytics, through the Device Data Hub |
 | GPU image processing (coming soon) | OpenCL filters on the camera's GPU |
 | Storage and recordings (coming soon) | Files on the SD card or NAS, and reading the camera's recordings |
-| Web apps (coming soon) | Settings pages and dashboards behind the camera's login |
+| Web apps (coming soon) | Web APIs with FastCGI or CivetWeb behind the camera's login, and an Angular settings page |
 | Cloud (coming soon) | Events, readings and pictures to AWS, Azure and Google Cloud |
-| Industrial: OPC UA, Modbus and serial (coming soon) | OPC UA servers, Modbus and RS-485 serial devices for PLCs and factory systems |
+| Industrial: OPC UA and Modbus (coming soon) | Modbus TCP and an OPC UA server for PLCs and factory systems |
 | Audio (coming soon) | Capture and play sound with PipeWire |
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |
 | Security (coming soon) | TLS, certificates, VAPIX access and signed video |

@@ -13,6 +13,7 @@ code: yes
 - What events are, and why they're the most useful thing an app can send
 - The difference between **stateful** events (on/off) and **stateless** events (a pulse)
 - How to declare and send events with the **axevent** library
+- How one event can cover several things of the same kind with a **source** field, such as which door
 - How to use them in the camera's **rules** to show text on the video, publish MQTT, record, and more
 
 ## The idea
@@ -178,11 +179,55 @@ You send only the data fields; the camera adds the topic from the declaration.
 
 > **A VMS that subscribes later gets the current state at once** (ONVIF "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
 
+### 4. One event, several sources
+
+Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring `Door1` and `Door2`, declare one `Door` event with a **source** field that says which door, once for each door. The camera's own events work this way: **Digital input** is one event, and its port is the source.
+
+```c
+const char* names[] = {"Front door", "Back door"};
+for (gint door = 1; door <= 2; door++) {
+    set = new_topic("Door", "Door");
+    ax_event_key_value_set_add_key_value(set, "door", NULL, &door, AX_VALUE_TYPE_INT, NULL);
+    ax_event_key_value_set_mark_as_source(set, "door", NULL, NULL);
+    ax_event_key_value_set_add_nice_names(set, "door", NULL, "Door", names[door - 1], NULL);
+    ax_event_key_value_set_add_key_value(set, "open", NULL, &off, AX_VALUE_TYPE_BOOL, NULL);
+    ax_event_key_value_set_mark_as_data(set, "open", NULL, NULL);
+    app.door_id[door - 1] = declare(app.events, set, FALSE);
+}
+```
+
+Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input** event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.
+
+Use a source for *which one*, and a data field for *what happened*: the door is a source, open or closed is data.
+
 ## Try it yourself
 
 1. **Add a field.** Give `Heartbeat` a second data field, such as `"uptime"` in seconds (`AX_VALUE_TYPE_INT`). Declare it, send it, and check that the rule editor lets you filter on it.
 2. **A real state.** Replace the `Switch` setting with something real: for example, make the event active between 08:00 and 17:00 ("office hours"). Use a timer to check the clock every minute.
 3. **Chain lessons.** Combine lesson 2 and 3: add a `Threshold` setting, generate a random number every second, and send a stateful `TooHigh` event while the number is above the threshold.
+4. **Two switches, one event.** Add a second setting, `Switch2`, and turn the two settings into one `Switch` event with a source field, as in section 4. Make a rule that only reacts to the second switch.
+
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/Makefile`: Add axevent to the libraries the app uses.
+2. `app/main.c`: Add the event's own name as topic2 in the tnsaxis namespace, like topic1 above, with label as its nice name.
+3. `app/main.c`: Declare the stateful Switch event: new_topic("Switch", "Switch"), a bool field active (FALSE to start) marked as data, then declare() it as not stateless into app.switch_id.
+4. `app/main.c`: Declare the stateless Heartbeat event the same way, with an int field count (0 to start) marked as data, into app.heartbeat_id.
+5. `app/main.c`: Make an AXEvent from values with ax_event_new2() and send it with ax_event_handler_send_event(). Log a warning if that fails, then free the event.
+6. `app/main.c`: Put active in the set as the bool field active and send it with send(app, app->switch_id, set).
+
+<!-- /exercise-steps -->
+
+TODO 1 is in the Makefile: until it's done, the build ends with `undefined reference to 'ax_event_key_value_set_new'`. The header is found, but the library isn't linked: the error you'd get in your own app if you forgot it. Stuck? The finished code is in [`app/`](app/).
 
 ## Build it with AI
 

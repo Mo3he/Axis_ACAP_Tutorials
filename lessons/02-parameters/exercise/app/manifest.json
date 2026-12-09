@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "tut_params",
+      "friendlyName": "Tutorial Parameters",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.1",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "Enabled", "default": "yes", "type": "bool:no,yes" },
+        { "name": "Message", "default": "Hello from parameters", "type": "string" }
+      ]
+    }
+  }
+}
