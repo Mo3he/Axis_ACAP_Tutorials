@@ -1,7 +1,7 @@
 ---
 title: Code with an AI assistant
 summary: Set up VS Code with GitHub Copilot for ACAP. Give it the real SDK headers and the project's rules, build and install from the editor, and change an app together, safely.
-time: 45 to 60 minutes
+time: 1 to 2 hours
 needs: Lesson 2
 ---
 

@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=51d273d55a">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=5f232a97b4">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,13 +36,13 @@
     <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 1</span></div>
     <h1>Your first app</h1>
     <p>Build a tiny app, install it on the camera, start it, and read what it says in the app log. It also lists the camera&#39;s AI devices.</p>
-    <div class="facts"><span>&#9201; 20 minutes</span><span>Needs: Lesson 0</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/01-hello" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 20 to 40 minutes</span><span>Needs: Lesson 0</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/01-hello" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-big-picture">The big picture</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -52,10 +52,136 @@
 <li>How to install, start and stop it, from the web page and from the command line</li>
 <li>How to read your app&#39;s log, the most important debugging tool you have</li>
 </ul>
+<h2 id="the-big-picture"><a class="anchor" href="#the-big-picture" aria-hidden="true">#</a>The big picture</h2>
+<p>An ACAP app is a program that runs inside the camera, next to the camera&#39;s own software. It uses the camera&#39;s services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 670" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="590" height="526" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="60" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="96" text-anchor="middle">Video</text>
+  <text class="s" x="100" y="115" text-anchor="middle">frames from VDO</text>
+  <text class="s page-text" x="100" y="157" text-anchor="middle">CV, OpenCV</text>
+  <rect class="box" x="30" y="180" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="207" text-anchor="middle">AI</text>
+  <text class="t" x="100" y="226" text-anchor="middle">accelerator</text>
+  <text class="s" x="100" y="245" text-anchor="middle">runs models</text>
+  <text class="s page-text" x="100" y="277" text-anchor="middle">CV</text>
+  <rect class="box" x="30" y="300" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="336" text-anchor="middle">Overlays</text>
+  <text class="s" x="100" y="355" text-anchor="middle">draws on video</text>
+  <text class="s page-text" x="100" y="397" text-anchor="middle">Overlays</text>
+  <rect class="box" x="30" y="420" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="456" text-anchor="middle">Parameters</text>
+  <text class="s" x="100" y="475" text-anchor="middle">your settings</text>
+  <text class="s page-text" x="100" y="517" text-anchor="middle">Foundations 2</text>
+  <rect class="box" x="440" y="60" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="96" text-anchor="middle">Web server</text>
+  <text class="s" x="510" y="115" text-anchor="middle">your app’s page</text>
+  <text class="s page-text" x="510" y="157" text-anchor="middle">Foundations 4</text>
+  <rect class="box" x="440" y="180" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="207" text-anchor="middle">Event</text>
+  <text class="t" x="510" y="226" text-anchor="middle">system</text>
+  <text class="s" x="510" y="245" text-anchor="middle">sends, receives</text>
+  <text class="s page-text" x="510" y="277" text-anchor="middle">Foundations 3</text>
+  <rect class="box" x="440" y="300" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="336" text-anchor="middle">System log</text>
+  <text class="s" x="510" y="355" text-anchor="middle">your messages</text>
+  <text class="s page-text" x="510" y="397" text-anchor="middle">Foundations 5</text>
+  <rect class="box" x="440" y="420" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="456" text-anchor="middle">I/O ports</text>
+  <text class="s" x="510" y="475" text-anchor="middle">inputs, outputs</text>
+  <text class="s page-text" x="510" y="517" text-anchor="middle">Inputs and outputs</text>
+  <rect class="box" x="230" y="150" width="150" height="270" rx="12"/>
+  <text class="t" x="305" y="254" text-anchor="middle">Your app</text>
+  <text class="s" x="305" y="273" text-anchor="middle">your C or C++</text>
+  <text class="s" x="305" y="290" text-anchor="middle">program, using</text>
+  <text class="s" x="305" y="307" text-anchor="middle">the camera’s</text>
+  <text class="s" x="305" y="324" text-anchor="middle">services</text>
+  <path class="route-page" d="M170 100 L230 175"/>
+  <path class="route-page" d="M380 175 L440 100"/>
+  <path class="route-page" d="M170 220 L230 220"/>
+  <path class="route-page" d="M380 220 L440 220"/>
+  <path class="route-page" d="M170 340 L230 340"/>
+  <path class="route-page" d="M380 340 L440 340"/>
+  <path class="route-page" d="M170 460 L230 395"/>
+  <path class="route-page" d="M380 395 L440 460"/>
+  <rect class="box" x="650" y="60" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="96" text-anchor="middle">Browser</text>
+  <text class="s" x="760" y="115" text-anchor="middle">your settings page</text>
+  <rect class="box" x="650" y="180" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="216" text-anchor="middle">MQTT broker</text>
+  <text class="s" x="760" y="235" text-anchor="middle">Home Assistant, dashboards</text>
+  <text class="s page-text" x="760" y="277" text-anchor="middle">IoT</text>
+  <rect class="box" x="650" y="420" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="456" text-anchor="middle">Sensors, relays</text>
+  <text class="s" x="760" y="475" text-anchor="middle">door contact, light</text>
+  <rect class="box" x="205" y="570" width="200" height="70" rx="12"/>
+  <text class="t" x="305" y="601" text-anchor="middle">Your computer</text>
+  <text class="s" x="305" y="620" text-anchor="middle">builds with the SDK</text>
+  <text class="s page-text" x="305" y="660" text-anchor="middle">Foundations 0 and 1</text>
+  <path class="route-api" d="M580 100 H648" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <path class="route-api" d="M380 165 H620 V220 H648" marker-end="url(#m2)"/>
+  <path class="wire" d="M580 460 H648"/>
+  <path class="route-api" d="M305 568 V422" marker-end="url(#m2)"/>
+  <text class="s api-text" x="315" y="556" text-anchor="start">installs the app</text>
+</svg>
+</figure>
 <h2 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true">#</a>The files</h2>
 <p>Every lesson is one folder with one complete app in it. This is lesson 1:</p>
 <ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>lessons/01-hello/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>README.md</code></span><span class="tree-desc">this page</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc">builds the app (the same script in every lesson)</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">the build recipe build.sh uses</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc">the app: everything that ends up on the camera</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>manifest.json</code></span><span class="tree-desc">name, version and settings of the app</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>LICENSE</code></span><span class="tree-desc">the license the app is shipped under</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Makefile</code></span><span class="tree-desc">how to compile main.c</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>main.c</code></span><span class="tree-desc">the program</span></li><li class="folder built" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>build/</code></span><span class="tree-desc">output folder <em>created by the build</em></span></li><li class="package built" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11zm0 2.2 6.6 3.3L12 10.8 5.4 7.5zM5 9.2l6 3v7.4l-6-3zm8 10.4v-7.4l6-3v7.4z"/></svg><code>Tutorial_Hello_1_0_1_aarch64.eap</code></span><span class="tree-desc">the app package <em>created by the build</em></span></li></ul>
 <p>You only edit what&#39;s in <code>app/</code>. Building hands that folder to the ACAP SDK, which compiles <code>main.c</code> and packs the program, the manifest and the license into one <code>.eap</code> package. <code>acap-build</code> refuses to build an app without a <code>LICENSE</code> file, so every app has one.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="560" height="276" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="85" width="140" height="130" rx="12"/>
+  <text class="t" x="100" y="119" text-anchor="middle">app/</text>
+  <text class="s" x="100" y="138" text-anchor="middle">manifest.json</text>
+  <text class="s" x="100" y="155" text-anchor="middle">main.c</text>
+  <text class="s" x="100" y="172" text-anchor="middle">Makefile</text>
+  <text class="s" x="100" y="189" text-anchor="middle">LICENSE</text>
+  <rect class="box" x="210" y="85" width="150" height="130" rx="12"/>
+  <text class="t" x="285" y="128" text-anchor="middle">SDK container</text>
+  <text class="s c" x="285" y="147" text-anchor="middle">acap-build</text>
+  <text class="s" x="285" y="165" text-anchor="middle">Docker or</text>
+  <text class="s" x="285" y="182" text-anchor="middle">Podman</text>
+  <rect class="box" x="400" y="85" width="150" height="130" rx="12"/>
+  <text class="t" x="475" y="128" text-anchor="middle">Package</text>
+  <text class="s c" x="475" y="147" text-anchor="middle">.eap</text>
+  <text class="s" x="475" y="165" text-anchor="middle">Tutorial_Hello_</text>
+  <text class="s" x="475" y="182" text-anchor="middle">1_0_1_aarch64</text>
+  <path class="route-page" d="M170 150 H208" marker-end="url(#m1)"/>
+  <path class="route-page" d="M360 150 H398" marker-end="url(#m1)"/>
+  <text class="s page-text" x="190" y="72" text-anchor="middle">1. ./build.sh</text>
+  <text class="s page-text" x="380" y="72" text-anchor="middle">2. build/</text>
+  <rect class="frame" x="620" y="12" width="250" height="276" rx="18"/>
+  <text class="k" x="642" y="40">AXIS CAMERA</text>
+  <rect class="box" x="645" y="50" width="200" height="100" rx="12"/>
+  <text class="t" x="745" y="87" text-anchor="middle">Your app</text>
+  <text class="s c" x="745" y="106" text-anchor="middle">tut_hello</text>
+  <text class="s" x="745" y="124" text-anchor="middle">runMode: never</text>
+  <rect class="box" x="645" y="190" width="200" height="80" rx="12"/>
+  <text class="t" x="745" y="226" text-anchor="middle">App log</text>
+  <text class="s" x="745" y="245" text-anchor="middle">syslog lines</text>
+  <path class="route-api" d="M550 115 H643" marker-end="url(#m2)"/>
+  <text class="s api-text" x="596" y="85" text-anchor="middle">3. install</text>
+  <text class="s api-text" x="596" y="103" text-anchor="middle">4. start</text>
+  <path class="route-page" d="M745 150 V188" marker-end="url(#m1)"/>
+  <text class="s" x="755" y="174" text-anchor="start">syslog</text>
+  <path class="route-api" d="M643 230 H555" marker-end="url(#m2)"/>
+  <text class="s api-text" x="596" y="258" text-anchor="middle">5. logs</text>
+  <text class="s" x="290" y="262" text-anchor="middle">3 to 5: with cam.sh, curl or the web page</text>
+</svg>
+</figure>
 <p>Because the folder is complete, it&#39;s also a template: to start your own app later, copy a lesson folder and change it.</p>
 <table>
 <thead>

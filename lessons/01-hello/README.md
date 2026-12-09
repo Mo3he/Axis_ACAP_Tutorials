@@ -1,7 +1,7 @@
 ---
 title: Your first app
 summary: Build a tiny app, install it on the camera, start it, and read what it says in the app log. It also lists the camera's AI devices.
-time: 20 minutes
+time: 20 to 40 minutes
 needs: Lesson 0
 code: yes
 ---
@@ -14,6 +14,12 @@ code: yes
 - How to build an app into an installable package (an `.eap` file)
 - How to install, start and stop it, from the web page and from the command line
 - How to read your app's log, the most important debugging tool you have
+
+## The big picture
+
+An ACAP app is a program that runs inside the camera, next to the camera's own software. It uses the camera's services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.
+
+![Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.](images/how-it-connects.webp)
 
 ## The files
 
@@ -34,6 +40,8 @@ lessons/01-hello/
 ```
 
 You only edit what's in `app/`. Building hands that folder to the ACAP SDK, which compiles `main.c` and packs the program, the manifest and the license into one `.eap` package. `acap-build` refuses to build an app without a `LICENSE` file, so every app has one.
+
+![1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.](images/how-it-works.webp)
 
 Because the folder is complete, it's also a template: to start your own app later, copy a lesson folder and change it.
 

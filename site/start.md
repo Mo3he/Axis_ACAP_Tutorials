@@ -14,11 +14,15 @@ Some things people build with ACAP:
 - Draw live data, like temperatures or queue lengths, on the video
 - Connect the camera to a VPN so it can be reached from anywhere
 
+How an app fits in the camera, and which part of the tutorials teaches each piece:
+
+![Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.](images/how-it-connects.webp)
+
 ## How these tutorials work
 
 The tutorials are **hands-on**. Every lesson is a small, complete app that you build on your computer and install on a real camera. You read the code, change it, and see what happens.
 
-1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. About an afternoon in total.
+1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. Plan a day or two in total; take each lesson at your own pace.
 2. **Tracks.** Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.
 
 Most lesson pages have the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), *build it with AI* (prompts for an AI assistant, tested on a camera), and *if something goes wrong*.

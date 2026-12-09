@@ -8,6 +8,7 @@
 //   site/start.md              the "Start here" landing page
 //   lessons/NN-name/README.md  one page per lesson (front matter + Markdown)
 //   lessons/NN-name/images/    WebP images used by that lesson
+//   site/images/               images used by start.md (diagrams as SVG + WebP)
 //   site/base.css              the shared look of axis.mohome.net project pages
 //   site/tutorial.css          styles for lesson pages
 //
@@ -384,8 +385,8 @@ function sidebar(lessons, current, depth, sections = []) {
 
 async function renderDiagrams() {
   const { default: sharp } = await import("sharp");
-  for (const name of fs.readdirSync(path.join(ROOT, "lessons"))) {
-    const dir = path.join(ROOT, "lessons", name, "images");
+  const dirs = fs.readdirSync(path.join(ROOT, "lessons")).map((name) => path.join(ROOT, "lessons", name, "images"));
+  for (const dir of [...dirs, path.join(ROOT, "site/images")]) {
     if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".svg"))) {
       const svg = path.join(dir, file);
@@ -460,7 +461,7 @@ ${content}
   });
 
   // Landing page
-  const render = markdownRenderer(linkMapper(null));
+  const render = markdownRenderer(linkMapper(null), path.join(ROOT, "site"));
   const start = frontMatter(fs.readFileSync(path.join(ROOT, "site/start.md"), "utf8"));
   const cards = lessons
     .map(

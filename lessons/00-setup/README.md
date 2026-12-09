@@ -1,7 +1,7 @@
 ---
 title: Set up your computer and camera
 summary: Install Docker or Podman, get the code, allow your own apps on the camera, and check that everything talks to each other.
-time: 30 to 60 minutes
+time: 1 to 2 hours
 ---
 
 # Lesson 0: Set up your computer and camera
@@ -17,6 +17,8 @@ You do this once. Every later lesson reuses this setup.
 
 > [!NOTE]
 > **Why containers?** Axis cameras run Linux on ARM processors. To build programs for them you need a *cross compiler* and the right libraries. Axis ships all of that as a ready-made container image, the **ACAP Native SDK**. Docker or Podman runs that image for you, the same way on every operating system.
+
+![On your computer, Docker or Podman runs the ACAP Native SDK container, and the tutorial code comes from git clone. cam.sh reads the camera's address and login from camera.env and talks to the camera over the network through VAPIX, the camera's HTTP API. On the camera you allow your own apps: Allow unsigned apps on AXIS OS 11 and 12, Developer Mode on AXIS OS 13. From lesson 1 on, the SDK builds the code into an .eap package that cam.sh installs.](images/how-it-works.webp)
 
 ## 1. Install Docker or Podman
 

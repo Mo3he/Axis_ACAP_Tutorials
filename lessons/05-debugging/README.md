@@ -1,7 +1,7 @@
 ---
 title: Debugging
 summary: Learn to read an app's log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.
-time: 40 minutes
+time: 45 to 90 minutes
 needs: Lesson 2
 code: yes
 ---
@@ -21,6 +21,8 @@ code: yes
 Your app runs on a device with no screen and no debugger attached. Most of the time, **the log is all you have**. The good news: when you know what to look for, the log tells you a lot more than your own `syslog` lines. The kernel and **systemd**, the service manager that starts and stops apps, report every crash and restart.
 
 This lesson's app has a setting called **Bug** that switches on a real bug. You'll switch each one on, read what happens, and learn to recognize it.
+
+![Several writers fill the camera's system log. 1. Your app, tut_debug, writes its own lines with syslog; setlogmask decides what it sends, and the camera leaves LOG_DEBUG lines out. 2. When the app crashes or exits, the kernel, systemd (sdktut_debug.service) and dbg-cgi (Core dump ID) report it, and with runMode respawn systemd restarts the app. 3. cam.sh logs or follow reads the system log with systemlog.cgi and keeps the lines about the app.](images/how-it-works.webp)
 
 ## Build, install and run
 

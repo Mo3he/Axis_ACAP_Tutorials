@@ -1,7 +1,7 @@
 ---
 title: A web page for your app
 summary: Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera's login.
-time: 40 minutes
+time: 45 to 90 minutes
 needs: Lesson 2
 code: yes
 ---

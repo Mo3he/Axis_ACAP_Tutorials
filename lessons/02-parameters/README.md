@@ -1,7 +1,7 @@
 ---
 title: Settings with parameters
 summary: Give your app settings that people can change in the camera's web page, and react to changes while the app runs.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lesson 1
 code: yes
 ---
@@ -30,6 +30,8 @@ This lesson's app logs a message on a timer. It has three settings:
 ```
 
 The `type` controls both what's allowed and how the web interface shows the setting: `bool` becomes a checkbox, `int` a number field with its limits, `string` a text box. The form also splits the name into words, so `IntervalSeconds` is shown as "Interval seconds". Other types include `enum` (a drop-down, used in lesson 5) and `password`, which hides its value.
+
+![1. You change a setting in the app's Settings dialog, with cam.sh set or with param.cgi. The camera stores it under root.Tut_params, with Enabled, Message and IntervalSeconds. 2. The camera calls the app's callback, on_param_changed. 3. The callback only schedules apply_settings on the main loop, 300 ms later. 4. apply_settings reads the new values and restarts the timer. 5. The timer, on_tick, logs Message every IntervalSeconds.](images/how-it-works.webp)
 
 ## Build, install and run
 

@@ -1,7 +1,7 @@
 ---
 title: Events the camera can act on
 summary: Send your own events, then use the camera's built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.
-time: 40 minutes
+time: 45 to 90 minutes
 needs: Lesson 2
 code: yes
 ---
@@ -27,6 +27,8 @@ This lesson's app sends two events:
 | --- | --- | --- |
 | **Switch** | Stateful | Follows the app's `Switch` setting: on or off. Rules can act *while* it's on. |
 | **Heartbeat** | Stateless | Every `HeartbeatSeconds`, with a counter. Rules act *once per pulse*. |
+
+![1. You set the app's Switch setting to yes, with cam.sh set or param.cgi. 2. The app, tut_events, sends its Switch event (stateful, on or off) to the camera's event system; it also sends a Heartbeat event (stateless) on a timer. 3. A rule you made, Tutorial switch, has Switch as its condition. 4. While the rule is active, its action shows the overlay text Switch is ON. Other actions could publish MQTT or flash the status LED.](images/how-it-works.webp)
 
 > [!TIP]
 > **Which kind should I use?** If it has a *state* that lasts (a door is open, a person is in the zone, a temperature is too high), use a **stateful** event. If it's a moment (a button was pressed, a car crossed a line, a barcode was read), use a **stateless** event.
