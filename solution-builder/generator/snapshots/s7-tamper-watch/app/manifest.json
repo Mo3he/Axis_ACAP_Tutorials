@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": [
+          "video"
+        ]
+      }
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "tamper_watch",
+      "friendlyName": "Tamper watch covered, dark or moved",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.6",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Video_Camera",
+          "default": "1",
+          "type": "int:min=1;max=8"
+        },
+        {
+          "name": "Change_Area",
+          "default": "30,30,40,40",
+          "type": "string"
+        },
+        {
+          "name": "Change_MinChange",
+          "default": "20",
+          "type": "int:min=1;max=100"
+        },
+        {
+          "name": "Change_NewReference",
+          "default": "no",
+          "type": "bool:no,yes"
+        },
+        {
+          "name": "Measure_DarkBelow",
+          "default": "40",
+          "type": "int:min=0;max=255"
+        },
+        {
+          "name": "Log_ReadingsEvery",
+          "default": "10",
+          "type": "int:min=0;max=3600"
+        }
+      ]
+    }
+  }
+}

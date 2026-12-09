@@ -59,6 +59,9 @@ jobs:
       - name: Guides name only code that exists
         run: node solution-builder/generator/check-guides.mjs
 
+      - name: Generated files match the snapshots
+        run: node solution-builder/generator/snapshots.mjs
+
       - name: Device-test suites assemble for every recipe
         run: |
           set -euo pipefail

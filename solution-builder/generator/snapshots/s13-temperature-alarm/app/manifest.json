@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "temp_alarm",
+      "friendlyName": "Temperature alarm with MQTT commands",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.7",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Sys_IntervalSeconds",
+          "default": "5",
+          "type": "int:min=1;max=3600"
+        },
+        {
+          "name": "Threshold_Signal",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Level",
+          "default": "70",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Hysteresis",
+          "default": "2",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_HoldSeconds",
+          "default": "5",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Mqtt_BrokerHost",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_BrokerPort",
+          "default": "1883",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Mqtt_Username",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_Password",
+          "default": "",
+          "type": "password"
+        },
+        {
+          "name": "Mqtt_TopicPrefix",
+          "default": "camera1",
+          "type": "string"
+        },
+        {
+          "name": "Commands_Allowed",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

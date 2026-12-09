@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "overlay": {
+      "enabled": true,
+      "required": true
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "clock_health",
+      "friendlyName": "Camera clock and health graph on the video",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.6",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Sys_IntervalSeconds",
+          "default": "5",
+          "type": "int:min=1;max=3600"
+        },
+        {
+          "name": "Overlay_Title",
+          "default": "Camera",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_Position",
+          "default": "bottomLeft",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "Overlay_TextColor",
+          "default": "#ffffff",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_BackgroundOpacity",
+          "default": "60",
+          "type": "int:min=0;max=100"
+        },
+        {
+          "name": "Clock_Format",
+          "default": "%Y-%m-%d %H:%M:%S",
+          "type": "string"
+        },
+        {
+          "name": "Clock_Position",
+          "default": "topRight",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "Graphics_Signal",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Graphics_Min",
+          "default": "0",
+          "type": "int:min=-1000000;max=1000000"
+        },
+        {
+          "name": "Graphics_Max",
+          "default": "0",
+          "type": "int:min=-1000000;max=1000000"
+        },
+        {
+          "name": "Graphics_Position",
+          "default": "bottomRight",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        }
+      ]
+    }
+  }
+}

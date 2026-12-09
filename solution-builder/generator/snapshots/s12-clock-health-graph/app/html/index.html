@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Camera clock and health graph on the video</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      h2 {
+        margin: 0 0 0.4rem;
+        font-size: 1.15rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input,
+      select {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      input[type="number"] {
+        width: 7rem;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: min(100%, 22rem);
+      }
+      input[type="color"] {
+        width: 4rem;
+        height: 2.4rem;
+        padding: 0.15rem;
+        vertical-align: middle;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+      }
+      .picture {
+        position: relative;
+        line-height: 0;
+      }
+      .picture img {
+        width: 100%;
+        border-radius: 0.4rem;
+      }
+      .picture canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      .saved {
+        color: var(--muted);
+        margin-left: 0.4rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Camera clock and health graph on the video</h1>
+      <section id="settings-sys-readings">
+        <h2>Camera health</h2>
+        <p class="muted">Reads the chip temperature, processor load and memory in use.</p>
+        <label for="f-Sys_IntervalSeconds">How often to read, in seconds</label>
+        <input id="f-Sys_IntervalSeconds" type="number" min="1" max="3600" data-param="Sys_IntervalSeconds" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-overlay-text">
+        <h2>Text panel on the video</h2>
+        <p class="muted">Shows every reading and state as a small table on the video.</p>
+        <label for="f-Overlay_Title">The panel&#39;s title</label>
+        <input id="f-Overlay_Title" type="text" data-param="Overlay_Title" />
+        <label for="f-Overlay_Position">The corner the panel sits in</label>
+        <select id="f-Overlay_Position" data-param="Overlay_Position"><option value="topLeft">Top left</option><option value="topRight">Top right</option><option value="bottomLeft">Bottom left</option><option value="bottomRight">Bottom right</option></select>
+        <label for="f-Overlay_TextColor">Text color as #rrggbb</label>
+        <input id="f-Overlay_TextColor" type="text" data-param="Overlay_TextColor" />
+        <label for="f-Overlay_BackgroundOpacity">How solid the background is, in percent</label>
+        <input id="f-Overlay_BackgroundOpacity" type="number" min="0" max="100" data-param="Overlay_BackgroundOpacity" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-overlay-clock">
+        <h2>Clock on the video</h2>
+        <p class="muted">Draws the date and time in a corner of the video, in every stream.</p>
+        <label for="f-Clock_Format">What to show, as for strftime: %H:%M:%S is the time, %Y-%m-%d the date</label>
+        <input id="f-Clock_Format" type="text" data-param="Clock_Format" />
+        <label for="f-Clock_Position">The corner the clock sits in</label>
+        <select id="f-Clock_Position" data-param="Clock_Position"><option value="topLeft">Top left</option><option value="topRight">Top right</option><option value="bottomLeft">Bottom left</option><option value="bottomRight">Bottom right</option></select>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-overlay-graphics">
+        <h2>Graph on the video</h2>
+        <p class="muted">Draws a line graph of one reading over the last minute, with a gauge of its value now.</p>
+        <label for="f-Graphics_Signal">The reading to draw, as source/name (such as health/cpu_load) or its label; empty: the first number that arrives</label>
+        <input id="f-Graphics_Signal" type="text" data-param="Graphics_Signal" />
+        <label for="f-Graphics_Min">The value at the bottom of the graph and the start of the gauge</label>
+        <input id="f-Graphics_Min" type="number" min="-1000000" max="1000000" data-param="Graphics_Min" />
+        <label for="f-Graphics_Max">The value at the top of the graph and the end of the gauge; 0: grow with the readings</label>
+        <input id="f-Graphics_Max" type="number" min="-1000000" max="1000000" data-param="Graphics_Max" />
+        <label for="f-Graphics_Position">The corner the graph sits in</label>
+        <select id="f-Graphics_Position" data-param="Graphics_Position"><option value="topLeft">Top left</option><option value="topRight">Top right</option><option value="bottomLeft">Bottom left</option><option value="bottomRight">Bottom right</option></select>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section>
+        <h2>Log</h2>
+        <p class="muted">The app's latest log lines.</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // This page talks to the camera's own APIs, so the app needs no web
+      // server: param.cgi reads and saves the settings, and systemlog.cgi
+      // gives the app's log. Every section saves only its own settings.
+      const APP = "clock_health";
+      const $ = (id) => document.getElementById(id);
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The fields of a section: every element with data-param. A password
+      // is saved only when one is typed, as the camera never shows it.
+      function fields(section) {
+        return [...section.querySelectorAll("[data-param]")];
+      }
+
+      function fill(params) {
+        for (const field of document.querySelectorAll("[data-param]")) {
+          const value = params[field.dataset.param];
+          if (value !== undefined && field.type !== "password") field.value = value;
+        }
+      }
+
+      async function save(section) {
+        const values = {};
+        for (const field of fields(section)) {
+          if (field.type === "password" && !field.value) continue;
+          values[field.dataset.param] = field.value;
+        }
+        try {
+          await setParams(values);
+          $("error").textContent = "";
+          const note = section.querySelector(".saved");
+          note.textContent = "Saved";
+          setTimeout(() => (note.textContent = ""), 2000);
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      }
+
+      for (const button of document.querySelectorAll("button.save")) {
+        button.onclick = () => save(button.closest("section"));
+      }
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-8).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      // Components with more than plain fields add their own code here.
+      const ready = [];
+
+
+      getParams()
+        .then((params) => {
+          fill(params);
+          for (const start of ready) start(params);
+        })
+        .catch((error) => ($("error").textContent = "Could not read the settings: " + error.message));
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

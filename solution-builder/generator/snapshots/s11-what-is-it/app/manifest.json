@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": [
+          "video"
+        ]
+      }
+    },
+    "deepLearningProcessor": {
+      "enabled": true,
+      "required": false
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "what_is_it",
+      "friendlyName": "What the camera sees, shown in Home Assistant",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Video_Camera",
+          "default": "1",
+          "type": "int:min=1;max=8"
+        },
+        {
+          "name": "Classify_Watch",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Classify_MinConfidence",
+          "default": "50",
+          "type": "int:min=1;max=99"
+        },
+        {
+          "name": "Mqtt_BrokerHost",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_BrokerPort",
+          "default": "1883",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Mqtt_Username",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_Password",
+          "default": "",
+          "type": "password"
+        },
+        {
+          "name": "Mqtt_TopicPrefix",
+          "default": "camera1",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

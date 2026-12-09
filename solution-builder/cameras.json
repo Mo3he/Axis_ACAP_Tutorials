@@ -1,0 +1,45 @@
+{
+  "_comment": "Camera models for the builder's camera picker. Values read from the test cameras (root.Properties, root.Input, root.Output).",
+  "cameras": [
+    {
+      "id": "p3288",
+      "title": "AXIS P3288-LV Dome Camera",
+      "soc": "artpec9",
+      "video": true,
+      "inputs": 1,
+      "outputs": 1
+    },
+    {
+      "id": "p1465",
+      "title": "AXIS P1465-LE Bullet Camera",
+      "soc": "artpec8",
+      "video": true,
+      "inputs": 1,
+      "outputs": 1
+    },
+    {
+      "id": "p7304",
+      "title": "AXIS P7304 Video Encoder",
+      "soc": "artpec7",
+      "video": true,
+      "inputs": 3,
+      "outputs": 1
+    },
+    {
+      "id": "m3098",
+      "title": "AXIS M3098-LV Dome Camera",
+      "soc": "cv75",
+      "video": true,
+      "inputs": 0,
+      "outputs": 0
+    },
+    {
+      "id": "d6310",
+      "title": "AXIS D6310 Air Quality Sensor",
+      "soc": "s6lm",
+      "video": true,
+      "inputs": 1,
+      "outputs": 1
+    }
+  ]
+}

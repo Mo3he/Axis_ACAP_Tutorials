@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": [
+          "video"
+        ]
+      }
+    },
+    "deepLearningProcessor": {
+      "enabled": true,
+      "required": false
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "hardhat_check",
+      "friendlyName": "Hard hat check with camera events",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.6",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Video_Camera",
+          "default": "1",
+          "type": "int:min=1;max=8"
+        },
+        {
+          "name": "Custom_MinConfidence",
+          "default": "40",
+          "type": "int:min=1;max=99"
+        },
+        {
+          "name": "Count_Object",
+          "default": "no-hardhat",
+          "type": "string"
+        },
+        {
+          "name": "Count_MinConfidence",
+          "default": "50",
+          "type": "int:min=1;max=99"
+        },
+        {
+          "name": "Count_MinCount",
+          "default": "1",
+          "type": "int:min=1;max=50"
+        },
+        {
+          "name": "Count_HoldSeconds",
+          "default": "3",
+          "type": "int:min=0;max=600"
+        },
+        {
+          "name": "Log_ReadingsEvery",
+          "default": "10",
+          "type": "int:min=0;max=3600"
+        }
+      ]
+    }
+  }
+}

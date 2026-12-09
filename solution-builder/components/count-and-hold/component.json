@@ -70,14 +70,7 @@
     "os": {
       "min": "11.11",
       "max": "13"
-    },
-    "soc": [
-      "artpec7",
-      "artpec8",
-      "artpec9",
-      "cv25",
-      "cv75"
-    ]
+    }
   },
   "lessonEvent": {
     "app": "cv_act",

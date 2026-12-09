@@ -3,18 +3,33 @@
   "title": "Home Assistant",
   "summary": "Makes the camera show up in Home Assistant by itself, with a sensor for every reading and state.",
   "track": "IoT",
-  "lesson": { "title": "Home Assistant (lesson 3)", "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/03-home-assistant/" },
+  "lesson": {
+    "title": "Home Assistant (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/03-home-assistant/"
+  },
   "role": "sink",
   "class": "HomeAssistant",
   "instance": "homeassistant",
   "ctor": "(app, APP_NAME, APP_LABEL, {{signals}})",
   "needs": "signals",
-  "requires": ["mqtt-publish"],
-  "files": ["home_assistant.h", "home_assistant.cpp"],
+  "requires": [
+    "mqtt-publish"
+  ],
+  "files": [
+    "home_assistant.h",
+    "home_assistant.cpp"
+  ],
   "consumes": [],
   "params": [],
   "resources": {},
   "pkgs": [],
-  "deps": ["paho"],
-  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+  "deps": [
+    "paho"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
 }

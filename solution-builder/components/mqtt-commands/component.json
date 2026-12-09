@@ -11,12 +11,23 @@
   "class": "MqttCommands",
   "instance": "commands",
   "ctor": "(app, mqtt, \"commands\")",
-  "requires": ["mqtt-publish"],
-  "files": ["mqtt_commands.h", "mqtt_commands.cpp"],
+  "requires": [
+    "mqtt-publish"
+  ],
+  "files": [
+    "mqtt_commands.h",
+    "mqtt_commands.cpp"
+  ],
   "consumes": [],
   "produces": {
     "observations": [],
-    "states": [{ "name": "alarm", "label": "Alarm", "data": [] }]
+    "states": [
+      {
+        "name": "alarm",
+        "label": "Alarm",
+        "data": []
+      }
+    ]
   },
   "params": [
     {
@@ -28,6 +39,13 @@
   ],
   "resources": {},
   "pkgs": [],
-  "deps": ["paho"],
-  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+  "deps": [
+    "paho"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
 }

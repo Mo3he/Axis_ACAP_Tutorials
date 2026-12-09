@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauge trend on the video with an alarm level</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      h2 {
+        margin: 0 0 0.4rem;
+        font-size: 1.15rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input,
+      select {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      input[type="number"] {
+        width: 7rem;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: min(100%, 22rem);
+      }
+      input[type="color"] {
+        width: 4rem;
+        height: 2.4rem;
+        padding: 0.15rem;
+        vertical-align: middle;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+      }
+      .picture {
+        position: relative;
+        line-height: 0;
+      }
+      .picture img {
+        width: 100%;
+        border-radius: 0.4rem;
+      }
+      .picture canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      .saved {
+        color: var(--muted);
+        margin-left: 0.4rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Gauge trend on the video with an alarm level</h1>
+      <section id="settings-opencv-gauge">
+        <h2>Gauge reader</h2>
+        <p class="muted">Reads a dial gauge, such as a pressure or temperature gauge, and says when it&#39;s above a limit.</p>
+        <label for="f-Video_Camera">Which view to analyze: 1, or a view area such as 2</label>
+        <input id="f-Video_Camera" type="number" min="1" max="8" data-param="Video_Camera" />
+        <label for="f-Gauge_Center">The gauge&#39;s center, x,y in percent of the picture</label>
+        <input id="f-Gauge_Center" type="text" data-param="Gauge_Center" />
+        <label for="f-Gauge_Min">The lowest mark, x,y in percent</label>
+        <input id="f-Gauge_Min" type="text" data-param="Gauge_Min" />
+        <label for="f-Gauge_Max">The highest mark, x,y in percent</label>
+        <input id="f-Gauge_Max" type="text" data-param="Gauge_Max" />
+        <label for="f-Gauge_Clockwise">The needle goes clockwise from the lowest to the highest mark</label>
+        <select id="f-Gauge_Clockwise" data-param="Gauge_Clockwise"><option value="no">no</option><option value="yes">yes</option></select>
+        <label for="f-Gauge_MinValue">The value at the lowest mark</label>
+        <input id="f-Gauge_MinValue" type="text" data-param="Gauge_MinValue" />
+        <label for="f-Gauge_MaxValue">The value at the highest mark</label>
+        <input id="f-Gauge_MaxValue" type="text" data-param="Gauge_MaxValue" />
+        <label for="f-Gauge_AlarmAbove">The &quot;above limit&quot; state is on above this value</label>
+        <input id="f-Gauge_AlarmAbove" type="text" data-param="Gauge_AlarmAbove" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-threshold">
+        <h2>Threshold</h2>
+        <p class="muted">Watches one number, such as the temperature, and reports &quot;above&quot; while it is above a level, without flickering.</p>
+        <label for="f-Threshold_Signal">The reading to watch, as source/name (such as health/temperature) or its label; empty: the first number that arrives</label>
+        <input id="f-Threshold_Signal" type="text" data-param="Threshold_Signal" />
+        <label for="f-Threshold_Level">Above this value the state turns on; decimals such as 1.5 work</label>
+        <input id="f-Threshold_Level" type="text" data-param="Threshold_Level" />
+        <label for="f-Threshold_Hysteresis">The state turns off again only below the level minus this</label>
+        <input id="f-Threshold_Hysteresis" type="text" data-param="Threshold_Hysteresis" />
+        <label for="f-Threshold_HoldSeconds">How long a change must last before it counts, in seconds</label>
+        <input id="f-Threshold_HoldSeconds" type="number" min="0" max="3600" data-param="Threshold_HoldSeconds" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-overlay-graphics">
+        <h2>Graph on the video</h2>
+        <p class="muted">Draws a line graph of one reading over the last minute, with a gauge of its value now.</p>
+        <label for="f-Graphics_Signal">The reading to draw, as source/name (such as health/cpu_load) or its label; empty: the first number that arrives</label>
+        <input id="f-Graphics_Signal" type="text" data-param="Graphics_Signal" />
+        <label for="f-Graphics_Min">The value at the bottom of the graph and the start of the gauge</label>
+        <input id="f-Graphics_Min" type="number" min="-1000000" max="1000000" data-param="Graphics_Min" />
+        <label for="f-Graphics_Max">The value at the top of the graph and the end of the gauge; 0: grow with the readings</label>
+        <input id="f-Graphics_Max" type="number" min="-1000000" max="1000000" data-param="Graphics_Max" />
+        <label for="f-Graphics_Position">The corner the graph sits in</label>
+        <select id="f-Graphics_Position" data-param="Graphics_Position"><option value="topLeft">Top left</option><option value="topRight">Top right</option><option value="bottomLeft">Bottom left</option><option value="bottomRight">Bottom right</option></select>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-log-results">
+        <h2>Log</h2>
+        <p class="muted">Writes every state change, and the readings now and then, to the app&#39;s log.</p>
+        <label for="f-Log_ReadingsEvery">Seconds between log lines for each reading; 0: states only</label>
+        <input id="f-Log_ReadingsEvery" type="number" min="0" max="3600" data-param="Log_ReadingsEvery" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section>
+        <h2>Log</h2>
+        <p class="muted">The app's latest log lines.</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // This page talks to the camera's own APIs, so the app needs no web
+      // server: param.cgi reads and saves the settings, and systemlog.cgi
+      // gives the app's log. Every section saves only its own settings.
+      const APP = "gauge_trend";
+      const $ = (id) => document.getElementById(id);
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The fields of a section: every element with data-param. A password
+      // is saved only when one is typed, as the camera never shows it.
+      function fields(section) {
+        return [...section.querySelectorAll("[data-param]")];
+      }
+
+      function fill(params) {
+        for (const field of document.querySelectorAll("[data-param]")) {
+          const value = params[field.dataset.param];
+          if (value !== undefined && field.type !== "password") field.value = value;
+        }
+      }
+
+      async function save(section) {
+        const values = {};
+        for (const field of fields(section)) {
+          if (field.type === "password" && !field.value) continue;
+          values[field.dataset.param] = field.value;
+        }
+        try {
+          await setParams(values);
+          $("error").textContent = "";
+          const note = section.querySelector(".saved");
+          note.textContent = "Saved";
+          setTimeout(() => (note.textContent = ""), 2000);
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      }
+
+      for (const button of document.querySelectorAll("button.save")) {
+        button.onclick = () => save(button.closest("section"));
+      }
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-8).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      // Components with more than plain fields add their own code here.
+      const ready = [];
+
+
+      getParams()
+        .then((params) => {
+          fill(params);
+          for (const start of ready) start(params);
+        })
+        .catch((error) => ($("error").textContent = "Could not read the settings: " + error.message));
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

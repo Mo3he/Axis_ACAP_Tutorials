@@ -66,5 +66,8 @@ export function loadCatalogue(root) {
   if (existsSync(recipeDir)) {
     for (const f of readdirSync(recipeDir).filter((f) => f.endsWith(".json")).sort()) recipes.push(readJson(join(recipeDir, f)));
   }
-  return { version: 1, runtime, deps, components, recipes };
+  // Camera models for the picker: chip, video, I/O ports.
+  const cameraFile = join(root, "cameras.json");
+  const cameras = existsSync(cameraFile) ? readJson(cameraFile).cameras : [];
+  return { version: 1, runtime, deps, components, recipes, cameras };
 }

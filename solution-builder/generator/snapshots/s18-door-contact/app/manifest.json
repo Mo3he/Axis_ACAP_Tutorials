@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "door_contact",
+      "friendlyName": "Door contact",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.6",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        {
+          "name": "Input_Port",
+          "default": "1",
+          "type": "int:min=1;max=64"
+        },
+        {
+          "name": "Mqtt_BrokerHost",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_BrokerPort",
+          "default": "1883",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Mqtt_Username",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_Password",
+          "default": "",
+          "type": "password"
+        },
+        {
+          "name": "Mqtt_TopicPrefix",
+          "default": "camera1",
+          "type": "string"
+        },
+        {
+          "name": "Log_ReadingsEvery",
+          "default": "10",
+          "type": "int:min=0;max=3600"
+        }
+      ]
+    }
+  }
+}

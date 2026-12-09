@@ -11,8 +11,15 @@
   "class": "RestApi",
   "instance": "api",
   "needs": "signals",
-  "files": ["rest_api.h", "rest_api.cpp"],
-  "consumes": ["observations", "states", "detections"],
+  "files": [
+    "rest_api.h",
+    "rest_api.cpp"
+  ],
+  "consumes": [
+    "observations",
+    "states",
+    "detections"
+  ],
   "params": [
     {
       "name": "Api_IntervalSeconds",
@@ -21,9 +28,22 @@
       "help": "how often the live status may send news, in seconds"
     }
   ],
-  "reverseProxy": [{ "apiPath": "api", "target": "http://127.0.0.1:2306", "access": "admin" }],
+  "reverseProxy": [
+    {
+      "apiPath": "api",
+      "target": "http://127.0.0.1:2306",
+      "access": "admin"
+    }
+  ],
   "resources": {},
-  "pkgs": ["jansson"],
+  "pkgs": [
+    "jansson"
+  ],
   "deps": [],
-  "compat": { "os": { "min": "11.11", "max": "13" }, "soc": ["artpec7", "artpec8", "artpec9", "cv25", "cv75"] }
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
 }
