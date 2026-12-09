@@ -63,9 +63,19 @@
           "type": "int:min=0;max=600"
         },
         {
+          "name": "Events_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
           "name": "Log_ReadingsEvery",
           "default": "10",
           "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Log_Send",
+          "default": "*",
+          "type": "string"
         }
       ]
     }

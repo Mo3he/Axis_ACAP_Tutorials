@@ -31,6 +31,7 @@ int main() try {
                           "Overlay_Position",
                           "Overlay_TextColor",
                           "Overlay_BackgroundOpacity",
+                          "Overlay_Send",
                           "Clock_Format",
                           "Clock_Position",
                           "Graphics_Signal",
@@ -41,7 +42,7 @@ int main() try {
 
     // Sinks: where results go.
     OverlayText overlay(app);
-    auto overlay_registration = app.add_sink(overlay);
+    auto overlay_registration = app.add_sink(overlay, "Overlay_Send");
     OverlayClock clock(app);
     auto clock_registration = app.add_sink(clock);
     OverlayGraphics graphics(app);

@@ -29,18 +29,20 @@ int main() try {
                           "Overlay_Position",
                           "Overlay_TextColor",
                           "Overlay_BackgroundOpacity",
+                          "Overlay_Send",
                           "Mqtt_BrokerHost",
                           "Mqtt_BrokerPort",
                           "Mqtt_Username",
                           "Mqtt_Password",
                           "Mqtt_TopicPrefix",
+                          "Mqtt_Send",
                       });
 
     // Sinks: where results go.
     OverlayText overlay(app);
-    auto overlay_registration = app.add_sink(overlay);
+    auto overlay_registration = app.add_sink(overlay, "Overlay_Send");
     MqttPublish mqtt(app);
-    auto mqtt_registration = app.add_sink(mqtt);
+    auto mqtt_registration = app.add_sink(mqtt, "Mqtt_Send");
 
     // Sources: results made on the main loop.
     SysReadings health(app, "health");

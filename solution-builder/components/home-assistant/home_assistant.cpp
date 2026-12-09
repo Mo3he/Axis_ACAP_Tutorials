@@ -47,7 +47,11 @@ HomeAssistant::~HomeAssistant() {
 std::string HomeAssistant::discovery() const {
     std::string id = device_id(prefix_);
     std::string components;
+    Route route(route_);
     for (const SignalSpec& s : signals_) {
+        if (!route.allows(s.source + "/" + s.name)) {
+            continue;  // MQTT doesn't send it, so Home Assistant would get nothing
+        }
         std::string key   = s.source + "_" + s.name;
         std::string topic = prefix_ + "/" + s.source + "/" + s.name;
         std::string c     = "{\"name\":" + json_string(s.label) + ",\"unique_id\":" + json_string(id + "_" + key) +
@@ -76,11 +80,13 @@ void HomeAssistant::on_settings(const Settings& settings) {
     std::string host = settings.text("Mqtt_BrokerHost"), user = settings.text("Mqtt_Username");
     std::string password = settings.text("Mqtt_Password"), prefix = settings.text("Mqtt_TopicPrefix", "camera1");
     int port = settings.number("Mqtt_BrokerPort", 1883, 1, 65535);
-    if (client_ && host == host_ && user == user_ && password == password_ && prefix == prefix_ && port == port_) {
+    std::string route = settings.text("Mqtt_Send", "*");
+    if (client_ && host == host_ && user == user_ && password == password_ && prefix == prefix_ && port == port_ &&
+        route == route_) {
         return;
     }
     disconnect();
-    host_ = host, user_ = user, password_ = password, prefix_ = prefix, port_ = port;
+    host_ = host, user_ = user, password_ = password, prefix_ = prefix, port_ = port, route_ = route;
     if (host_.empty()) {
         return;
     }

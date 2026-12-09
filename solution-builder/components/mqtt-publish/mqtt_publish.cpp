@@ -36,6 +36,23 @@ void MqttPublish::on_settings(const Settings& settings) {
     Config config{settings.text("Mqtt_BrokerHost"), settings.text("Mqtt_Username"),
                   settings.text("Mqtt_Password"), settings.text("Mqtt_TopicPrefix", "camera1"),
                   settings.number("Mqtt_BrokerPort", 1883, 1, 65535)};
+    // States Mqtt_Send no longer lets through: not repeated at the next
+    // connect, and their retained message is cleared (an empty one).
+    Route route(settings.text("Mqtt_Send", "*"));
+    std::vector<std::string> dropped;
+    {
+        std::lock_guard lock(states_mutex_);
+        std::erase_if(states_, [&](const auto& state) {
+            bool drop = !route.allows(state.first);
+            if (drop) {
+                dropped.push_back(state.first);
+            }
+            return drop;
+        });
+    }
+    for (const std::string& name : dropped) {
+        publish(config_.prefix + "/" + name, "", true);
+    }
     if (client_ && config == config_) {
         return;
     }

@@ -33,16 +33,18 @@ int main() try {
                           "Count_MinConfidence",
                           "Count_MinCount",
                           "Count_HoldSeconds",
+                          "Events_Send",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
     CameraEvents events(app, APP_NAME, APP_LABEL, {
                             {"count", "present", "Object present", {"object", "count"}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Rules: turn results into new results, such as a count into "present".
     CountAndHold count(app, "count");

@@ -59,6 +59,11 @@
           "name": "Api_IntervalSeconds",
           "default": "2",
           "type": "int:min=1;max=3600"
+        },
+        {
+          "name": "Api_Send",
+          "default": "*",
+          "type": "string"
         }
       ]
     }

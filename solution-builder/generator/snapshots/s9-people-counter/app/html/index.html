@@ -148,6 +148,15 @@
         <input id="f-Count_HoldSeconds" type="number" min="0" max="600" data-param="Count_HoldSeconds" />
         <div><button class="save" type="button">Save</button><span class="saved"></span></div>
       </section>
+      <section id="settings-camera-events">
+        <h2>Camera events</h2>
+        <p class="muted">Turns every on/off state into a camera event, for the camera&#39;s own rules: record, switch an output, send an email.</p>
+        <fieldset class="routes"><legend>What goes to Camera events</legend>
+          <label class="route"><input type="checkbox" data-route="Events_Send" value="count/present" /> Object present <code>count/present</code></label>
+          <input type="hidden" data-param="Events_Send" />
+        </fieldset>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
       <section id="settings-mqtt-publish">
         <h2>MQTT</h2>
         <p class="muted">Sends every reading and state to an MQTT broker.</p>
@@ -161,6 +170,12 @@
         <input id="f-Mqtt_Password" type="password" placeholder="(unchanged)" autocomplete="new-password" data-param="Mqtt_Password" />
         <label for="f-Mqtt_TopicPrefix">The start of every topic</label>
         <input id="f-Mqtt_TopicPrefix" type="text" data-param="Mqtt_TopicPrefix" />
+        <fieldset class="routes"><legend>What goes to MQTT</legend>
+          <label class="route"><input type="checkbox" data-route="Mqtt_Send" value="detect/count" /> Objects found <code>detect/count</code></label>
+          <label class="route"><input type="checkbox" data-route="Mqtt_Send" value="count/count" /> Objects counted <code>count/count</code></label>
+          <label class="route"><input type="checkbox" data-route="Mqtt_Send" value="count/present" /> Object present <code>count/present</code></label>
+          <input type="hidden" data-param="Mqtt_Send" />
+        </fieldset>
         <div><button class="save" type="button">Save</button><span class="saved"></span></div>
       </section>
       <section>
@@ -240,7 +255,20 @@
 
       // Components with more than plain fields add their own code here.
       const ready = [];
-
+      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(`[data-route="${hidden.dataset.param}"]`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });
 
       getParams()
         .then((params) => {

@@ -150,8 +150,8 @@
         <p class="muted">Switches an output port, such as a relay for a light or a buzzer, with one of the on/off states: following it, inverted, or as a pulse.</p>
         <label for="f-Output_Port">The output to switch, numbered from 1 as on the camera&#39;s I/O ports page</label>
         <input id="f-Output_Port" type="number" min="1" max="64" data-param="Output_Port" />
-        <label for="f-Output_Follows">The state that switches it, as source/name (such as color/match) or its label; empty: the first state</label>
-        <input id="f-Output_Follows" type="text" data-param="Output_Follows" />
+        <label for="f-Output_Follows">The output follows</label>
+        <select id="f-Output_Follows" data-param="Output_Follows"><option value="">(the first one)</option><option value="color/match">Color matches (color/match)</option></select>
         <label for="f-Output_Mode">How the output follows the state</label>
         <select id="f-Output_Mode" data-param="Output_Mode"><option value="follow">Follow the state</option><option value="invert">Opposite of the state</option><option value="pulse">Pulse when the state turns on</option></select>
         <label for="f-Output_PulseMs">How long a pulse lasts, in milliseconds</label>
@@ -163,6 +163,12 @@
         <p class="muted">Writes every state change, and the readings now and then, to the app&#39;s log.</p>
         <label for="f-Log_ReadingsEvery">Seconds between log lines for each reading; 0: states only</label>
         <input id="f-Log_ReadingsEvery" type="number" min="0" max="3600" data-param="Log_ReadingsEvery" />
+        <fieldset class="routes"><legend>What goes to Log</legend>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="color/seen_color" /> Seen color <code>color/seen_color</code></label>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="color/difference" /> Difference <code>color/difference</code></label>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="color/match" /> Color matches <code>color/match</code></label>
+          <input type="hidden" data-param="Log_Send" />
+        </fieldset>
         <div><button class="save" type="button">Save</button><span class="saved"></span></div>
       </section>
       <section>
@@ -242,6 +248,20 @@
 
       // Components with more than plain fields add their own code here.
       const ready = [];
+      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(`[data-route="${hidden.dataset.param}"]`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });
       // Color check: the area picker of the OpenCV track, lesson 2. The
       // picture is the same size as the app's frames, from the same view.
       ready.push((params) => {

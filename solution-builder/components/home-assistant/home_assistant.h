@@ -42,6 +42,7 @@ private:
     std::string app_name_, app_label_;
     std::vector<SignalSpec> signals_;
     std::string host_, user_, password_, prefix_;
+    std::string route_ = "*";  // Mqtt_Send: Home Assistant offers what MQTT sends
     int port_         = 1883;
     MQTTAsync client_ = nullptr;
     std::string topic_, payload_;  // the discovery message; Paho's thread reads them on connect

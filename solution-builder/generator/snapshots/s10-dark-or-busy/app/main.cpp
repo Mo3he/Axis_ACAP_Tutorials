@@ -28,7 +28,9 @@ int main() try {
                           "Video_Camera",
                           "Scene_DarkBelow",
                           "Scene_MotionAbove",
+                          "Events_Send",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
@@ -36,9 +38,9 @@ int main() try {
                             {"scene", "dark", "Scene is dark", {"brightness"}},
                             {"scene", "motion", "Motion", {"motion"}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     SceneMeter scene(app, "scene");

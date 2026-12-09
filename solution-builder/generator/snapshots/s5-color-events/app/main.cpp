@@ -29,16 +29,18 @@ int main() try {
                           "Color_Area",
                           "Color_Color",
                           "Color_Tolerance",
+                          "Events_Send",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
     CameraEvents events(app, APP_NAME, APP_LABEL, {
                             {"color", "match", "Color matches", {"seen_color"}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     ColorMatch color(app, "color");

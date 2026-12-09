@@ -12,6 +12,8 @@ Declaring takes the camera a moment. A state that arrives before its event is re
 
 The events part doesn't know the color check, or any other part: it gets `StateChange` messages, like every sink. That's why it needs nothing new to work with a part added later. Readings (`Observation`) aren't events; it ignores them.
 
+Which states become events is a setting, `Events_Send`: `*` for all, or a list such as `color/match`. `main.cpp` registers the part with it (`app.add_sink(events, "Events_Send")`), so the app only hands it those states; and `CameraEvents::on_settings()` declares just those events, and undeclares one you take off the list (after sending it "off"), so the camera's rule editor offers only what you send.
+
 ## Try it
 
 ```sh

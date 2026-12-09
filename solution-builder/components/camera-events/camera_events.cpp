@@ -20,56 +20,82 @@ static std::string event_name(const std::string& source, const std::string& name
 
 CameraEvents::CameraEvents(App& app, const std::string& app_name, const std::string& app_label,
                            std::vector<EventSpec> specs)
-    : handler_(ax_event_handler_new()) {
+    : handler_(ax_event_handler_new()), app_name_(app_name), app_label_(app_label), specs_(std::move(specs)) {
     (void)app;
     if (!handler_) {
         throw std::runtime_error("Could not connect to the event system");
     }
-    for (EventSpec& spec : specs) {
-        // Every event has the same topic path, as in Foundations lesson 3:
-        //   tnsaxis:CameraApplicationPlatform / <app> / <event>
-        // The "nice names" are what people see in the camera's rule editor.
-        std::string name        = event_name(spec.source, spec.name);
-        AXEventKeyValueSet* set = ax_event_key_value_set_new();
-        ax_event_key_value_set_add_key_value(set, "topic0", "tnsaxis", "CameraApplicationPlatform",
-                                             AX_VALUE_TYPE_STRING, nullptr);
-        ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", app_name.c_str(),
-                                             AX_VALUE_TYPE_STRING, nullptr);
-        ax_event_key_value_set_add_nice_names(set, "topic1", "tnsaxis", app_name.c_str(),
-                                              app_label.c_str(), nullptr);
-        ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", name.c_str(),
-                                             AX_VALUE_TYPE_STRING, nullptr);
-        ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", name.c_str(),
-                                              spec.label.c_str(), nullptr);
-        // Stateful: "active" is the state. The details are data too.
-        gboolean off = FALSE;
-        ax_event_key_value_set_add_key_value(set, "active", nullptr, &off, AX_VALUE_TYPE_BOOL, nullptr);
-        ax_event_key_value_set_mark_as_data(set, "active", nullptr, nullptr);
-        for (const std::string& key : spec.data) {
-            ax_event_key_value_set_add_key_value(set, key.c_str(), nullptr, "", AX_VALUE_TYPE_STRING,
-                                                 nullptr);
-            ax_event_key_value_set_mark_as_data(set, key.c_str(), nullptr, nullptr);
-        }
-
-        Event event;
-        GError* error = nullptr;
-        gboolean ok   = ax_event_handler_declare(handler_.get(), set, FALSE, &event.id, on_declared,
-                                                 this, &error);
-        ax_event_key_value_set_free(set);
-        if (!ok) {
-            throw_error("Could not declare the event " + name, error);
-        }
-        syslog(LOG_INFO, "Event: %s (%s)", name.c_str(), spec.label.c_str());
-        std::string key = spec.source + "/" + spec.name;
-        event.spec      = std::move(spec);
-        events_[key]    = std::move(event);
-    }
+    // The events are declared in on_settings(), which add_sink() calls at once.
 }
 
 CameraEvents::~CameraEvents() {
     for (auto& [key, event] : events_) {
         ax_event_handler_undeclare(handler_.get(), event.id, nullptr);
     }
+}
+
+// Declare the states Events_Send lets through, and undeclare the others.
+void CameraEvents::on_settings(const Settings& settings) {
+    Route route(settings.text("Events_Send", "*"));
+    for (const EventSpec& spec : specs_) {
+        std::string key = spec.source + "/" + spec.name;
+        bool wanted     = route.allows(key);
+        if (wanted && !events_.contains(key)) {
+            declare(spec);
+        } else if (!wanted && events_.contains(key)) {
+            undeclare(key);
+        }
+    }
+}
+
+void CameraEvents::declare(const EventSpec& spec) {
+    // Every event has the same topic path, as in Foundations lesson 3:
+    //   tnsaxis:CameraApplicationPlatform / <app> / <event>
+    // The "nice names" are what people see in the camera's rule editor.
+    std::string name        = event_name(spec.source, spec.name);
+    AXEventKeyValueSet* set = ax_event_key_value_set_new();
+    ax_event_key_value_set_add_key_value(set, "topic0", "tnsaxis", "CameraApplicationPlatform",
+                                         AX_VALUE_TYPE_STRING, nullptr);
+    ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", app_name_.c_str(),
+                                         AX_VALUE_TYPE_STRING, nullptr);
+    ax_event_key_value_set_add_nice_names(set, "topic1", "tnsaxis", app_name_.c_str(),
+                                          app_label_.c_str(), nullptr);
+    ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", name.c_str(),
+                                         AX_VALUE_TYPE_STRING, nullptr);
+    ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", name.c_str(),
+                                          spec.label.c_str(), nullptr);
+    // Stateful: "active" is the state. The details are data too.
+    gboolean off = FALSE;
+    ax_event_key_value_set_add_key_value(set, "active", nullptr, &off, AX_VALUE_TYPE_BOOL, nullptr);
+    ax_event_key_value_set_mark_as_data(set, "active", nullptr, nullptr);
+    for (const std::string& key : spec.data) {
+        ax_event_key_value_set_add_key_value(set, key.c_str(), nullptr, "", AX_VALUE_TYPE_STRING,
+                                             nullptr);
+        ax_event_key_value_set_mark_as_data(set, key.c_str(), nullptr, nullptr);
+    }
+
+    Event event;
+    GError* error = nullptr;
+    gboolean ok   = ax_event_handler_declare(handler_.get(), set, FALSE, &event.id, on_declared,
+                                             this, &error);
+    ax_event_key_value_set_free(set);
+    if (!ok) {
+        throw_error("Could not declare the event " + name, error);
+    }
+    syslog(LOG_INFO, "Event: %s (%s)", name.c_str(), spec.label.c_str());
+    event.spec                                  = spec;
+    events_[spec.source + "/" + spec.name] = std::move(event);
+}
+
+// No longer wanted: off first, if it's on, so no rule stays triggered.
+void CameraEvents::undeclare(const std::string& key) {
+    Event& event = events_.at(key);
+    if (event.ready && event.active) {
+        send(event, StateChange{event.spec.source, event.spec.name, event.spec.label, false, false, {}});
+    }
+    ax_event_handler_undeclare(handler_.get(), event.id, nullptr);
+    syslog(LOG_INFO, "Event: %s no longer sent", event_name(event.spec.source, event.spec.name).c_str());
+    events_.erase(key);
 }
 
 // The camera has finished declaring an event: send what waited for it.

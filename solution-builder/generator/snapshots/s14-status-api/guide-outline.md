@@ -20,5 +20,6 @@
 ### How it works
 ### How it connects
 ### Try it
+## How the parts are connected
 ## Test it all together
 ## Where to go next

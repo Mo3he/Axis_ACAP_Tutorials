@@ -22,6 +22,8 @@ Three things keep the broker up to date, whatever happens:
 
 `MqttPublish` is a sink, like the panel: it doesn't know who sends the messages. The topic is made from the message itself (`source` and `name`), so a new component's results get topics of their own without changes here.
 
+What it sends is a setting, `Mqtt_Send`: `*` for all, or a list such as `color/match,health/temperature`. The app filters the messages before they reach `MqttPublish` (`app.add_sink(mqtt, "Mqtt_Send")` in `main.cpp`). When a state leaves the list, `MqttPublish::on_settings()` clears its retained message on the broker with an empty one.
+
 Other parts can listen to the broker through this connection: `subscribe()` takes a topic below the prefix, such as `set/#`, and a function to call when a message arrives on it. MQTT commands uses it. The component asks the broker for those topics each time it connects, and `on_arrived()` calls the function on Paho's thread.
 
 When the app stops, `finish()` sends `offline` and waits, with a deadline, until the broker has it. That's why the stop order matters: the analyzers stop first, their last state changes are delivered, and only then does MQTT say goodbye.

@@ -39,6 +39,35 @@ int Settings::number(std::string_view name, int fallback, int min, int max) cons
     return static_cast<int>(std::clamp<long>(number, min, max));
 }
 
+Route::Route(std::string_view list) : all_(list == "*") {
+    std::string text(list);
+    if (all_) {
+        return;
+    }
+    size_t start = 0;
+    while (start <= text.size()) {
+        size_t end      = text.find(',', start);
+        std::string key = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        key.erase(0, key.find_first_not_of(' '));
+        key.erase(key.find_last_not_of(' ') + 1);
+        if (!key.empty()) {
+            keys_.push_back(key);
+        }
+        if (end == std::string::npos) {
+            break;
+        }
+        start = end + 1;
+    }
+}
+
+bool Route::allows(std::string_view key) const {
+    return all_ || std::find(keys_.begin(), keys_.end(), key) != keys_.end();
+}
+
+std::string key_of(const Message& message) {
+    return std::visit([](const auto& m) { return m.source + "/" + m.name; }, message);
+}
+
 void throw_error(const std::string& what, GError* error) {
     std::string message = what + ": " + (error ? error->message : "unknown error");
     if (error) {
@@ -135,7 +164,7 @@ void App::shutdown() {
     }
 
     auto deadline = Clock::now() + std::chrono::seconds(3);
-    for (Sink* sink : std::vector<Sink*>(sinks_)) {
+    for (Sink* sink : sinks()) {
         try {
             sink->finish(deadline);
         } catch (const std::exception& e) {
@@ -150,10 +179,22 @@ Registration App::add_source(Source& source) {
     return Registration([this, &source] { std::erase(sources_, &source); });
 }
 
-Registration App::add_sink(Sink& sink) {
-    sinks_.push_back(&sink);
+Registration App::add_sink(Sink& sink, std::string route_param) {
+    Route route(route_param.empty() ? "*" : settings()->text(route_param, "*"));
+    sinks_.push_back({&sink, std::move(route_param), std::move(route)});
     sink.on_settings(*settings());
-    return Registration([this, &sink] { std::erase(sinks_, &sink); });
+    return Registration([this, &sink] {
+        std::erase_if(sinks_, [&sink](const Connected& c) { return c.sink == &sink; });
+    });
+}
+
+// A copy of the list: a sink may add or remove sinks while it's called.
+std::vector<Sink*> App::sinks() const {
+    std::vector<Sink*> list;
+    for (const Connected& c : sinks_) {
+        list.push_back(c.sink);
+    }
+    return list;
 }
 
 Registration App::add_worker(Worker& worker) {
@@ -240,8 +281,30 @@ void App::settings_changed(const Settings& settings) {
     for (Source* source : std::vector<Source*>(sources_)) {
         source->on_settings(settings);
     }
-    for (Sink* sink : std::vector<Sink*>(sinks_)) {
+    // A route that now lets a state through: that sink gets its current
+    // value, after its own settings, so it needn't wait for the next change.
+    std::vector<std::pair<Sink*, StateChange>> replay;
+    for (Connected& c : sinks_) {
+        if (c.route_param.empty()) {
+            continue;
+        }
+        Route route(settings.text(c.route_param, "*"));
+        for (const auto& [key, state] : states_) {
+            if (route.allows(key) && !c.route.allows(key)) {
+                replay.emplace_back(c.sink, state);
+            }
+        }
+        c.route = std::move(route);
+    }
+    for (Sink* sink : sinks()) {
         sink->on_settings(settings);
+    }
+    for (auto& [sink, state] : replay) {
+        try {
+            sink->on_message(state);
+        } catch (const std::exception& e) {
+            syslog(LOG_WARNING, "A sink failed: %s", e.what());
+        }
     }
 }
 
@@ -344,8 +407,19 @@ bool App::pending() {
     return !ordered_.empty() || !latest_.empty();
 }
 
+// To every sink whose route lets the message through.
 void App::deliver(const Message& message) {
-    for (Sink* sink : std::vector<Sink*>(sinks_)) {
+    std::string key = key_of(message);
+    if (const StateChange* state = std::get_if<StateChange>(&message)) {
+        states_[key] = *state;
+    }
+    std::vector<Sink*> to;
+    for (const Connected& c : sinks_) {
+        if (c.route.allows(key)) {
+            to.push_back(c.sink);
+        }
+    }
+    for (Sink* sink : to) {
         try {
             sink->on_message(message);
         } catch (const std::exception& e) {

@@ -68,5 +68,13 @@
   "unsupportedReason": {
     "cv25": "Axoverlay 2 doesn't run on Ambarella chips",
     "cv75": "Axoverlay 2 doesn't run on Ambarella chips"
+  },
+  "route": {
+    "param": "Overlay_Send",
+    "label": "Text panel",
+    "kinds": [
+      "readings",
+      "states"
+    ]
   }
 }

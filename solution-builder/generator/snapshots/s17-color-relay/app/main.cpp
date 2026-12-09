@@ -34,6 +34,7 @@ int main() try {
                           "Output_Mode",
                           "Output_PulseMs",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
@@ -42,7 +43,7 @@ int main() try {
                         });
     auto output_registration = app.add_sink(output);
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     ColorMatch color(app, "color");

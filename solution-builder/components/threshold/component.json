@@ -64,5 +64,10 @@
       "min": "11.11",
       "max": "13"
     }
+  },
+  "choose": {
+    "param": "Threshold_Signal",
+    "kind": "numbers",
+    "label": "The threshold watches"
   }
 }

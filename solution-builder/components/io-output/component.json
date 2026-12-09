@@ -64,5 +64,10 @@
   },
   "hardware": [
     "output"
-  ]
+  ],
+  "choose": {
+    "param": "Output_Follows",
+    "kind": "states",
+    "label": "The output follows"
+  }
 }

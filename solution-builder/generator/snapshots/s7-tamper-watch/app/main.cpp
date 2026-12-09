@@ -32,7 +32,9 @@ int main() try {
                           "Change_MinChange",
                           "Change_NewReference",
                           "Measure_DarkBelow",
+                          "Events_Send",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
@@ -40,9 +42,9 @@ int main() try {
                             {"change", "changed", "Area changed", {"percent"}},
                             {"picture", "dark", "Picture is dark", {"brightness"}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     AreaChange change(app, "change");

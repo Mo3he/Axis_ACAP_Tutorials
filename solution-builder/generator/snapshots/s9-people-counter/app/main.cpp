@@ -33,20 +33,22 @@ int main() try {
                           "Count_MinConfidence",
                           "Count_MinCount",
                           "Count_HoldSeconds",
+                          "Events_Send",
                           "Mqtt_BrokerHost",
                           "Mqtt_BrokerPort",
                           "Mqtt_Username",
                           "Mqtt_Password",
                           "Mqtt_TopicPrefix",
+                          "Mqtt_Send",
                       });
 
     // Sinks: where results go.
     CameraEvents events(app, APP_NAME, APP_LABEL, {
                             {"count", "present", "Object present", {"object", "count"}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     MqttPublish mqtt(app);
-    auto mqtt_registration = app.add_sink(mqtt);
+    auto mqtt_registration = app.add_sink(mqtt, "Mqtt_Send");
 
     // Rules: turn results into new results, such as a count into "present".
     CountAndHold count(app, "count");

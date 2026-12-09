@@ -71,6 +71,11 @@
           "name": "Mqtt_TopicPrefix",
           "default": "camera1",
           "type": "string"
+        },
+        {
+          "name": "Mqtt_Send",
+          "default": "*",
+          "type": "string"
         }
       ]
     }

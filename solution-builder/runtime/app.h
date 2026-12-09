@@ -42,6 +42,22 @@ private:
     std::map<std::string, std::string, std::less<>> values_;
 };
 
+// Which results a sink gets, from a setting such as Mqtt_Send: "*" for all,
+// or a list of "source/name", such as "color/match,gauge/value".
+class Route {
+public:
+    explicit Route(std::string_view list = "*");
+    bool allows(std::string_view key) const;
+    bool all() const { return all_; }
+
+private:
+    bool all_ = true;
+    std::vector<std::string> keys_;
+};
+
+// The "source/name" of any message: what a Route lists.
+std::string key_of(const Message& message);
+
 // Receives messages on the main thread.
 class Sink {
 public:
@@ -107,7 +123,8 @@ public:
 
     // Main thread.
     [[nodiscard]] Registration add_source(Source& source);
-    [[nodiscard]] Registration add_sink(Sink& sink);
+    // route_param: the setting that says which results it gets; none: all.
+    [[nodiscard]] Registration add_sink(Sink& sink, std::string route_param = {});
     [[nodiscard]] Registration add_worker(Worker& worker);
     int run();  // until SIGTERM, SIGINT or exit()
 
@@ -126,6 +143,7 @@ private:
     void drain();
     bool pending();
     void deliver(const Message& message);
+    std::vector<Sink*> sinks() const;
     void shutdown();
     void settings_changed(const Settings& settings);
 
@@ -140,7 +158,13 @@ private:
     Handle<AXParameter, ax_parameter_free> params_;
     std::atomic<std::shared_ptr<const Settings>> settings_;
     std::vector<Source*> sources_;
-    std::vector<Sink*> sinks_;
+    struct Connected {
+        Sink* sink;
+        std::string route_param;
+        Route route;
+    };
+    std::vector<Connected> sinks_;
+    std::map<std::string, StateChange> states_;  // "source/name" -> latest, for new routes
     std::vector<Worker*> workers_;
 
     std::mutex mutex_;  // guards the three below

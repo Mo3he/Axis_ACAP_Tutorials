@@ -63,6 +63,11 @@
           "type": "int:min=0;max=600"
         },
         {
+          "name": "Events_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
           "name": "Mqtt_BrokerHost",
           "default": "",
           "type": "string"
@@ -85,6 +90,11 @@
         {
           "name": "Mqtt_TopicPrefix",
           "default": "camera1",
+          "type": "string"
+        },
+        {
+          "name": "Mqtt_Send",
+          "default": "*",
           "type": "string"
         }
       ]

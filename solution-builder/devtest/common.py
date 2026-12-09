@@ -13,6 +13,8 @@ APP = "{{APP}}"
 READY = {{READY}}
 # Whether any part reports readings, not only on/off states.
 READINGS = {{READINGS}}
+# What the app reports, as [source/name, "readings" or "states"].
+SIGNALS = {{SIGNALS}}
 CRASH = r"segfault|SIGSEGV|SIGABRT|core dump|terminate called|Could not start"
 
 

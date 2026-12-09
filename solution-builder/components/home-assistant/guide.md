@@ -10,7 +10,7 @@ It publishes the message retained, from a small MQTT client of its own, each tim
 
 ## How it connects
 
-It sends no results: the MQTT part does that. It only tells Home Assistant where to find them. `main.cpp` gives it the list of readings and states of the parts you chose, so the device in Home Assistant has exactly those.
+It sends no results: the MQTT part does that. It only tells Home Assistant where to find them. `main.cpp` gives it the list of readings and states of the parts you chose, so the device in Home Assistant has exactly those. It follows the MQTT part's route, `Mqtt_Send`: what MQTT doesn't send isn't offered, and a change to the route publishes the discovery again.
 
 ## Try it
 

@@ -60,5 +60,13 @@
       "min": "11.11",
       "max": "13"
     }
+  },
+  "route": {
+    "param": "Mqtt_Send",
+    "label": "MQTT",
+    "kinds": [
+      "readings",
+      "states"
+    ]
   }
 }

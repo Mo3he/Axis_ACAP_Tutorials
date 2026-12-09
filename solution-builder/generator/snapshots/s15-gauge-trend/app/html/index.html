@@ -150,8 +150,8 @@
       <section id="settings-threshold">
         <h2>Threshold</h2>
         <p class="muted">Watches one number, such as the temperature, and reports &quot;above&quot; while it is above a level, without flickering.</p>
-        <label for="f-Threshold_Signal">The reading to watch, as source/name (such as health/temperature) or its label; empty: the first number that arrives</label>
-        <input id="f-Threshold_Signal" type="text" data-param="Threshold_Signal" />
+        <label for="f-Threshold_Signal">The threshold watches</label>
+        <select id="f-Threshold_Signal" data-param="Threshold_Signal"><option value="">(the first one)</option><option value="gauge/value">Gauge (gauge/value)</option></select>
         <label for="f-Threshold_Level">Above this value the state turns on; decimals such as 1.5 work</label>
         <input id="f-Threshold_Level" type="text" data-param="Threshold_Level" />
         <label for="f-Threshold_Hysteresis">The state turns off again only below the level minus this</label>
@@ -163,8 +163,8 @@
       <section id="settings-overlay-graphics">
         <h2>Graph on the video</h2>
         <p class="muted">Draws a line graph of one reading over the last minute, with a gauge of its value now.</p>
-        <label for="f-Graphics_Signal">The reading to draw, as source/name (such as health/cpu_load) or its label; empty: the first number that arrives</label>
-        <input id="f-Graphics_Signal" type="text" data-param="Graphics_Signal" />
+        <label for="f-Graphics_Signal">The graph shows</label>
+        <select id="f-Graphics_Signal" data-param="Graphics_Signal"><option value="">(the first one)</option><option value="gauge/value">Gauge (gauge/value)</option></select>
         <label for="f-Graphics_Min">The value at the bottom of the graph and the start of the gauge</label>
         <input id="f-Graphics_Min" type="number" min="-1000000" max="1000000" data-param="Graphics_Min" />
         <label for="f-Graphics_Max">The value at the top of the graph and the end of the gauge; 0: grow with the readings</label>
@@ -178,6 +178,12 @@
         <p class="muted">Writes every state change, and the readings now and then, to the app&#39;s log.</p>
         <label for="f-Log_ReadingsEvery">Seconds between log lines for each reading; 0: states only</label>
         <input id="f-Log_ReadingsEvery" type="number" min="0" max="3600" data-param="Log_ReadingsEvery" />
+        <fieldset class="routes"><legend>What goes to Log</legend>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="gauge/value" /> Gauge <code>gauge/value</code></label>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="gauge/above" /> Gauge above limit <code>gauge/above</code></label>
+          <label class="route"><input type="checkbox" data-route="Log_Send" value="threshold/above" /> Above threshold <code>threshold/above</code></label>
+          <input type="hidden" data-param="Log_Send" />
+        </fieldset>
         <div><button class="save" type="button">Save</button><span class="saved"></span></div>
       </section>
       <section>
@@ -257,7 +263,20 @@
 
       // Components with more than plain fields add their own code here.
       const ready = [];
-
+      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(`[data-route="${hidden.dataset.param}"]`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });
 
       getParams()
         .then((params) => {

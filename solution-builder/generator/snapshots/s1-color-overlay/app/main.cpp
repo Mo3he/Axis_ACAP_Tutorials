@@ -31,11 +31,12 @@ int main() try {
                           "Overlay_Position",
                           "Overlay_TextColor",
                           "Overlay_BackgroundOpacity",
+                          "Overlay_Send",
                       });
 
     // Sinks: where results go.
     OverlayText overlay(app);
-    auto overlay_registration = app.add_sink(overlay);
+    auto overlay_registration = app.add_sink(overlay, "Overlay_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     ColorMatch color(app, "color");

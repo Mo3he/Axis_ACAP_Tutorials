@@ -68,5 +68,10 @@
   "unsupportedReason": {
     "cv25": "Axoverlay 2 doesn't run on Ambarella chips",
     "cv75": "Axoverlay 2 doesn't run on Ambarella chips"
+  },
+  "choose": {
+    "param": "Graphics_Signal",
+    "kind": "numbers",
+    "label": "The graph shows"
   }
 }

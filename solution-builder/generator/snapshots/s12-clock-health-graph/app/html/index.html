@@ -144,6 +144,12 @@
         <input id="f-Overlay_TextColor" type="text" data-param="Overlay_TextColor" />
         <label for="f-Overlay_BackgroundOpacity">How solid the background is, in percent</label>
         <input id="f-Overlay_BackgroundOpacity" type="number" min="0" max="100" data-param="Overlay_BackgroundOpacity" />
+        <fieldset class="routes"><legend>What goes to Text panel</legend>
+          <label class="route"><input type="checkbox" data-route="Overlay_Send" value="health/temperature" /> Temperature <code>health/temperature</code></label>
+          <label class="route"><input type="checkbox" data-route="Overlay_Send" value="health/cpu_load" /> CPU load <code>health/cpu_load</code></label>
+          <label class="route"><input type="checkbox" data-route="Overlay_Send" value="health/memory" /> Memory <code>health/memory</code></label>
+          <input type="hidden" data-param="Overlay_Send" />
+        </fieldset>
         <div><button class="save" type="button">Save</button><span class="saved"></span></div>
       </section>
       <section id="settings-overlay-clock">
@@ -158,8 +164,8 @@
       <section id="settings-overlay-graphics">
         <h2>Graph on the video</h2>
         <p class="muted">Draws a line graph of one reading over the last minute, with a gauge of its value now.</p>
-        <label for="f-Graphics_Signal">The reading to draw, as source/name (such as health/cpu_load) or its label; empty: the first number that arrives</label>
-        <input id="f-Graphics_Signal" type="text" data-param="Graphics_Signal" />
+        <label for="f-Graphics_Signal">The graph shows</label>
+        <select id="f-Graphics_Signal" data-param="Graphics_Signal"><option value="">(the first one)</option><option value="health/temperature">Temperature (health/temperature)</option><option value="health/cpu_load">CPU load (health/cpu_load)</option><option value="health/memory">Memory (health/memory)</option></select>
         <label for="f-Graphics_Min">The value at the bottom of the graph and the start of the gauge</label>
         <input id="f-Graphics_Min" type="number" min="-1000000" max="1000000" data-param="Graphics_Min" />
         <label for="f-Graphics_Max">The value at the top of the graph and the end of the gauge; 0: grow with the readings</label>
@@ -245,7 +251,20 @@
 
       // Components with more than plain fields add their own code here.
       const ready = [];
-
+      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(`[data-route="${hidden.dataset.param}"]`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });
 
       getParams()
         .then((params) => {

@@ -28,11 +28,12 @@ int main() try {
                           "Color_Color",
                           "Color_Tolerance",
                           "Api_IntervalSeconds",
+                          "Api_Send",
                       });
 
     // Sinks: where results go.
     RestApi api(app);
-    auto api_registration = app.add_sink(api);
+    auto api_registration = app.add_sink(api, "Api_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     ColorMatch color(app, "color");

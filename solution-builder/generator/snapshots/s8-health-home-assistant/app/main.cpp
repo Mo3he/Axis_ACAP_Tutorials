@@ -32,15 +32,17 @@ int main() try {
                           "Mqtt_Username",
                           "Mqtt_Password",
                           "Mqtt_TopicPrefix",
+                          "Mqtt_Send",
                           "Overlay_Title",
                           "Overlay_Position",
                           "Overlay_TextColor",
                           "Overlay_BackgroundOpacity",
+                          "Overlay_Send",
                       });
 
     // Sinks: where results go.
     MqttPublish mqtt(app);
-    auto mqtt_registration = app.add_sink(mqtt);
+    auto mqtt_registration = app.add_sink(mqtt, "Mqtt_Send");
     HomeAssistant homeassistant(app, APP_NAME, APP_LABEL, {
                             {"health", "temperature", "Temperature", "number", "°C"},
                             {"health", "cpu_load", "CPU load", "number", ""},
@@ -48,7 +50,7 @@ int main() try {
                         });
     auto homeassistant_registration = app.add_sink(homeassistant);
     OverlayText overlay(app);
-    auto overlay_registration = app.add_sink(overlay);
+    auto overlay_registration = app.add_sink(overlay, "Overlay_Send");
 
     // Sources: results made on the main loop.
     SysReadings health(app, "health");

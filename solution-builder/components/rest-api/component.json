@@ -45,5 +45,13 @@
       "min": "11.11",
       "max": "13"
     }
+  },
+  "route": {
+    "param": "Api_Send",
+    "label": "REST API",
+    "kinds": [
+      "readings",
+      "states"
+    ]
   }
 }

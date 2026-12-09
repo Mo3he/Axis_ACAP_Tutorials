@@ -44,13 +44,14 @@ int main() try {
                           "Graphics_Max",
                           "Graphics_Position",
                           "Log_ReadingsEvery",
+                          "Log_Send",
                       });
 
     // Sinks: where results go.
     OverlayGraphics graphics(app);
     auto graphics_registration = app.add_sink(graphics);
     LogResults log(app);
-    auto log_registration = app.add_sink(log);
+    auto log_registration = app.add_sink(log, "Log_Send");
 
     // Rules: turn results into new results, such as a count into "present".
     Threshold threshold(app, "threshold");

@@ -2,6 +2,8 @@
 // components report becomes a stateful camera event, e.g. "Color matches".
 // The camera's own rules (System -> Events -> Rules) can then act on it:
 // record video, switch an output, send an email, with no code of yours.
+// Events_Send says which states become events ("*": all); the others are
+// not declared, so the rule editor doesn't offer them.
 #pragma once
 
 #include <axsdk/axevent.h>
@@ -30,6 +32,7 @@ public:
     CameraEvents& operator=(const CameraEvents&) = delete;
 
     void on_message(const Message& message) override;
+    void on_settings(const Settings& settings) override;
     void finish(Clock::time_point deadline) override;
 
 private:
@@ -41,9 +44,13 @@ private:
         std::optional<StateChange> waiting;  // arrived before the event was ready
     };
 
+    void declare(const EventSpec& spec);
+    void undeclare(const std::string& key);
     void send(Event& event, const StateChange& state);
     static void on_declared(guint id, gpointer self) noexcept;
 
     Handle<AXEventHandler, ax_event_handler_free> handler_;
-    std::map<std::string, Event> events_;  // "source/name" -> event
+    std::string app_name_, app_label_;
+    std::vector<EventSpec> specs_;          // every state the app reports
+    std::map<std::string, Event> events_;  // "source/name" -> declared event
 };

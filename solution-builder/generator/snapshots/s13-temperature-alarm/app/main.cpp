@@ -33,11 +33,13 @@ int main() try {
                           "Threshold_Level",
                           "Threshold_Hysteresis",
                           "Threshold_HoldSeconds",
+                          "Events_Send",
                           "Mqtt_BrokerHost",
                           "Mqtt_BrokerPort",
                           "Mqtt_Username",
                           "Mqtt_Password",
                           "Mqtt_TopicPrefix",
+                          "Mqtt_Send",
                           "Commands_Allowed",
                       });
 
@@ -46,9 +48,9 @@ int main() try {
                             {"threshold", "above", "Above threshold", {"value"}},
                             {"commands", "alarm", "Alarm", {}},
                         });
-    auto events_registration = app.add_sink(events);
+    auto events_registration = app.add_sink(events, "Events_Send");
     MqttPublish mqtt(app);
-    auto mqtt_registration = app.add_sink(mqtt);
+    auto mqtt_registration = app.add_sink(mqtt, "Mqtt_Send");
     MqttCommands commands(app, mqtt, "commands");
     auto commands_registration = app.add_sink(commands);
 

@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadCatalogue } from "./catalogue.mjs";
-import { resolve } from "./generate.mjs";
+import { resolve, signalsOf } from "./generate.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [recipePath, suitesDir] = process.argv.slice(2);
@@ -36,8 +36,10 @@ const read = (...p) => readFileSync(join(root, ...p), "utf8");
 const ready = ordered.map((c) => c.json.readyLog).filter(Boolean);
 // Whether any part reports readings (numbers or text), not only states.
 const readings = ordered.some((c) => (c.json.produces?.observations ?? []).length);
+// The results the app reports, for the route tests: [["color/match", "states"], ...].
+const signals = signalsOf(ordered).map((sig) => [sig.ref, sig.kind]);
 const fill = (text) =>
-  text.replaceAll("{{APP}}", app).replaceAll("{{READY}}", JSON.stringify(ready)).replaceAll("{{READINGS}}", readings ? "True" : "False");
+  text.replaceAll("{{APP}}", app).replaceAll("{{READY}}", JSON.stringify(ready)).replaceAll("{{READINGS}}", readings ? "True" : "False").replaceAll("{{SIGNALS}}", JSON.stringify(signals));
 
 let conftest = read("devtest", "conftest.py");
 const parts = [read("runtime", "devtest.py")];

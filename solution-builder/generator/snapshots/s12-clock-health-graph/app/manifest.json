@@ -51,6 +51,11 @@
           "type": "int:min=0;max=100"
         },
         {
+          "name": "Overlay_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
           "name": "Clock_Format",
           "default": "%Y-%m-%d %H:%M:%S",
           "type": "string"

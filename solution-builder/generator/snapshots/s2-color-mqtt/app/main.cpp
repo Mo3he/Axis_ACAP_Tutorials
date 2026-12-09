@@ -32,11 +32,12 @@ int main() try {
                           "Mqtt_Username",
                           "Mqtt_Password",
                           "Mqtt_TopicPrefix",
+                          "Mqtt_Send",
                       });
 
     // Sinks: where results go.
     MqttPublish mqtt(app);
-    auto mqtt_registration = app.add_sink(mqtt);
+    auto mqtt_registration = app.add_sink(mqtt, "Mqtt_Send");
 
     // Analyzers: what looks at the video, on the pipeline's thread.
     ColorMatch color(app, "color");

@@ -40,11 +40,13 @@ function check(where, guide, code, params) {
   }
 }
 
-const allParams = ["Video_Camera", ...Object.values(catalogue.components).flatMap((c) => c.json.params.map((p) => p.name))];
+// A part's settings, with its route setting (route.param).
+const names = (c) => [...c.json.params.map((p) => p.name), ...(c.json.route ? [c.json.route.param] : [])];
+const allParams = ["Video_Camera", ...Object.values(catalogue.components).flatMap(names)];
 check("runtime/guide.md", rt.guide, runtimeCode, allParams);
 for (const [id, c] of Object.entries(catalogue.components)) {
   const code = runtimeCode + "\n" + Object.values(c.files).join("\n");
-  check(`components/${id}/guide.md`, c.guide, code, ["Video_Camera", ...c.json.params.map((p) => p.name)]);
+  check(`components/${id}/guide.md`, c.guide, code, ["Video_Camera", ...names(c), ...(c.json.requires ?? []).flatMap((r) => names(catalogue.components[r]))]);
 }
 if (problems.length) {
   console.error(problems.join("\n"));

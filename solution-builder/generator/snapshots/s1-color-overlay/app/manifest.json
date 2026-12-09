@@ -71,6 +71,11 @@
           "name": "Overlay_BackgroundOpacity",
           "default": "60",
           "type": "int:min=0;max=100"
+        },
+        {
+          "name": "Overlay_Send",
+          "default": "*",
+          "type": "string"
         }
       ]
     }
