@@ -30,7 +30,7 @@ lessons/01-hello/
 │   ├── Makefile                          how to compile main.c
 │   └── main.c                            the program
 └── build/                                (built) output folder
-    └── Tutorial_Hello_1_0_0_aarch64.eap  (built) the app package
+    └── Tutorial_Hello_1_0_1_aarch64.eap  (built) the app package
 ```
 
 You only edit what's in `app/`. Building hands that folder to the ACAP SDK, which compiles `main.c` and packs the program, the manifest and the license into one `.eap` package. `acap-build` refuses to build an app without a `LICENSE` file, so every app has one.
@@ -58,9 +58,9 @@ Here is the manifest:
       "vendor": "Your name",
       "vendorId": "0000000000",
       "vendorUrl": "https://example.com",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runMode": "never",
-      "compatibleOsVersions": [{ "min": "12.10.68", "max": "13" }]
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
     }
   }
 }
@@ -85,7 +85,7 @@ The first build downloads the ACAP SDK image (about 2 GB), so give it a few minu
 
 ```text
 Package:
-build/Tutorial_Hello_1_0_0_aarch64.eap
+build/Tutorial_Hello_1_0_1_aarch64.eap
 ```
 
 The file name is the `friendlyName` (spaces become `_`), the `version` and the architecture. An `.eap` file is a compressed archive with your program, the manifest and the license, ready to install.
@@ -127,7 +127,7 @@ You can do this with `cam.sh`, with plain `curl`, or with the camera's web page.
 ### cam.sh
 
 ```sh
-cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
+cam.sh install build/Tutorial_Hello_1_0_1_aarch64.eap
 cam.sh start tut_hello
 cam.sh logs tut_hello
 ```
@@ -138,7 +138,7 @@ The same three steps, as the VAPIX requests `cam.sh` sends:
 
 ```sh
 # Upload and install the package
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 # Start the app (use its appName)
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
@@ -153,7 +153,7 @@ Each answers `OK`, or an error such as `Error: 6`; the log request answers with 
 ### Web page
 
 1. Open the camera's web page and go to **Apps**.
-2. Click **Add app**, pick `build/Tutorial_Hello_1_0_0_aarch64.eap` in the lesson folder and click **Install**.
+2. Click **Add app**, pick `build/Tutorial_Hello_1_0_1_aarch64.eap` in the lesson folder and click **Install**.
 3. Find **Tutorial Hello** in the list and switch it on to start it.
 
    ![The Tutorial Hello app in the Apps list, with its on/off switch and menu button](images/app-card.webp)
@@ -268,7 +268,7 @@ The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package th
 ## Try it yourself
 
 1. **Change the message.** Edit the `"Hello from your first ACAP!"` line in `main.c`, rebuild, reinstall and start. Installing a package with the same `appName` replaces the old one.
-2. **Bump the version.** Change `version` in the manifest to `1.0.1` and rebuild. Look at the new file name in `build/`, and at the version shown under **Apps** after installing.
+2. **Bump the version.** Change `version` in the manifest to `1.0.2` and rebuild. Look at the new file name in `build/`, and at the version shown under **Apps** after installing.
 3. **Log levels.** Add `syslog(LOG_WARNING, "This is a warning");` and `syslog(LOG_DEBUG, "This is debug");`. Which ones show up in the log? (Lesson 5 explains why.)
 4. **Make it keep running.** Change `runMode` to `respawn` and reinstall. The app now prints its list again and again, because the camera restarts it each time it exits. Stop it with `cam.sh stop tut_hello` (that's `control.cgi?action=stop&package=tut_hello`), and change it back.
 
@@ -285,12 +285,12 @@ Explain lessons/01-hello/app/main.c line by line, for someone new to C. Where do
 **Change it.** This is exercises 2 and 3 from *Try it yourself*. In **Agent** mode:
 
 ```text
-In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the list of AI devices, and change the version to 1.0.1. Then build the lesson with ./build.sh and fix any errors.
+In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the list of AI devices, and change the version to 1.0.2. Then build the lesson with ./build.sh and fix any errors.
 ```
 
 **Check its work** before you keep it:
 
-- The new version changes the package's file name to `Tutorial_Hello_1_0_1_aarch64.eap`. The commands above still say `1_0_0`: use the new name, or the VS Code task, which installs whatever is in `build/`.
+- The new version changes the package's file name to `Tutorial_Hello_1_0_2_aarch64.eap`. The commands above still say `1_0_1`: use the new name, or the VS Code task, which installs whatever is in `build/`.
 - Only the warning shows up in the log. The camera drops `LOG_DEBUG` messages unless the app asks for them, as lesson 5 explains. That's expected, not a bug in the assistant's code.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
@@ -329,7 +329,7 @@ An app with the same `appName` is already installed, but with different vendor d
 
 ```sh
 cam.sh remove tut_hello
-cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
+cam.sh install build/Tutorial_Hello_1_0_1_aarch64.eap
 ```
 
 ### curl
@@ -337,7 +337,7 @@ cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=remove&package=tut_hello"
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Hello_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 ```
 <!-- /tabs -->
@@ -356,7 +356,7 @@ The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn
 
 `Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
 
-`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for 12.10 up to 13, and tested on 12.11 and 13.0.
+`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for AXIS OS 11.11 up to 13, and tested on 11.11, 12.11 and 13.0.
 
 </details>
 

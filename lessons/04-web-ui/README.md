@@ -48,7 +48,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
 ./build.sh
-cam.sh install build/Tutorial_Web_UI_1_0_1_aarch64.eap
+cam.sh install build/Tutorial_Web_UI_1_0_2_aarch64.eap
 cam.sh start tut_webui
 ```
 
@@ -57,7 +57,7 @@ cam.sh start tut_webui
 ```sh
 cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Web_UI_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Web_UI_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_webui"

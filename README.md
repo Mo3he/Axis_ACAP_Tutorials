@@ -69,7 +69,7 @@ git clone https://github.com/Mo3he/Axis_ACAP_Tutorials.git
 cd Axis_ACAP_Tutorials
 cd lessons/01-hello
 ./build.sh
-cam.sh install build/Tutorial_Hello_1_0_0_aarch64.eap
+cam.sh install build/Tutorial_Hello_1_0_1_aarch64.eap
 ```
 
 Signed, ready-to-install packages of every lesson are published on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases), for trying a lesson before building it.

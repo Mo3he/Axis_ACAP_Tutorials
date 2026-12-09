@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
+- Lesson apps in this release: Hello 1.0.1, Parameters 1.0.1, Events 1.0.1, Web UI 1.0.2, Debugging 1.0.1. Lesson 1's exercise now bumps the version to 1.0.2.
 - New **solution builder** (`/builder/`): pick components from the tracks and get a step-by-step guide that has you build the combined app yourself, in C++20, with each step's files and a device-tested reference solution. 24 components cover every lesson of the Foundations, OpenCV, Computer vision, Overlays and IoT tracks and the new Inputs and outputs track; 18 ready-made ideas. Parts that can't work together are greyed out, with the reason.
 - The new **Inputs and outputs** track is listed with the others.
 - The lesson apps declare AXIS OS 11.11 as their minimum (`compatibleOsVersions`), as the README already said; they declared 12.10.68. AXIS OS before 12.10 ignores the field.
