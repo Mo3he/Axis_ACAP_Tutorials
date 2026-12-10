@@ -6,6 +6,7 @@
 - Lesson 2: what happens to the settings on an upgrade, a reinstall and an uninstall, and which camera accounts can read and change them, checked on an AXIS P3288-LV with AXIS OS 13.0.
 - Lesson 3: one event for several things of the same kind with a **source** field (two doors), with an exercise.
 - The coming-soon Web apps track names FastCGI, CivetWeb and an Angular settings page; the Industrial track is OPC UA and Modbus (serial is in the backlog).
+- Exercises: each step has a hint that opens on click, and each exercise has `check.sh`, which compares your files with the lesson's and shows only the lines that differ, without the TODO comments.
 - The Industrial track is out: seven lessons on Modbus TCP and OPC UA, linked from the README and the site's track list.
 - `BACKLOG.md` lists what's planned for later.
 

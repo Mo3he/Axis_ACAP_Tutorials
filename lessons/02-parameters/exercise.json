@@ -3,33 +3,39 @@
     {
       "file": "app/manifest.json",
       "cut": ",\n        { \"name\": \"IntervalSeconds\", \"default\": \"10\", \"type\": \"int:min=1;max=3600\" }",
-      "todo": "Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig."
+      "todo": "Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig.",
+      "hint": "Copy the Message line and change it. The type for a whole number with limits is like `int:min=1;max=3600`. Mind the comma between entries: JSON allows none after the last one."
     },
     {
       "file": "app/Makefile",
       "cut": "PKGS = axparameter glib-2.0",
       "todo": "Add axparameter to the libraries the app uses.",
-      "keep": "PKGS = glib-2.0"
+      "keep": "PKGS = glib-2.0",
+      "hint": "PKGS lists the pkg-config names of the libraries; the parameter library's is `axparameter`."
     },
     {
       "file": "app/main.c",
       "cut": "    // Passing the app name gives short names (\"Message\") for our own parameters.\n    app.params = ax_parameter_new(APP_NAME, &error);\n    if (!app.params) {\n        syslog(LOG_ERR, \"Could not open parameters: %s\", error->message);\n        return EXIT_FAILURE;\n    }\n",
-      "todo": "Open the app's parameters with ax_parameter_new(APP_NAME, &error) into app.params. If it fails, log the error and return EXIT_FAILURE."
+      "todo": "Open the app's parameters with ax_parameter_new(APP_NAME, &error) into app.params. If it fails, log the error and return EXIT_FAILURE.",
+      "hint": "ax_parameter_new() returns NULL on failure and fills error. The lesson's *How the code works* shows this pattern for the main loop."
     },
     {
       "file": "app/main.c",
       "cut": "    GError* error = NULL;\n    gchar* value  = NULL;\n    if (!ax_parameter_get(app->params, name, &value, &error)) {\n        syslog(LOG_WARNING, \"Could not read %s: %s\", name, error->message);\n        g_error_free(error);\n        return g_strdup(\"\");\n    }\n    return value;\n",
-      "todo": "Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup(\"\")."
+      "todo": "Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup(\"\").",
+      "hint": "ax_parameter_get() returns FALSE on failure; on success value holds a new string that the caller frees. Use name in the warning, so the log says which setting failed."
     },
     {
       "file": "app/main.c",
       "cut": "    const char* names[] = {\"Enabled\", \"Message\", \"IntervalSeconds\"};\n    for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {\n        if (!ax_parameter_register_callback(app.params, names[i], on_param_changed, &app, &error)) {\n            syslog(LOG_ERR, \"Could not watch %s: %s\", names[i], error->message);\n            return EXIT_FAILURE;\n        }\n    }\n",
-      "todo": "Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes."
+      "todo": "Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.",
+      "hint": "Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back."
     },
     {
       "file": "app/main.c",
       "cut": "    if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {\n        g_timeout_add(300, apply_settings, app);\n    }\n",
-      "todo": "Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag."
+      "todo": "Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.",
+      "hint": "g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1) is TRUE only for the first change; apply_settings() sets the flag back to 0."
     }
   ]
 }
