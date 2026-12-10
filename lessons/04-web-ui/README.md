@@ -203,7 +203,6 @@ cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).

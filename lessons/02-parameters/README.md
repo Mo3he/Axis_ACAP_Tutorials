@@ -280,7 +280,6 @@ cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 TODO 2 is in the Makefile: until it's done, the build ends with `undefined reference to 'ax_parameter_free'`. The header is found, but the library isn't linked: the error you'd get in your own app if you forgot it. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
