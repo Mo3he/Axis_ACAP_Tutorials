@@ -49,6 +49,13 @@
       "hue": 35
     },
     {
+      "title": "Industrial",
+      "summary": "Connect the camera to PLCs and factory systems with Modbus TCP and OPC UA: share readings, read a PLC, read a stack light and a gauge, and send alarms to SCADA.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/",
+      "lessons": "7 lessons",
+      "hue": 140
+    },
+    {
       "title": "Scene metadata",
       "summary": "Use what the camera's own analytics see: objects, their class and position, from the Device Data Hub, without running a model yourself.",
       "status": "soon"
@@ -71,11 +78,6 @@
     {
       "title": "Cloud",
       "summary": "Send events, readings and pictures to AWS, Azure and Google Cloud, and get commands back.",
-      "status": "soon"
-    },
-    {
-      "title": "Industrial: OPC UA and Modbus",
-      "summary": "Share camera readings, vision results and alarms with PLCs and factory systems, with Modbus TCP and an OPC UA server.",
       "status": "soon"
     },
     {

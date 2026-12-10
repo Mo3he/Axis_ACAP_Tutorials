@@ -38,12 +38,12 @@ After the foundations, pick a **track**, each in its own repository:
 | [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays) | Text, live values and graphics on the live video, drawing detections |
 | [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) | MQTT, Home Assistant, commands, REST API and dashboard |
 | [Inputs and outputs](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO) | Read the camera's digital inputs, switch its outputs and relays, and link the two |
+| [Industrial](https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial) | Modbus TCP and OPC UA: serve readings to a PLC, read a PLC, a stack light and a gauge read by the camera, and alarms for SCADA |
 | Scene metadata (coming soon) | Objects and tracks from the camera's analytics, through the Device Data Hub |
 | GPU image processing (coming soon) | OpenCL filters on the camera's GPU |
 | Storage and recordings (coming soon) | Files on the SD card or NAS, and reading the camera's recordings |
 | Web apps (coming soon) | Web APIs with FastCGI or CivetWeb behind the camera's login, and an Angular settings page |
 | Cloud (coming soon) | Events, readings and pictures to AWS, Azure and Google Cloud |
-| Industrial: OPC UA and Modbus (coming soon) | Modbus TCP and an OPC UA server for PLCs and factory systems |
 | Audio (coming soon) | Capture and play sound with PipeWire |
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |
 | Security (coming soon) | TLS, certificates, VAPIX access and signed video |
