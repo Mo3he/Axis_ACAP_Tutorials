@@ -10,8 +10,6 @@ Ideas for later, roughly in order. Nothing here is promised; open an issue if yo
 - **Parameters at runtime** (Foundations lesson 2): `ax_parameter_add` and `ax_parameter_remove`, and keeping state that isn't a setting in `localdata`.
 - **Web apps track:** a web API with FastCGI, a CivetWeb server behind the camera's login, and a modern front end (Angular) packaged as the settings page.
 - **Serial (RS-485)** as a new Industrial lesson, once a test camera with a serial port is available.
-- **Fill-in-the-TODO exercises** in the other lessons where the new idea is a few lines, one track at a time with its next release: IoT 2 (MQTT publish), IoT 5 (an API handler), Inputs and outputs 2 (a VAPIX request), OpenCV 1 and 2, Overlays 1. Not for setup, debugging, the AI lesson, YOLO training or CV 2 to 5.
-- **Exercise extras:** a hint per step that opens on click, and `check.sh`, which compares your filled-in files with the lesson's and shows only what differs.
 - **Links to the [ACAP SDK APIs course](https://losamtz.github.io/acap-sdk-tip-course-site/)** as "going deeper" from the lessons on VDO, larod, events and web servers.
 
 ## Checks still to do
