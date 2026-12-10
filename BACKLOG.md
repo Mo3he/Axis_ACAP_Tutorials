@@ -22,4 +22,3 @@ Ideas for later, roughly in order. Nothing here is promised; open an issue if yo
 ## Maintenance
 
 - **pymodbus 3.16:** it is held at 3.11.3 in the hub runner (`tools/devtest/py/requirements.txt`) and the Industrial plant image (`tools/plant/Dockerfile`), because 3.16 replaced the server datastore with SimData. Move `devlib/servers.py` and `tools/plant/plc.py` to SimData together, then retest the `ind_plc` and `acap_event_engine` suites and `plant.sh plc` with Industrial lesson 2. Do it when 3.11 misses a security fix or stops installing on a newer Python.
-- **`test_waiting_at_start` race (ind_gauge, ind_light):** the test connects after `restart_app()` sees the app running, which can be over a second after it started on a fast camera such as the AXIS Q1961-TE; by then the app has decided (`BadNoData`), and the test fails instead of skipping. Measure from the app's own start, for example its first log line.
