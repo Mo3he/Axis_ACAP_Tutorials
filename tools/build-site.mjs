@@ -311,7 +311,9 @@ function crumbFor(depth) {
   return isHub ? [`${SITE}/#learn`, "All projects"] : [`${SITE}/${config.hub.repo.split("/")[1]}/`, "All tutorials"];
 }
 
-function page({ title, description, depth, body, canonical, hue = config.hue, image = "https://axis.mohome.net/og-learn-acap" }) {
+function page({ title, description, depth, body, canonical, hue = config.hue, image }) {
+  // Each page has its own card in images/; a configured image (the builder) overrides it.
+  const card = image || `${canonical}images/og-image.jpg`;
   const up = depth ? "../" : "";
   return `<!DOCTYPE html>
 <html lang="en"${hue ? ` style="--hue:${Number(hue)}"` : ""}>
@@ -325,11 +327,12 @@ function page({ title, description, depth, body, canonical, hue = config.hue, im
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:image" content="${image}">
+  <meta property="og:image" content="${card}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="627">
+  <meta property="og:image:height" content="${image ? 627 : 630}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${card}">
   <link rel="stylesheet" href="${up}assets/base.css?v=${versionOf(path.join(ROOT, "site/base.css"))}">
   <link rel="stylesheet" href="${up}assets/tutorial.css?v=${versionOf(path.join(ROOT, "site/tutorial.css"))}">
 </head>
