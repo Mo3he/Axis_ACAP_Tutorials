@@ -184,7 +184,7 @@ Three small files in the repository tell the tools about `.sdk/`:
 | `.gitignore` | Keeps `.sdk/` out of Git: it's a copy of the SDK, not your code. |
 | `.ignore` | Lets search find `.sdk/` anyway. VS Code's search, and so Copilot's, skips what Git ignores, unless `.ignore` says otherwise. |
 
-`.vscode/settings.json` also marks `.sdk/` read-only in the editor, so neither you nor the assistant edits the SDK by accident. Run the script again if a lesson ever moves to a newer SDK. The track repositories (computer vision, overlays, IoT) have the same script and files: run `tools/sdk-headers.sh` once in each.
+`.vscode/settings.json` also marks `.sdk/` read-only in the editor, so neither you nor the assistant edits the SDK by accident. Run the script again if a lesson ever moves to a newer SDK. Every track repository has the same script and files: run `tools/sdk-headers.sh` once in each.
 
 ## 4. Build and run from VS Code
 
@@ -458,7 +458,7 @@ Check the Copilot icon in the status bar. If the folder is in Restricted Mode (a
 <details>
 <summary>The assistant opened <code>camera.env</code> or showed my password</summary>
 
-Change the camera password now: **System -> Users** on the camera. Then add a stronger line to `AGENTS.md`, keep **Manual permissions** on, and click **Skip** on any request to read that file. Copilot can also be told to exclude files; see [content exclusion](https://docs.github.com/en/copilot/how-tos/configure-content-exclusion/exclude-content-from-copilot).
+Change the camera password now: **System -> Accounts** on the camera. Then add a stronger line to `AGENTS.md`, keep **Manual permissions** on, and click **Skip** on any request to read that file. Copilot can also be told to exclude files; see [content exclusion](https://docs.github.com/en/copilot/how-tos/configure-content-exclusion/exclude-content-from-copilot).
 
 </details>
 
@@ -471,4 +471,4 @@ Settings are read from the manifest when the app is installed. Check that the bu
 
 ## Next
 
-That's the foundations: you can build, configure, connect and debug an ACAP, with or without an AI assistant. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/). Each track repository has its own `AGENTS.md` and `tools/sdk-headers.sh`: open it with `code .` and run the script once.
+That's the foundations: you can build, configure, connect and debug an ACAP, with or without an AI assistant. **Pick a track** and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [OpenCV](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/), [inputs and outputs](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/) or [industrial](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/). Each track repository has its own `AGENTS.md` and `tools/sdk-headers.sh`: open it with `code .` and run the script once.

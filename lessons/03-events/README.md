@@ -82,7 +82,7 @@ tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2
 ```
 
-The app logs its settings when it starts and each time one changes, so the first lines repeat: once at start-up, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds). The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds). The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
 
 ## Make a rule: show text on the video while the switch is on
 
@@ -176,12 +176,14 @@ You send only the data fields; the camera adds the topic from the declaration.
 
 > [!TIP]
 > **Always send a stateful event's current state at startup.** The camera remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
-
+>
 > **A VMS that subscribes later gets the current state at once** (ONVIF "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
 
 ### 4. One event, several sources
 
 Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring `Door1` and `Door2`, declare one `Door` event with a **source** field that says which door, once for each door. The camera's own events work this way: **Digital input** is one event, and its port is the source.
+
+This lesson's app doesn't have a door event: the code below is an example to copy into your own app, not part of `app/main.c`.
 
 ```c
 const char* names[] = {"Front door", "Back door"};
@@ -204,7 +206,7 @@ Use a source for *which one*, and a data field for *what happened*: the door is 
 
 1. **Add a field.** Give `Heartbeat` a second data field, such as `"uptime"` in seconds (`AX_VALUE_TYPE_INT`). Declare it, send it, and check that the rule editor lets you filter on it.
 2. **A real state.** Replace the `Switch` setting with something real: for example, make the event active between 08:00 and 17:00 ("office hours"). Use a timer to check the clock every minute.
-3. **Chain lessons.** Combine lesson 2 and 3: add a `Threshold` setting, generate a random number every second, and send a stateful `TooHigh` event while the number is above the threshold.
+3. **Chain lessons.** Combine lessons 2 and 3: add a `Threshold` setting, generate a random number every second, and send a stateful `TooHigh` event while the number is above the threshold.
 4. **Two switches, one event.** Add a second setting, `Switch2`, and turn the two settings into one `Switch` event with a source field, as in section 4. Make a rule that only reacts to the second switch.
 
 ## Build it yourself
@@ -272,7 +274,7 @@ TODO 1 is in the Makefile: until it's done, the build ends with `undefined refer
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

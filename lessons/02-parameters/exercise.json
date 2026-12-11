@@ -17,7 +17,7 @@
       "file": "app/main.c",
       "cut": "    // Passing the app name gives short names (\"Message\") for our own parameters.\n    app.params = ax_parameter_new(APP_NAME, &error);\n    if (!app.params) {\n        syslog(LOG_ERR, \"Could not open parameters: %s\", error->message);\n        return EXIT_FAILURE;\n    }\n",
       "todo": "Open the app's parameters with ax_parameter_new(APP_NAME, &error) into app.params. If it fails, log the error and return EXIT_FAILURE.",
-      "hint": "ax_parameter_new() returns NULL on failure and fills error. The lesson's *How the code works* shows this pattern for the main loop."
+      "hint": "ax_parameter_new() returns NULL when it fails, and fills in error. Check it like any call that can fail: log error->message, then return EXIT_FAILURE, which ends the app."
     },
     {
       "file": "app/main.c",

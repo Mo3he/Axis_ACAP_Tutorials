@@ -12,7 +12,7 @@ code: yes
 
 - How to read the app log, including what the **system** says about your app
 - Log levels, and how to add a "verbose" mode that shows extra detail on demand
-- The three ways an app fails, crash, error exit and hang, and the **signature** each leaves in the log
+- The three ways an app fails (crash, error exit and hang), and the **signature** each leaves in the log
 - How `runMode: respawn` affects a crashing app, and why a crash loop is easy to miss
 - Where to go next for step-by-step debugging with gdb
 
@@ -325,7 +325,7 @@ The official [remote debug example](https://github.com/AxisCommunications/acap-n
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -379,4 +379,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-You can build, configure, connect and debug an ACAP. In [lesson 6](../06-ai/README.md) you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, **pick a track**, and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), or [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/).
+You can build, configure, connect and debug an ACAP. In [lesson 6](../06-ai/README.md) you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, **pick a track**, and build something real: [computer vision](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/), [OpenCV](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/), [overlays](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/), [IoT and integrations](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/), [inputs and outputs](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/) or [industrial](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/).

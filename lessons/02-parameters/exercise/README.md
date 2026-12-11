@@ -22,7 +22,7 @@ This is the lesson's app with 6 pieces taken out. Fill in each TODO, then build 
 
    <details><summary>Hint</summary>
 
-   ax_parameter_new() returns NULL on failure and fills error. The lesson's *How the code works* shows this pattern for the main loop.
+   ax_parameter_new() returns NULL when it fails, and fills in error. Check it like any call that can fail: log error->message, then return EXIT_FAILURE, which ends the app.
 
    </details>
 

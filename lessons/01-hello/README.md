@@ -96,7 +96,7 @@ Package:
 build/Tutorial_Hello_1_0_1_aarch64.eap
 ```
 
-The file name is the `friendlyName` (spaces become `_`), the `version` and the architecture. An `.eap` file is a compressed archive with your program, the manifest and the license, ready to install.
+The file name is the `friendlyName` (spaces and dots become `_`), the `version` and the architecture. An `.eap` file is a compressed archive with your program, the manifest and the license, ready to install.
 
 ### What build.sh runs
 
@@ -125,7 +125,7 @@ podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
 1. **`build`** follows the `Dockerfile`: it starts the Axis SDK, copies `app/` in and runs `acap-build`. The result is a container *image* called `tut-hello`, with the finished app in its `/opt/app` folder.
 2. **`rm`, `create` and `cp`** remove the old `build` folder (otherwise `cp` would put the new one *inside* it), make a container from the image, and copy `/opt/app` out to `./build` on your computer. The `.eap` is in there, next to the compiled program and some build files.
 
-`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. The `--build-arg` options pass your vendor details from `camera.env` into the build; without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (`Error: 53`). `build.sh` also passes the architecture (`--build-arg ARCH=armv7hf` for 32-bit cameras), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` removes stopped ones.
+`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. The `--build-arg` options pass your vendor details from `camera.env` into the build; without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (`Error: 53`). `build.sh` also passes the architecture (`--build-arg ARCH=armv7hf` for 32-bit cameras), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` (or `podman container prune`) removes stopped ones.
 
 ## Install and run it
 
@@ -271,7 +271,7 @@ RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
 
 Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or two, for example downloading an AI model.
 
-The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy its version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
+The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy their version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
 
 ## Try it yourself
 
@@ -282,7 +282,7 @@ The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package th
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -290,7 +290,7 @@ An AI assistant can explain this app, change it, and help when something breaks.
 Explain lessons/01-hello/app/main.c line by line, for someone new to C. Where does the list of AI devices come from, and who frees its memory?
 ```
 
-**Change it.** This is exercises 2 and 3 from *Try it yourself*. In **Agent** mode:
+**Change it.** These are exercises 2 and 3 from *Try it yourself*. In **Agent** mode:
 
 ```text
 In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the list of AI devices, and change the version to 1.0.2. Then build the lesson with ./build.sh and fix any errors.
@@ -299,7 +299,7 @@ In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the 
 **Check its work** before you keep it:
 
 - The new version changes the package's file name to `Tutorial_Hello_1_0_2_aarch64.eap`. The commands above still say `1_0_1`: use the new name, or the VS Code task, which installs whatever is in `build/`.
-- Only the warning shows up in the log. The camera drops `LOG_DEBUG` messages unless the app asks for them, as lesson 5 explains. That's expected, not a bug in the assistant's code.
+- Only the warning shows up in the log. The camera's system log leaves out `LOG_DEBUG` messages, as lesson 5 explains. That's expected, not a bug in the assistant's code.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 
@@ -362,7 +362,7 @@ The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn
 <details>
 <summary>Install fails with <code>Error: 2</code> or <code>Error: 5</code></summary>
 
-`Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
+`Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 11 and 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
 
 `Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for AXIS OS 11.11 up to 13, and tested on 11.11, 12.11 and 13.0.
 

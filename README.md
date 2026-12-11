@@ -1,4 +1,4 @@
-# ACAP Tutorials for Axis Cameras
+# ACAP Tutorials for Axis cameras
 
 [![Build](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml/badge.svg)](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml)
 [![License](https://img.shields.io/github/license/Mo3he/Axis_ACAP_Tutorials?style=flat)](LICENSE)
@@ -56,7 +56,7 @@ After the foundations, pick a **track**, each in its own repository:
 | --- | --- |
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](lessons/00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode) for apps you build yourself. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1465-LE (ARTPEC-8) with AXIS OS 11.11. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation

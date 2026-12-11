@@ -132,7 +132,7 @@ Each change arrives on its own and is applied at once, without restarting: the p
 
 ## How the code works
 
-Open [`app/main.c`](app/main.c). It has three parts.
+Open [`app/main.c`](app/main.c). It has four parts.
 
 ### 1. Open the parameters
 
@@ -142,13 +142,12 @@ app.params = ax_parameter_new(APP_NAME, &error);
 
 Passing the app's own name lets you use short names like `"Message"` instead of the full `root.Tut_params.Message`.
 
-Reading a value always gives you a **string**, which you convert yourself:
+Reading a value always gives you a **string**, which you convert yourself. The app's `get_param()` calls `ax_parameter_get` and returns the value:
 
 ```c
-gchar* value = NULL;
-ax_parameter_get(app->params, "IntervalSeconds", &value, &error);
-app->interval = CLAMP(atoi(value), 1, 3600);
-g_free(value);
+gchar* interval = get_param(app, "IntervalSeconds");
+app->interval   = CLAMP(atoi(interval), 1, 3600);
+g_free(interval);
 ```
 
 `ax_parameter_get` allocates the string; free it with `g_free` when you're done. `CLAMP` keeps the number in a safe range even if someone bypasses the limits.
@@ -252,7 +251,7 @@ cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
 
    <details><summary>Hint</summary>
 
-   ax_parameter_new() returns NULL on failure and fills error. The lesson's *How the code works* shows this pattern for the main loop.
+   ax_parameter_new() returns NULL when it fails, and fills in error. Check it like any call that can fail: log error->message, then return EXIT_FAILURE, which ends the app.
 
    </details>
 
@@ -286,7 +285,7 @@ TODO 2 is in the Makefile: until it's done, the build ends with `undefined refer
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

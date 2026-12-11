@@ -209,7 +209,7 @@ The app builds with the TODOs still open, but the page only works once all four 
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Lesson 6](../06-ai/README.md) sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven't done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -269,4 +269,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-Your app now has everything a real product needs: settings, events and a web interface. The last foundations lesson, [lesson 5](../05-debugging/README.md), is about what to do when it doesn't work.
+Your app now has everything a real product needs: settings, events and a web interface. The next lesson, [lesson 5](../05-debugging/README.md), is about what to do when it doesn't work.

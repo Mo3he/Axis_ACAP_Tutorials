@@ -46,7 +46,7 @@ On Windows the tutorials run inside **WSL 2** (Windows Subsystem for Linux), a r
 
 2. Restart when asked, then open **Ubuntu** from the Start menu and pick a username and password.
 3. Install a runtime:
-   - **Docker Desktop:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) and start it. Open **Settings** (the gear icon) **-> Resources -> WSL integration**, pick **Ubuntu** under **Enable integration with additional distros**, and click **Apply & Restart Engine**. You don't need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.
+   - **Docker Desktop:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) and start it. Open **Settings -> Resources -> WSL integration** (Settings is the gear icon), pick **Ubuntu** under **Enable integration with additional distros**, and click **Apply & Restart Engine**. You don't need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.
    - **Docker Engine inside Ubuntu** (free for everyone): inside the Ubuntu window, run `sudo apt update && sudo apt install -y docker.io docker-buildx`, then `sudo usermod -aG docker "$USER"`. Close the Ubuntu window and open it again so the group change takes effect. Don't combine this with Docker Desktop's WSL integration: pick one.
    - **Podman:** inside the Ubuntu window, run `sudo apt update && sudo apt install -y podman`.
 4. From now on, type every command in the **Ubuntu** window, not in PowerShell.
@@ -174,7 +174,7 @@ The `.` (a dot, then a space) runs the file in your current terminal, so the set
 . ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
 
-If you cloned the code somewhere else, change `~/acap` in both places.
+If you cloned the code somewhere else, change `~/acap` in the two load commands, and `$HOME/acap` in the `PATH` line of `camera.env`.
 
 Now ask the camera about itself:
 
@@ -297,7 +297,7 @@ Read more in Axis's [Developer Mode announcement](https://www.axis.com/for-devel
 - [ ] `docker run --rm hello-world` or `podman run --rm docker.io/library/hello-world` prints the hello message
 - [ ] The tutorial code is on your computer
 - [ ] `cam.sh info` prints your camera's details
-- [ ] The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)
+- [ ] The camera allows your apps (unsigned apps on AXIS OS 11 and 12, Developer Mode on AXIS OS 13)
 
 All four done? Go on to [lesson 1](../01-hello/README.md) and build your first app.
 
