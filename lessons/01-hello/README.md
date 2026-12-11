@@ -259,7 +259,7 @@ Using another Axis API later is usually just a matter of adding its name to `PKG
 The [`Dockerfile`](Dockerfile) is short. Leaving out the vendor details, it does three things:
 
 ```dockerfile
-FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
+FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 WORKDIR /opt/app
 COPY app/ ./
 RUN . /opt/axis/acapsdk/environment-setup* && acap-build .

@@ -83,36 +83,36 @@ for spec in "${CAMS[@]}"; do
 		echo "  -- $(basename "$eap") ($app)"
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		tut_hello)
-			check "lists larod devices" log_has tut_hello "larod devices:"
-			check "finishes" log_has tut_hello "Done. Next"
+			check 'lists larod devices' log_has tut_hello 'larod devices:'
+			check finishes log_has tut_hello 'Done. Next'
 			;;
 		tut_params)
-			check "reads its settings" log_has tut_params "Settings: Enabled="
+			check 'reads its settings' log_has tut_params 'Settings: Enabled='
 			cam set tut_params Message "devtest $$" >/dev/null
-			check "reacts to a changed setting" log_has tut_params "Message='devtest $$'"
-			cam set tut_params Message "Hello from parameters" >/dev/null
+			check 'reacts to a changed setting' log_has tut_params "Message='devtest $$'"
+			cam set tut_params Message 'Hello from parameters' >/dev/null
 			;;
 		tut_events)
-			check "sends its switch state" log_has tut_events "Switch is now"
-			check "declares its events" sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' -H 'Content-Type: application/soap+xml' \
+			check 'sends its switch state' log_has tut_events 'Switch is now'
+			check 'declares its events' sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' -H 'Content-Type: application/soap+xml' \
 				-d '<s:Envelope xmlns:s=\"http://www.w3.org/2003/05/soap-envelope\"><s:Body><GetEventInstances xmlns=\"http://www.axis.com/vapix/ws/event1\"/></s:Body></s:Envelope>' \
 				'$CAM_SCHEME://$CAM/vapix/services' | grep -q '<tut_events'"
 			;;
 		tut_webui)
-			check "listens on loopback" log_has tut_webui "Web API listening"
-			check "answers through the reverse proxy" sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/tut_webui/api/status' | grep -q '\"uptime\"'"
-			check "refuses requests without login" sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' '$CAM_SCHEME://$CAM/local/tut_webui/api/status')\" = 401 ]"
+			check 'listens on loopback' log_has tut_webui 'Web API listening'
+			check 'answers through the reverse proxy' sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/tut_webui/api/status' | grep -q '\"uptime\"'"
+			check 'refuses requests without login' sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' '$CAM_SCHEME://$CAM/local/tut_webui/api/status')\" = 401 ]"
 			;;
 		tut_debug)
 			cam set tut_debug Bug none >/dev/null
-			check "runs its heartbeat" log_has tut_debug "Heartbeat 1:"
+			check 'runs its heartbeat' log_has tut_debug 'Heartbeat 1:'
 			;;
 		*)
-			check "has a test" false
+			check 'has a test' false
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

@@ -95,8 +95,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/param.cgi?action=list&group=root.tut_params"
 # Change two of them (--data-urlencode takes care of spaces and other characters)
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
-  --data-urlencode "root.tut_params.IntervalSeconds=2" \
-  --data-urlencode "root.tut_params.Message=Changed from curl"
+  --data-urlencode root.tut_params.IntervalSeconds=2 \
+  --data-urlencode 'root.tut_params.Message=Changed from curl'
 # Read the log (-s: no progress meter when the output goes to grep)
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i tut_params

@@ -326,7 +326,7 @@ cam.sh logs tut_params
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
-  --data-urlencode "root.tut_params.Prefix=[AI]"
+  --data-urlencode 'root.tut_params.Prefix=[AI]'
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i tut_params
 ```
