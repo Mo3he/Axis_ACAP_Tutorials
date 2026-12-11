@@ -9,7 +9,7 @@ Ideas for later, roughly in order. Nothing here is promised; open an issue if yo
 - **Overlays extras:** a short Cairo primer, a PNG logo overlay, and drawing something different in each stream.
 - **Parameters at runtime** (Foundations lesson 2): `ax_parameter_add` and `ax_parameter_remove`, and keeping state that isn't a setting in `localdata`.
 - **Web apps track:** a web API with FastCGI, a CivetWeb server behind the camera's login, and a modern front end (Angular) packaged as the settings page.
-- **Serial (RS-485)** as a new Industrial lesson, once a test camera with a serial port is available.
+- **Serial (RS-485)** as a new Industrial lesson, once a test camera with a serial port is available. Modbus RTU with libmodbus: Industrial lesson 1 ("Why no Modbus library?") promises a library is used here.
 - **Links to the [ACAP SDK APIs course](https://losamtz.github.io/acap-sdk-tip-course-site/)** as "going deeper" from the lessons on VDO, larod, events and web servers.
 
 ## Checks still to do

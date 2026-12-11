@@ -4,7 +4,7 @@ title: Start here
 
 ## What is ACAP?
 
-**ACAP** (AXIS Camera Application Platform) lets you write your own programs that run on Axis cameras, door stations, speakers and other Axis devices. Your app sits next to the camera's own software. It can read the video, run AI models on the built-in accelerator, react to events, talk to other systems over the network, and serve its own web page, all without a separate computer.
+**ACAP** (AXIS Camera Application Platform) lets you write your own programs that run on Axis devices: cameras, door stations, speakers and more. Your app sits next to the camera's own software. It can read the video, run AI models on the built-in accelerator, react to events, talk to other systems over the network, and serve its own web page, all without a separate computer.
 
 Some things people build with ACAP:
 

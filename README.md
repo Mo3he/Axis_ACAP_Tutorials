@@ -1,4 +1,4 @@
-# ACAP Tutorials for Axis cameras
+# ACAP Tutorials for Axis devices
 
 [![Build](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml/badge.svg)](https://github.com/Mo3he/Axis_ACAP_Tutorials/actions/workflows/build.yml)
 [![License](https://img.shields.io/github/license/Mo3he/Axis_ACAP_Tutorials?style=flat)](LICENSE)
@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials for [ACAP](https://developer.axis.com/acap/), the platform for apps that run on Axis cameras and other Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera, on Windows, Linux or macOS with Docker or Podman.
+Hands-on tutorials for [ACAP](https://developer.axis.com/acap/), the platform for apps that run on Axis devices: cameras, door stations, speakers and more. Start from zero, build real apps in C and C++, and run them on your own camera, on Windows, Linux or macOS with Docker or Podman.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorials/)**
 

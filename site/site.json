@@ -4,10 +4,10 @@
   "hub": {
     "repo": "Mo3he/Axis_ACAP_Tutorials"
   },
-  "title": "Learn ACAP: build your own apps for Axis cameras",
+  "title": "Learn ACAP: build your own apps for Axis devices",
   "shortTitle": "ACAP Foundations",
   "kicker": "Learn ACAP · Free tutorials",
-  "heroTitle": "Build your own apps for <span>Axis cameras</span>",
+  "heroTitle": "Build your own apps for <span>Axis devices</span>",
   "description": "Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.",
   "startButton": "Start here: set up your computer",
   "lessonsHeading": "Foundations: everyone starts here",
