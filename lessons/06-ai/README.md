@@ -282,6 +282,8 @@ the new value. Name the functions involved.
 
 Compare the answer with the lesson text. It should mention that axparameter calls `on_param_changed` on its own thread, and that the work is moved to the main loop with `g_timeout_add`. If anything is unclear, ask a follow-up question in the same chat.
 
+Look closely and you'll see a mistake in this answer: it says `g_idle_add`, but the code uses `g_timeout_add`. An earlier version of lesson 2 used `g_idle_add`, and the AI repeated it. The difference matters: `g_idle_add` runs `apply_settings` as soon as the main loop is free, while the camera may still be reporting the other changed settings, and reading them then can hold the app up for 20 seconds or more. `g_timeout_add(300, ...)` waits 300 milliseconds until it's done. That's the habit this lesson is about: check what the AI says against the code, every time.
+
 **Then change it.** Switch the chat to **Agent**, and send:
 
 ```text
