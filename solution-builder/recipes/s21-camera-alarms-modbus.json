@@ -1,0 +1,1 @@
+{"appName": "event_modbus", "title": "Camera alarms for a PLC over Modbus", "components": ["event-source", "modbus-server", "log-results"], "defaults": {"Watch_Event1": "Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active"}}

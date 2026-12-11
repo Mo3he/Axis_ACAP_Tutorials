@@ -1,0 +1,56 @@
+{
+  "id": "opcua-server",
+  "title": "OPC UA server",
+  "summary": "Offers every reading and state in an OPC UA address space, for SCADA systems and other OPC UA clients. A client can also change chosen whole-number settings.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "The camera as an OPC UA server (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/03-opcua-server/"
+  },
+  "role": "sink",
+  "class": "OpcuaServer",
+  "instance": "opcua",
+  "ctor": "(app, {{signals}})",
+  "needs": "signals",
+  "files": [
+    "opcua_server.h",
+    "opcua_server.cpp"
+  ],
+  "consumes": [
+    "observations",
+    "states"
+  ],
+  "params": [
+    {
+      "name": "Opcua_Port",
+      "default": "4840",
+      "type": "int:min=1024;max=65535",
+      "help": "the TCP port of the OPC UA server; a new port restarts the app"
+    },
+    {
+      "name": "Opcua_Writable",
+      "default": "",
+      "type": "string",
+      "help": "whole-number settings of the app that an OPC UA client may change, separated by commas, such as Threshold_Level; empty: none"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [
+    "open62541"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  },
+  "route": {
+    "param": "Opcua_Send",
+    "label": "OPC UA",
+    "kinds": [
+      "readings",
+      "states"
+    ]
+  }
+}

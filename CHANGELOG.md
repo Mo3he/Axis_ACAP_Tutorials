@@ -9,6 +9,7 @@
 - Exercises: each step has a hint that opens on click, and each exercise has `check.sh`, which compares your files with the lesson's and shows only the lines that differ, without the TODO comments.
 - The Industrial track is out: seven lessons on Modbus TCP and OPC UA, linked from the README and the site's track list.
 - `BACKLOG.md` lists what's planned for later.
+- Solution builder: six components from the Industrial track (Modbus server, Modbus client, event source, OPC UA server, OPC UA alarms, stack light reader) and seven ready-made ideas that use them, such as a temperature a PLC reads over Modbus and a gauge for a SCADA system over OPC UA.
 
 ## 1.0.2
 

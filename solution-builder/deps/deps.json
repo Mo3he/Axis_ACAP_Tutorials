@@ -14,5 +14,13 @@
     "license": "paho.license",
     "cxxflags": "-I/opt/paho/include",
     "ldlibs": "/opt/paho/lib/libpaho-mqtt3a.a -lpthread"
+  },
+  "open62541": {
+    "title": "open62541 1.5.10 (OPC UA, with alarms), built from source",
+    "needsCmake": true,
+    "dockerfile": "open62541.dockerfile.part",
+    "license": "open62541.license",
+    "cxxflags": "$(shell pkg-config --cflags open62541)",
+    "ldlibs": "$(shell pkg-config --static --libs open62541)"
   }
 }

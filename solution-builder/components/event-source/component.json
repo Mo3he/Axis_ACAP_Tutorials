@@ -1,0 +1,91 @@
+{
+  "id": "event-source",
+  "title": "Watch camera events",
+  "summary": "Turns up to four of the camera's own events, such as an input, tampering or a failed disk, into states the other parts can use.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "Camera alarms over Modbus (lesson 6)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/06-alarms/"
+  },
+  "role": "source",
+  "class": "EventWatch",
+  "instance": "watch",
+  "files": [
+    "event_watch.h",
+    "event_watch.cpp"
+  ],
+  "produces": {
+    "observations": [],
+    "states": [
+      {
+        "name": "event1",
+        "label": "Camera event 1",
+        "data": [
+          "name",
+          "count"
+        ]
+      },
+      {
+        "name": "event2",
+        "label": "Camera event 2",
+        "data": [
+          "name",
+          "count"
+        ]
+      },
+      {
+        "name": "event3",
+        "label": "Camera event 3",
+        "data": [
+          "name",
+          "count"
+        ]
+      },
+      {
+        "name": "event4",
+        "label": "Camera event 4",
+        "data": [
+          "name",
+          "count"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Watch_Event1",
+      "default": "",
+      "type": "string",
+      "help": "the first event, as name|topic|source filter|state name, such as Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active; empty: not used"
+    },
+    {
+      "name": "Watch_Event2",
+      "default": "",
+      "type": "string",
+      "help": "the second event, in the same format; empty: not used"
+    },
+    {
+      "name": "Watch_Event3",
+      "default": "",
+      "type": "string",
+      "help": "the third event, in the same format; empty: not used"
+    },
+    {
+      "name": "Watch_Event4",
+      "default": "",
+      "type": "string",
+      "help": "the fourth event, in the same format; empty: not used"
+    }
+  ],
+  "resources": {},
+  "pkgs": [
+    "axevent"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

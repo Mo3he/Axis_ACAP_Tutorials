@@ -1,0 +1,108 @@
+{
+  "id": "stack-light",
+  "title": "Stack light reader",
+  "summary": "Reads a stack light, the tower of lamps on a machine, and says which lamp is lit and whether it blinks.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "Read a stack light (lesson 4)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/04-stack-light/"
+  },
+  "role": "analyzer",
+  "class": "StackLight",
+  "instance": "light",
+  "files": [
+    "stack_light.h",
+    "stack_light.cpp"
+  ],
+  "frames": {
+    "width": 640,
+    "height": 360,
+    "fps": 5
+  },
+  "produces": {
+    "observations": [
+      {
+        "name": "lamp",
+        "label": "Lit lamp",
+        "type": "string"
+      },
+      {
+        "name": "contrast",
+        "label": "Contrast",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "lamp1",
+        "label": "Top lamp lit",
+        "data": [
+          "name",
+          "blinking"
+        ]
+      },
+      {
+        "name": "lamp2",
+        "label": "Middle lamp lit",
+        "data": [
+          "name",
+          "blinking"
+        ]
+      },
+      {
+        "name": "lamp3",
+        "label": "Bottom lamp lit",
+        "data": [
+          "name",
+          "blinking"
+        ]
+      },
+      {
+        "name": "blinking",
+        "label": "Lamp blinking"
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Light_Lamps",
+      "default": "45,15,10,18;45,38,10,18;45,61,10,18",
+      "type": "string",
+      "help": "each lamp's box, left,top,width,height in percent of the picture, top lamp first, separated by ;"
+    },
+    {
+      "name": "Light_Names",
+      "default": "red,amber,green",
+      "type": "string",
+      "help": "the lamps' names, top first"
+    },
+    {
+      "name": "Light_MinContrast",
+      "default": "1.5",
+      "type": "string",
+      "help": "how many times brighter than the others a lit lamp must be"
+    }
+  ],
+  "resources": {
+    "linuxGroups": [
+      "video"
+    ]
+  },
+  "pkgs": [],
+  "deps": [
+    "opencv"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  }
+}

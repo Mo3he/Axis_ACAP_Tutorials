@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "temp_plc",
+      "friendlyName": "Temperature for a PLC over Modbus",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.4",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Sys_IntervalSeconds",
+          "default": "5",
+          "type": "int:min=1;max=3600"
+        },
+        {
+          "name": "Threshold_Signal",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Level",
+          "default": "70",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Hysteresis",
+          "default": "2",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_HoldSeconds",
+          "default": "5",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Modbus_Port",
+          "default": "1502",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Modbus_Scale",
+          "default": "10",
+          "type": "int:min=1;max=1000"
+        },
+        {
+          "name": "Modbus_Writable",
+          "default": "Threshold_Level",
+          "type": "string"
+        },
+        {
+          "name": "Modbus_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

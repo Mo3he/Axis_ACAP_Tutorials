@@ -1,0 +1,17 @@
+src="/opt/build/open62541-${OPEN62541_VERSION}"; \
+printf '\n\n---- open62541 %s, linked into the app ----\n' "$OPEN62541_VERSION"; \
+printf 'Source: https://github.com/open62541/open62541/tree/v%s\n' "$OPEN62541_VERSION"; \
+printf 'License: Mozilla Public License 2.0, below. Its source, unchanged, is at the address above.\n\n'; \
+cat "$src/LICENSE"; \
+printf '\n\n---- Libraries bundled with open62541 (deps/) and linked into the app ----\n'; \
+for f in base64.c cj5.c dtoa.c itoa.c libc_time.c mp_printf.c musl_inet_pton.c parse_num.c \
+         pcg_basic.c utf8.c yxml.h ziptree.c open62541_queue.h; do \
+    printf '\n-- deps/%s --\n' "$f"; \
+    awk 'NR == 1 && /^\/\// { line = 1 } line { if (!/^\/\//) exit; print; next } \
+         /icens|Redistribution/ { seen = 1 } { print } seen && /\*\// { exit }' "$src/deps/$f"; \
+done; \
+printf '\n\n---- The OPC Foundation node set (deps/ua-nodeset), built into the app ----\n'; \
+printf 'Source: https://github.com/OPCFoundation/UA-Nodeset/tree/%s\n\n' "$UA_NODESET_COMMIT"; \
+sed -n '/<!--/,/-->/{/<!--/d;/-->/q;p}' "$src/deps/ua-nodeset/Schema/Opc.Ua.NodeSet2.xml"; \
+printf '\n\n---- Apache License 2.0, for deps/pcg_basic.c ----\n\n'; \
+cat /usr/share/common-licenses/Apache-2.0; \

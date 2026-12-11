@@ -1,0 +1,1 @@
+{"appName": "stack_light", "title": "Stack light on the video, in the log", "components": ["stack-light", "overlay-text", "log-results"]}

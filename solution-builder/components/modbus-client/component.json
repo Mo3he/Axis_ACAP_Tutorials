@@ -1,0 +1,88 @@
+{
+  "id": "modbus-client",
+  "title": "Modbus client",
+  "summary": "Reads one holding register from a PLC and reports it as a number, and reports when the PLC can't be reached.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "A Modbus client (lesson 2)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/"
+  },
+  "role": "source",
+  "class": "PlcReader",
+  "instance": "plc",
+  "files": [
+    "plc_reader.h",
+    "plc_reader.cpp"
+  ],
+  "produces": {
+    "observations": [
+      {
+        "name": "value",
+        "label": "PLC value",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "offline",
+        "label": "PLC unreachable",
+        "data": [
+          "address"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Plc_Address",
+      "default": "",
+      "type": "string",
+      "help": "the PLC's IP address or host name; empty: don't read"
+    },
+    {
+      "name": "Plc_Port",
+      "default": "502",
+      "type": "int:min=1;max=65535",
+      "help": "the PLC's Modbus TCP port"
+    },
+    {
+      "name": "Plc_UnitId",
+      "default": "1",
+      "type": "int:min=0;max=255",
+      "help": "the unit ID, 1 for most PLCs"
+    },
+    {
+      "name": "Plc_Register",
+      "default": "0",
+      "type": "int:min=0;max=65535",
+      "help": "the holding register to read, counted from 0"
+    },
+    {
+      "name": "Plc_PollSeconds",
+      "default": "1",
+      "type": "int:min=1;max=60",
+      "help": "how often to ask, in seconds"
+    },
+    {
+      "name": "Plc_Scale",
+      "default": "1",
+      "type": "string",
+      "help": "the value is the register divided by this, such as 10 for tenths of a degree"
+    },
+    {
+      "name": "Plc_Signed",
+      "default": "no",
+      "type": "enum:no|Unsigned (0 to 65535), yes|Signed (-32768 to 32767)",
+      "help": "how to read the 16 bits of the register"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

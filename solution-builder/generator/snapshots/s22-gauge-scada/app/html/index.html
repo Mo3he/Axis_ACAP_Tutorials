@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gauge in a SCADA system: OPC UA values and alarms</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      h2 {
+        margin: 0 0 0.4rem;
+        font-size: 1.15rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input,
+      select {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      input[type="number"] {
+        width: 7rem;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: min(100%, 22rem);
+      }
+      input[type="color"] {
+        width: 4rem;
+        height: 2.4rem;
+        padding: 0.15rem;
+        vertical-align: middle;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+      }
+      .picture {
+        position: relative;
+        line-height: 0;
+      }
+      .picture img {
+        width: 100%;
+        border-radius: 0.4rem;
+      }
+      .picture canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      .saved {
+        color: var(--muted);
+        margin-left: 0.4rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Gauge in a SCADA system: OPC UA values and alarms</h1>
+      <section id="settings-opencv-gauge">
+        <h2>Gauge reader</h2>
+        <p class="muted">Reads a dial gauge, such as a pressure or temperature gauge, and says when it&#39;s above a limit.</p>
+        <label for="f-Video_Camera">Which view to analyze: 1, or a view area such as 2</label>
+        <input id="f-Video_Camera" type="number" min="1" max="8" data-param="Video_Camera" />
+        <label for="f-Gauge_Center">The gauge&#39;s center, x,y in percent of the picture</label>
+        <input id="f-Gauge_Center" type="text" data-param="Gauge_Center" />
+        <label for="f-Gauge_Min">The lowest mark, x,y in percent</label>
+        <input id="f-Gauge_Min" type="text" data-param="Gauge_Min" />
+        <label for="f-Gauge_Max">The highest mark, x,y in percent</label>
+        <input id="f-Gauge_Max" type="text" data-param="Gauge_Max" />
+        <label for="f-Gauge_Clockwise">The needle goes clockwise from the lowest to the highest mark</label>
+        <select id="f-Gauge_Clockwise" data-param="Gauge_Clockwise"><option value="no">no</option><option value="yes">yes</option></select>
+        <label for="f-Gauge_MinValue">The value at the lowest mark</label>
+        <input id="f-Gauge_MinValue" type="text" data-param="Gauge_MinValue" />
+        <label for="f-Gauge_MaxValue">The value at the highest mark</label>
+        <input id="f-Gauge_MaxValue" type="text" data-param="Gauge_MaxValue" />
+        <label for="f-Gauge_AlarmAbove">The &quot;above limit&quot; state is on above this value</label>
+        <input id="f-Gauge_AlarmAbove" type="text" data-param="Gauge_AlarmAbove" />
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-opcua-server">
+        <h2>OPC UA server</h2>
+        <p class="muted">Offers every reading and state in an OPC UA address space, for SCADA systems and other OPC UA clients. A client can also change chosen whole-number settings.</p>
+        <label for="f-Opcua_Port">The TCP port of the OPC UA server; a new port restarts the app</label>
+        <input id="f-Opcua_Port" type="number" min="1024" max="65535" data-param="Opcua_Port" />
+        <label for="f-Opcua_Writable">Whole-number settings of the app that an OPC UA client may change, separated by commas, such as Threshold_Level; empty: none</label>
+        <input id="f-Opcua_Writable" type="text" data-param="Opcua_Writable" />
+        <fieldset class="routes"><legend>What goes to OPC UA</legend>
+          <label class="route"><input type="checkbox" data-route="Opcua_Send" value="gauge/value" /> Gauge <code>gauge/value</code></label>
+          <label class="route"><input type="checkbox" data-route="Opcua_Send" value="gauge/above" /> Gauge above limit <code>gauge/above</code></label>
+          <input type="hidden" data-param="Opcua_Send" />
+        </fieldset>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section id="settings-opcua-alarms">
+        <h2>OPC UA alarms</h2>
+        <p class="muted">Makes each on/off state an alarm in the OPC UA alarm list, with a severity. An alarm stays on the list until an operator acknowledges it.</p>
+        <label for="f-Alarms_Severity">The severity of the alarms, 1 to 1000 (1000 is the most severe)</label>
+        <input id="f-Alarms_Severity" type="number" min="1" max="1000" data-param="Alarms_Severity" />
+        <fieldset class="routes"><legend>What goes to OPC UA alarms</legend>
+          <label class="route"><input type="checkbox" data-route="Alarms_Send" value="gauge/above" /> Gauge above limit <code>gauge/above</code></label>
+          <input type="hidden" data-param="Alarms_Send" />
+        </fieldset>
+        <div><button class="save" type="button">Save</button><span class="saved"></span></div>
+      </section>
+      <section>
+        <h2>Log</h2>
+        <p class="muted">The app's latest log lines.</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // This page talks to the camera's own APIs, so the app needs no web
+      // server: param.cgi reads and saves the settings, and systemlog.cgi
+      // gives the app's log. Every section saves only its own settings.
+      const APP = "gauge_scada";
+      const $ = (id) => document.getElementById(id);
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The fields of a section: every element with data-param. A password
+      // is saved only when one is typed, as the camera never shows it.
+      function fields(section) {
+        return [...section.querySelectorAll("[data-param]")];
+      }
+
+      function fill(params) {
+        for (const field of document.querySelectorAll("[data-param]")) {
+          const value = params[field.dataset.param];
+          if (value !== undefined && field.type !== "password") field.value = value;
+        }
+      }
+
+      async function save(section) {
+        const values = {};
+        for (const field of fields(section)) {
+          if (field.type === "password" && !field.value) continue;
+          values[field.dataset.param] = field.value;
+        }
+        try {
+          await setParams(values);
+          $("error").textContent = "";
+          const note = section.querySelector(".saved");
+          note.textContent = "Saved";
+          setTimeout(() => (note.textContent = ""), 2000);
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      }
+
+      for (const button of document.querySelectorAll("button.save")) {
+        button.onclick = () => save(button.closest("section"));
+      }
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-8).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      // Components with more than plain fields add their own code here.
+      const ready = [];
+      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(`[data-route="${hidden.dataset.param}"]`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });
+
+      getParams()
+        .then((params) => {
+          fill(params);
+          for (const start of ready) start(params);
+        })
+        .catch((error) => ($("error").textContent = "Could not read the settings: " + error.message));
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

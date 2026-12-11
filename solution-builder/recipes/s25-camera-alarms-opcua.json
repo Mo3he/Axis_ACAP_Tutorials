@@ -1,0 +1,1 @@
+{"appName": "event_alarms", "title": "Camera alarms in a SCADA system over OPC UA", "components": ["event-source", "opcua-server", "opcua-alarms", "log-results"], "defaults": {"Watch_Event1": "Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active"}}

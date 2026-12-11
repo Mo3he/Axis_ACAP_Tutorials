@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "overlay": {
+      "enabled": true,
+      "required": true
+    },
+    "dbus": {
+      "requiredMethods": [
+        "com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"
+      ]
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "plc_relay",
+      "friendlyName": "PLC value switches a relay",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Plc_Address",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Plc_Port",
+          "default": "502",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Plc_UnitId",
+          "default": "1",
+          "type": "int:min=0;max=255"
+        },
+        {
+          "name": "Plc_Register",
+          "default": "0",
+          "type": "int:min=0;max=65535"
+        },
+        {
+          "name": "Plc_PollSeconds",
+          "default": "1",
+          "type": "int:min=1;max=60"
+        },
+        {
+          "name": "Plc_Scale",
+          "default": "1",
+          "type": "string"
+        },
+        {
+          "name": "Plc_Signed",
+          "default": "no",
+          "type": "enum:no|Unsigned (0 to 65535), yes|Signed (-32768 to 32767)"
+        },
+        {
+          "name": "Threshold_Signal",
+          "default": "plc/value",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Level",
+          "default": "70",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Hysteresis",
+          "default": "2",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_HoldSeconds",
+          "default": "5",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Output_Port",
+          "default": "2",
+          "type": "int:min=1;max=64"
+        },
+        {
+          "name": "Output_Follows",
+          "default": "threshold/above",
+          "type": "string"
+        },
+        {
+          "name": "Output_Mode",
+          "default": "follow",
+          "type": "enum:follow|Follow the state, invert|Opposite of the state, pulse|Pulse when the state turns on"
+        },
+        {
+          "name": "Output_PulseMs",
+          "default": "1000",
+          "type": "int:min=100;max=60000"
+        },
+        {
+          "name": "Overlay_Title",
+          "default": "Camera",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_Position",
+          "default": "bottomLeft",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "Overlay_TextColor",
+          "default": "#ffffff",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_BackgroundOpacity",
+          "default": "60",
+          "type": "int:min=0;max=100"
+        },
+        {
+          "name": "Overlay_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

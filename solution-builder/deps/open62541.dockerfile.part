@@ -1,0 +1,29 @@
+# open62541 1.5.10, an OPC UA stack, as in the Industrial track, lessons 3 and 7:
+#    events and alarms (Alarms & Conditions), and the full standard address
+#    space, which has the alarm types. That address space is built from the
+#    OPC Foundation's node set, which open62541 keeps as a git submodule, not
+#    in its download: so it's downloaded too, at the commit open62541 uses.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 && \
+    rm -rf /var/lib/apt/lists/*
+ARG OPEN62541_VERSION=1.5.10
+ARG OPEN62541_SHA256=b05e47734e2e39c0b00511ed6dc22e71f1b5bf7864b86280653a5128d171c0ed
+ARG UA_NODESET_COMMIT=257db9ad98ee7ba4b67d3500b54bfc9d744a36af
+ARG UA_NODESET_SHA256=b8ab371bb616dcc09d4f001a7e3a9ac925e347a9061c39cf971912263d21a395
+WORKDIR /opt/build
+RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz" && \
+    echo "${OPEN62541_SHA256}  open62541.tar.gz" | sha256sum -c - && \
+    tar -xzf open62541.tar.gz && \
+    rm open62541.tar.gz
+RUN curl -fsSL -o ua-nodeset.tar.gz "https://github.com/OPCFoundation/UA-Nodeset/archive/${UA_NODESET_COMMIT}.tar.gz" && \
+    echo "${UA_NODESET_SHA256}  ua-nodeset.tar.gz" | sha256sum -c - && \
+    mkdir -p "open62541-${OPEN62541_VERSION}/deps/ua-nodeset" && \
+    tar -xzf ua-nodeset.tar.gz --strip-components=1 -C "open62541-${OPEN62541_VERSION}/deps/ua-nodeset" && \
+    rm ua-nodeset.tar.gz
+RUN . /opt/axis/acapsdk/environment-setup* && \
+    cmake -S "open62541-${OPEN62541_VERSION}" -B open62541-build \
+        -D CMAKE_INSTALL_PREFIX="$SDKTARGETSYSROOT/usr" -D CMAKE_BUILD_TYPE=MinSizeRel \
+        -D BUILD_SHARED_LIBS=OFF -D UA_BUILD_EXAMPLES=OFF \
+        -D UA_ENABLE_SUBSCRIPTIONS_EVENTS=ON -D UA_ENABLE_SUBSCRIPTIONS_ALARMS_CONDITIONS=ON -D UA_NAMESPACE_ZERO=FULL && \
+    cmake --build open62541-build -j "$(nproc)" && \
+    cmake --install open62541-build

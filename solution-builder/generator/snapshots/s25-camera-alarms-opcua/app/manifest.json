@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "event_alarms",
+      "friendlyName": "Camera alarms in a SCADA system over OPC UA",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Watch_Event1",
+          "default": "Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active",
+          "type": "string"
+        },
+        {
+          "name": "Watch_Event2",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Watch_Event3",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Watch_Event4",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Opcua_Port",
+          "default": "4840",
+          "type": "int:min=1024;max=65535"
+        },
+        {
+          "name": "Opcua_Writable",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Opcua_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
+          "name": "Alarms_Severity",
+          "default": "500",
+          "type": "int:min=1;max=1000"
+        },
+        {
+          "name": "Alarms_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
+          "name": "Log_ReadingsEvery",
+          "default": "10",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Log_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

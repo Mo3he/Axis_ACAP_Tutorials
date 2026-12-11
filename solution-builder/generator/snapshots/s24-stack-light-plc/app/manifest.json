@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": [
+          "video"
+        ]
+      }
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "light_plc",
+      "friendlyName": "Stack light to a PLC and SCADA",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Video_Camera",
+          "default": "1",
+          "type": "int:min=1;max=8"
+        },
+        {
+          "name": "Light_Lamps",
+          "default": "45,15,10,18;45,38,10,18;45,61,10,18",
+          "type": "string"
+        },
+        {
+          "name": "Light_Names",
+          "default": "red,amber,green",
+          "type": "string"
+        },
+        {
+          "name": "Light_MinContrast",
+          "default": "1.5",
+          "type": "string"
+        },
+        {
+          "name": "Modbus_Port",
+          "default": "1502",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Modbus_Scale",
+          "default": "10",
+          "type": "int:min=1;max=1000"
+        },
+        {
+          "name": "Modbus_Writable",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Modbus_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
+          "name": "Opcua_Port",
+          "default": "4840",
+          "type": "int:min=1024;max=65535"
+        },
+        {
+          "name": "Opcua_Writable",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Opcua_Send",
+          "default": "*",
+          "type": "string"
+        },
+        {
+          "name": "Log_ReadingsEvery",
+          "default": "10",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Log_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

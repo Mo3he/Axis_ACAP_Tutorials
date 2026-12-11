@@ -1,0 +1,1 @@
+{"appName": "temp_plc", "title": "Temperature for a PLC over Modbus", "components": ["sys-readings", "threshold", "modbus-server"], "defaults": {"Modbus_Writable": "Threshold_Level"}}

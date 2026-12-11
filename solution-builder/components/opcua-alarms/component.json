@@ -1,0 +1,51 @@
+{
+  "id": "opcua-alarms",
+  "title": "OPC UA alarms",
+  "summary": "Makes each on/off state an alarm in the OPC UA alarm list, with a severity. An alarm stays on the list until an operator acknowledges it.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "Camera alarms over OPC UA (lesson 7)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/07-opcua-alarms/"
+  },
+  "role": "sink",
+  "class": "OpcuaAlarms",
+  "instance": "alarms",
+  "ctor": "(app, opcua, {{states}})",
+  "needs": "states",
+  "requires": [
+    "opcua-server"
+  ],
+  "files": [
+    "opcua_alarms.h",
+    "opcua_alarms.cpp"
+  ],
+  "consumes": [
+    "states"
+  ],
+  "params": [
+    {
+      "name": "Alarms_Severity",
+      "default": "500",
+      "type": "int:min=1;max=1000",
+      "help": "the severity of the alarms, 1 to 1000 (1000 is the most severe)"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [
+    "open62541"
+  ],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  },
+  "route": {
+    "param": "Alarms_Send",
+    "label": "OPC UA alarms",
+    "kinds": [
+      "states"
+    ]
+  }
+}

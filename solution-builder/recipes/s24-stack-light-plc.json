@@ -1,0 +1,1 @@
+{"appName": "light_plc", "title": "Stack light to a PLC and SCADA", "components": ["stack-light", "modbus-server", "opcua-server", "log-results"]}

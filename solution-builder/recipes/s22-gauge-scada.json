@@ -1,0 +1,1 @@
+{"appName": "gauge_scada", "title": "Gauge in a SCADA system: OPC UA values and alarms", "components": ["opencv-gauge", "opcua-server", "opcua-alarms", "settings-page"], "defaults": {"Opcua_Writable": "Gauge_AlarmAbove"}}

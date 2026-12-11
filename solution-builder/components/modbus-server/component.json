@@ -1,0 +1,60 @@
+{
+  "id": "modbus-server",
+  "title": "Modbus server",
+  "summary": "Serves the readings and states as Modbus registers a PLC can read, and lets a PLC change some settings.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "A Modbus TCP server (lessons 1 and 6)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/01-modbus-server/"
+  },
+  "role": "sink",
+  "class": "ModbusServer",
+  "instance": "modbus",
+  "ctor": "(app, {{signals}})",
+  "needs": "signals",
+  "files": [
+    "modbus_server.h",
+    "modbus_server.cpp"
+  ],
+  "consumes": [
+    "observations",
+    "states"
+  ],
+  "params": [
+    {
+      "name": "Modbus_Port",
+      "default": "1502",
+      "type": "int:min=1;max=65535",
+      "help": "the TCP port to listen on"
+    },
+    {
+      "name": "Modbus_Scale",
+      "default": "10",
+      "type": "int:min=1;max=1000",
+      "help": "a reading is multiplied by this before it is rounded to a whole number: 10 serves 52.3 as 523"
+    },
+    {
+      "name": "Modbus_Writable",
+      "default": "",
+      "type": "string",
+      "help": "settings a PLC may change, such as Threshold_Level or Threshold_Level,Sys_IntervalSeconds, in the order of the holding registers; empty: none"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  },
+  "route": {
+    "param": "Modbus_Send",
+    "label": "Modbus",
+    "kinds": [
+      "readings",
+      "states"
+    ]
+  }
+}

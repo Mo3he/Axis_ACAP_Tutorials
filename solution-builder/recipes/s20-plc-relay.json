@@ -1,0 +1,1 @@
+{"appName": "plc_relay", "title": "PLC value switches a relay", "components": ["modbus-client", "threshold", "io-output", "overlay-text"], "defaults": {"Threshold_Signal": "plc/value", "Output_Follows": "threshold/above"}}
