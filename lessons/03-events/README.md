@@ -198,7 +198,7 @@ for (gint door = 1; door <= 2; door++) {
 }
 ```
 
-Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input** event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.
+Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input port** event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.
 
 Use a source for *which one*, and a data field for *what happened*: the door is a source, open or closed is data.
 
