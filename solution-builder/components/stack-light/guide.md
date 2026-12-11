@@ -34,7 +34,7 @@ cam.sh logs {{appName}}
 
 Point the camera at a stack light and set the boxes so each one sits inside a lamp, for example `cam.sh set {{appName}} Light_Lamps "45,15,10,18;45,38,10,18;45,61,10,18"`. For the first four seconds the log says nothing about the lamps. Then it says what it sees, and says it again only when that changes:
 
-```
+```text
 Stack light: off
 Stack light: green, steady
 Stack light: green, blinking
