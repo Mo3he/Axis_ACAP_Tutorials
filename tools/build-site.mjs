@@ -412,6 +412,12 @@ function build() {
   }
   const siteImages = path.join(ROOT, "site/images");
   if (fs.existsSync(siteImages)) fs.cpSync(siteImages, path.join(OUT, "images"), { recursive: true });
+  // The page for AI assistants, as plain text, also under the name AI tools look for.
+  const forAi = path.join(ROOT, "ACAP_FOR_AI.md");
+  if (fs.existsSync(forAi)) {
+    fs.copyFileSync(forAi, path.join(OUT, "ACAP_FOR_AI.md"));
+    fs.copyFileSync(forAi, path.join(OUT, "llms.txt"));
+  }
 
   // Lesson pages
   lessons.forEach((lesson, i) => {

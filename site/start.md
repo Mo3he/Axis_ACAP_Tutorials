@@ -44,6 +44,11 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 
 Every lesson is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
 
+## Vibe coding?
+
+> [!TIP]
+> **Vibe coding your own ACAP?** If you let an AI assistant write the whole app, at least point it to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) first. It's a short page made for AI assistants: how ACAP apps are built, the manifest, the threading and settings rules, and the traps that make an app fail on a real device. Paste the link into your first prompt, such as `Read https://axis.mohome.net/llms.txt, then ...`. It's also in this repository as [ACAP_FOR_AI.md](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md).
+
 ## Getting help
 
 - Each lesson ends with **If something goes wrong**, covering the problems people hit most often.

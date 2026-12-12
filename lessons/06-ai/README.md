@@ -33,6 +33,9 @@ So you give it three things to read, and you keep the camera in the loop:
 
 You stay in charge: you decide what to ask, you review every change, and you test it on the camera.
 
+> [!TIP]
+> **Vibe coding your own ACAP?** If you let an AI assistant write the whole app, at least point it to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) first. It's a short page made for AI assistants: how ACAP apps are built, the manifest, the threading and settings rules, and the traps that make an app fail on a real device. Paste the link into your first prompt, such as `Read https://axis.mohome.net/llms.txt, then ...`. It's also in this repository as [ACAP_FOR_AI.md](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md).
+
 > [!NOTE]
 > **Using another AI assistant?** The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons were tested with it. Most of the setup works with any assistant that can read your files, though: `AGENTS.md`, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See [Using another assistant](#using-another-assistant).
 
