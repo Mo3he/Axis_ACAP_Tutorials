@@ -47,7 +47,7 @@ Every lesson is also published as a **signed, ready-to-install package** on the 
 ## Vibe coding?
 
 > [!TIP]
-> **Vibe coding your own ACAP?** If you let an AI assistant write the whole app, at least point it to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) first. It's a short page made for AI assistants: how ACAP apps are built, the manifest, the threading and settings rules, and the traps that make an app fail on a real device. Paste the link into your first prompt, such as `Read https://axis.mohome.net/llms.txt, then ...`. It's also in this repository as [ACAP_FOR_AI.md](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md).
+> **Vibe coding your own ACAP?** We strongly recommend doing at least the Foundations lessons first, 0 to 3, a few hours in all. An AI assistant can write an ACAP app quickly, but it often guesses at functions that don't exist, gets the manifest wrong, or blocks the app in ways that only show on a real device, and without the basics you can't tell what went wrong. If you still let an assistant write the whole app, at least point it to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) first: a short page made for AI assistants, with how ACAP apps are built and the traps that make them fail. Paste the link into your first prompt, such as `Read https://axis.mohome.net/llms.txt, then ...`. It's also in this repository as [ACAP_FOR_AI.md](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md).
 
 ## Getting help
 
