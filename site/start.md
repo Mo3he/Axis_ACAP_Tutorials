@@ -52,5 +52,6 @@ Every lesson is also published as a **signed, ready-to-install package** on the 
 ## Getting help
 
 - Each lesson ends with **If something goes wrong**, covering the problems people hit most often.
+- Ask an AI assistant. Paste the error and the app log, and point it to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) and the lesson's README, so it answers from how ACAP really works. [Lesson 6](06-ai/README.md) shows how to set one up in VS Code with the SDK headers, so it can check the real functions instead of guessing. Check what it suggests against the lesson before you rely on it.
 - Stuck anyway? [Open an issue](https://github.com/Mo3he/Axis_ACAP_Tutorials/issues) with the lesson number, your camera model and AXIS OS version, and the app log.
 - The official [ACAP documentation](https://developer.axis.com/acap/) and [example apps](https://github.com/AxisCommunications/acap-native-sdk-examples) go deeper on every API used here.
