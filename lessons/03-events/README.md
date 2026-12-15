@@ -82,7 +82,7 @@ tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2
 ```
 
-The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds). The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+`HeartbeatSeconds` is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off. The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds). The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
 
 ## Make a rule: show text on the video while the switch is on
 

@@ -80,7 +80,7 @@ The repository is set up for VS Code and AI coding assistants such as GitHub Cop
 
 ## Configuration
 
-Each lesson app is configured through its own settings in the camera's web interface (**Apps -> (app) -> Settings**) or with `cam.sh set`. The lesson pages describe every setting.
+Lesson 1's app has no settings. The apps in the other lessons are configured through their own settings in the camera's web interface (**Apps -> (app) -> Settings**) or with `cam.sh set`. The lesson pages describe the settings.
 
 The tools read these environment variables:
 
@@ -91,8 +91,8 @@ The tools read these environment variables:
 | `CAM_SCHEME` | `cam.sh`, screenshots | `http` (default) or `https` |
 | `CAM_INSECURE` | `cam.sh` | `1` accepts a self-signed HTTPS certificate |
 | `CAM_QUIET` | `cam.sh` | `1` stops printing each `curl` request before it runs |
-| `RUNTIME` | `build.sh` | Force `docker` or `podman` |
-| `ARCH` | `build.sh` | `aarch64` (default) or `armv7hf` |
+| `RUNTIME` | `build.sh`, `sdk-headers.sh` | Force `docker` or `podman` |
+| `ARCH` | `build.sh`, `sdk-headers.sh` | `aarch64` (default) or `armv7hf` |
 | `VENDOR` | `build.sh` | Your vendor name, exactly as on your Axis account (checked when signing) |
 | `VENDOR_ID` | `build.sh` | Your vendor ID (checked by Developer Mode on AXIS OS 13, and when signing) |
 
@@ -141,7 +141,7 @@ npm ci
 npm run site
 ```
 
-Commit the regenerated `docs/` together with the change. To refresh the screenshots, install the lesson apps on a camera and run `npm run screenshots` with `CAM`, `CAM_USER` and `CAM_PASS` set.
+Commit the regenerated `docs/` together with the change. To refresh the screenshots, install the lesson apps on a camera, run `npx playwright install chromium` once, and run `npm run screenshots` with `CAM`, `CAM_USER` and `CAM_PASS` set.
 
 ### CI
 

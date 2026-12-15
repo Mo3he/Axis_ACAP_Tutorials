@@ -209,7 +209,7 @@ The repository comes with VS Code **tasks**, so you don't have to switch to a te
 
 ### What the tasks do, and how to do it without them
 
-The tasks are in `.vscode/tasks.json`. Each one runs a short shell command that:
+The tasks are in `.vscode/tasks.json`. The copy-the-SDK-headers task just runs `tools/sdk-headers.sh`. Each of the other six runs a short shell command that:
 
 1. starts in the folder of the file you have open, and goes up until it finds the lesson's `build.sh`. That's how it knows which lesson you mean;
 2. loads `~/acap/Axis_ACAP_Tutorials/camera.env`, as you do in every new terminal;
