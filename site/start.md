@@ -42,7 +42,7 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 
 ## Don't want to build yet?
 
-Every lesson is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
+Every lesson is also published as a **signed, ready-to-install package**. Each track has its own releases page: [Foundations](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases), [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/releases), [OpenCV](https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/releases), [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/releases), [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/releases), [Inputs and outputs](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/releases) and [Industrial](https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
 
 ## Vibe coding?
 
