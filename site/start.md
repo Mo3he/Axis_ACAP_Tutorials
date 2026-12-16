@@ -25,6 +25,8 @@ The tutorials are **hands-on**. Every lesson is a small, complete app that you b
 1. **Foundations** (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. Plan a day or two in total; take each lesson at your own pace.
 2. **Tracks.** Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.
 
+Every lesson is also published as a **signed, ready-to-install package**, so you can see what it does before you build it. The Foundations packages are on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases); each track's page links its own. Before you install your own build of a lesson, remove the signed one, or the camera refuses it (`Error: 27`).
+
 Most lesson pages have the same parts: *what you'll learn*, *build and run*, *what you should see*, *how the code works*, *try it yourself* (small exercises), *build it with AI* (prompts for an AI assistant, tested on a camera), and *if something goes wrong*.
 
 ## What you need
@@ -39,10 +41,6 @@ Most lesson pages have the same parts: *what you'll learn*, *build and run*, *wh
 
 > [!IMPORTANT]
 > **AXIS OS 13 and newer only install signed apps.** The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on **Developer Mode** first. It's free and takes a few minutes. [Lesson 0](00-setup/README.md#4-allow-your-own-apps-on-the-camera) shows how. On AXIS OS 11 and 12 you just switch on "Allow unsigned apps".
-
-## Don't want to build yet?
-
-Every lesson is also published as a **signed, ready-to-install package**. Each track has its own releases page: [Foundations](https://github.com/Mo3he/Axis_ACAP_Tutorials/releases), [Computer vision](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/releases), [OpenCV](https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/releases), [Overlays and video](https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/releases), [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/releases), [Inputs and outputs](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/releases) and [Industrial](https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
 
 ## Vibe coding?
 
