@@ -212,7 +212,7 @@ The camera's user accounts decide who can see them, through `param.cgi` and the 
 | Operator | Yes | No |
 | Administrator | Yes | Yes |
 
-So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter. We checked both tables on an AXIS P3288-LV with AXIS OS 13.0.
+So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter.
 
 ## Try it yourself
 

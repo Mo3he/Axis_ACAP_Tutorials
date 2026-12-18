@@ -86,7 +86,7 @@ tut_events[3326053]: Heartbeat 2
 
 ## Make a rule: show text on the video while the switch is on
 
-The overlay text action fills in a text overlay that contains the `#D` code. Add one first: go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it. (Without it, the rule works but nothing appears on the video.)
+The overlay text action fills in a text overlay that contains the `#D` code. `#D` is a placeholder: the action replaces it with the rule's text. Add one first: go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it. (Without it, the rule works but nothing appears on the video.)
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Tutorial switch`.
@@ -149,6 +149,8 @@ ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", event, AX_VALUE_T
 ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", event, label, NULL);
 ```
 
+`topic0` is `CameraApplicationPlatform`, `topic1` is the app and `topic2` is the event: the three levels of the path above.
+
 ### 2. Declare the event once, at startup
 
 A **declaration** tells the camera "this app can send this event, with these fields". It's what makes the event appear in the rule editor, even before the app has sent it.
@@ -161,7 +163,7 @@ ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
 app.switch_id = declare(app.events, set, FALSE);
 ```
 
-The last argument of `ax_event_handler_declare` (inside `declare()`) says whether the event is **stateless**. `FALSE` here makes `Switch` stateful, and its `active` field becomes the state that rules check. `Heartbeat` is declared with `TRUE`.
+The `stateless` argument of `ax_event_handler_declare` (inside `declare()`) says whether the event is **stateless**. `FALSE` here makes `Switch` stateful, and its `active` field becomes the state that rules check. `Heartbeat` is declared with `TRUE`.
 
 ### 3. Send it whenever something happens
 
@@ -177,7 +179,7 @@ You send only the data fields; the camera adds the topic from the declaration.
 > [!TIP]
 > **Always send a stateful event's current state at startup.** The camera remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
 >
-> **A VMS that subscribes later gets the current state at once** (ONVIF "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
+> **A VMS (video management system) that subscribes later gets the current state at once** (ONVIF, the open standard for network video, calls this "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
 
 ### 4. One event, several sources
 
@@ -198,7 +200,7 @@ for (gint door = 1; door <= 2; door++) {
 }
 ```
 
-Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input port** event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.
+Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input port** event and its port.
 
 Use a source for *which one*, and a data field for *what happened*: the door is a source, open or closed is data.
 
@@ -301,7 +303,7 @@ My Heartbeat rule no longer fires after the change. Here is the app's log:
 ```
 
 > [!NOTE]
-> **What we saw.** Copilot's change was correct, but it also wrote in a comment that Heartbeat can no longer trigger rules, quoting a note in the axevent header that only events with one data field can trigger actions. We tested it on AXIS OS 12.11: a rule with the two-field Heartbeat as its condition still fired on every pulse, and the rule editor let us filter on both fields. Assistants repeat documentation faithfully, even when the device behaves differently, so test claims like this on your camera.
+> **What we saw.** Copilot's change was correct, but it also wrote in a comment that Heartbeat can no longer trigger rules, quoting a note in the axevent header that only events with one data field can trigger actions. On our camera, a rule with the two-field Heartbeat as its condition still fired on every pulse, and the rule editor let us filter on both fields. Assistants repeat documentation faithfully, even when the device behaves differently, so test claims like this on your camera.
 
 ## If something goes wrong
 

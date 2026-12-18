@@ -276,7 +276,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-It takes **20 to 40 seconds**. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can't react to the polite request.
+It takes **20 to 40 seconds**. systemd first asks the app to stop (SIGTERM, a polite request to stop), waits, and only then forces it (SIGKILL, which the app can't ignore), because a stuck app can't react to the polite request.
 
 How hangs happen in real apps:
 

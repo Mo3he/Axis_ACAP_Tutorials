@@ -37,7 +37,7 @@ You stay in charge: you decide what to ask, you review every change, and you tes
 > **Letting an assistant write a whole app?** The lessons so far are what let you check its work, so keep doing the steps yourself where you can. When you do hand over a whole app, point the assistant to [axis.mohome.net/llms.txt](https://axis.mohome.net/llms.txt) first: a short page made for AI assistants, with how ACAP apps are built and the traps that make them fail on a real device, such as made-up functions and settings read in the wrong place. Paste the link into your first prompt, such as `Read https://axis.mohome.net/llms.txt, then ...`. It's also in this repository as [ACAP_FOR_AI.md](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md).
 
 > [!NOTE]
-> **Using another AI assistant?** The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons were tested with it. Most of the setup works with any assistant that can read your files, though: `AGENTS.md`, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See [Using another assistant](#using-another-assistant).
+> **Using another AI assistant?** The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons are written for it. Most of the setup works with any assistant that can read your files, though: `AGENTS.md`, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See [Using another assistant](#using-another-assistant).
 
 ## 1. Install VS Code
 
@@ -283,9 +283,9 @@ the new value. Name the functions involved.
 
 ![Copilot Chat in Ask mode explains, in seven steps, how the lesson 2 app reacts to a changed setting: ax_parameter_register_callback, on_param_changed, g_idle_add, apply_settings, get_param and the new timer.](images/chat-ask.webp)
 
-Compare the answer with the lesson text. It should mention that axparameter calls `on_param_changed` on its own thread, and that the work is moved to the main loop with `g_timeout_add`. If anything is unclear, ask a follow-up question in the same chat.
+Compare the answer with the lesson text. It should mention that the work is moved to the main loop with `g_timeout_add`. If anything is unclear, ask a follow-up question in the same chat.
 
-Look closely and you'll see a mistake in this answer: it says `g_idle_add`, but the code uses `g_timeout_add`. An earlier version of lesson 2 used `g_idle_add`, and the AI repeated it. The difference matters: `g_idle_add` runs `apply_settings` as soon as the main loop is free, while the camera may still be reporting the other changed settings, and reading them then can hold the app up for 20 seconds or more. `g_timeout_add(300, ...)` waits 300 milliseconds until it's done. That's the habit this lesson is about: check what the AI says against the code, every time.
+Look closely and you'll see a mistake in this answer: it says `g_idle_add`, but the code uses `g_timeout_add`. Assistants often suggest `g_idle_add`, an older and simpler way. The difference matters: `g_idle_add` runs `apply_settings` as soon as the main loop is free, while the camera may still be reporting the other changed settings, and reading them then can hold the app up for 20 seconds or more. `g_timeout_add(300, ...)` waits 300 milliseconds until it's done. That's the habit this lesson is about: check what the AI says against the code, every time.
 
 **Then change it.** Switch the chat to **Agent**, and send:
 
@@ -300,7 +300,7 @@ Copilot reads the code, edits `main.c` and `manifest.json`, and then asks before
 
 ![Copilot asks for confirmation before it runs ./build.sh in the terminal, with the buttons Allow Once, Skip and Explain. Below, 2 files changed, with Keep and Undo.](images/chat-approve.webp)
 
-Read the command. **Allow Once** runs it, **Skip** doesn't, and **Explain** asks Copilot what it's for. Here it's the build you asked for, so allow it. In our test, Copilot first ran `./build.sh` in the repository's top folder, read the error, and ran it again in the lesson folder: it fixes small mistakes like that by itself.
+Read the command. **Allow Once** runs it, **Skip** doesn't, and **Explain** asks Copilot what it's for. Here it's the build you asked for, so allow it. Copilot may first run `./build.sh` in the repository's top folder, read the error, and run it again in the lesson folder: it fixes small mistakes like that by itself.
 
 The editor shows each change as you go, the old line in red and the new one in green, and the chat lists the changed files. Click a file to jump to its changes:
 
@@ -418,7 +418,7 @@ Small steps work better than big ones. "Add a setting" works well; "turn this in
 This whole lesson is about building with AI. Every other lesson ends with a section like this, with three kinds of prompts for that lesson's app:
 
 - **Understand it:** an Ask-mode question about how the code works.
-- **Change it:** an Agent-mode request based on one of the lesson's *Try it yourself* exercises, tested with Copilot.
+- **Change it:** an Agent-mode request based on one of the lesson's *Try it yourself* exercises.
 - **When it goes wrong:** what to paste, and what to look for.
 
 Try the exercise yourself first, then with the assistant, and compare the two.

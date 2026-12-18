@@ -82,7 +82,7 @@ Here is the manifest:
 
 ## Build it
 
-Go into the lesson folder and run its build script:
+If you opened a new terminal, load `camera.env` first. Then go into the lesson folder and run its build script:
 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorials/lessons/01-hello
@@ -109,7 +109,7 @@ The file name is the `friendlyName` (spaces and dots become `_`), the `version` 
 docker build --platform linux/amd64 --tag tut-hello \
   --build-arg VENDOR="$VENDOR" --build-arg VENDOR_ID="$VENDOR_ID" .
 rm -rf build
-docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
+docker cp "$(docker create --platform linux/amd64 tut-hello)":/opt/app ./build
 ```
 
 ### Podman
@@ -118,7 +118,7 @@ docker cp $(docker create --platform linux/amd64 tut-hello):/opt/app ./build
 podman build --platform linux/amd64 --tag tut-hello \
   --build-arg VENDOR="$VENDOR" --build-arg VENDOR_ID="$VENDOR_ID" .
 rm -rf build
-podman cp $(podman create --platform linux/amd64 tut-hello):/opt/app ./build
+podman cp "$(podman create --platform linux/amd64 tut-hello)":/opt/app ./build
 ```
 <!-- /tabs -->
 
@@ -298,7 +298,7 @@ In lessons/01-hello, log one line at LOG_WARNING and one at LOG_DEBUG after the 
 
 **Check its work** before you keep it:
 
-- The new version changes the package's file name to `Tutorial_Hello_1_0_2_aarch64.eap`. The commands above still say `1_0_1`: use the new name, or the VS Code task, which installs whatever is in `build/`.
+- The new version changes the package's file name to `Tutorial_Hello_1_0_2_aarch64.eap`. The commands above still say `1_0_1`: use the new name, or the VS Code task from [lesson 6](../06-ai/README.md), which installs whatever is in `build/`.
 - Only the warning shows up in the log. The camera's system log leaves out `LOG_DEBUG` messages, as lesson 5 explains. That's expected, not a bug in the assistant's code.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
@@ -364,7 +364,7 @@ The app's `vendorId` doesn't match the Developer Mode app. If Developer Mode isn
 
 `Error: 2` means the package isn't signed and the camera doesn't accept unsigned apps. On AXIS OS 11 and 12, turn on **Apps -> Allow unsigned apps**; on AXIS OS 13, install Developer Mode (see [lesson 0](../00-setup/README.md)).
 
-`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for AXIS OS 11.11 up to 13, and tested on 11.11, 12.11 and 13.0.
+`Error: 5` means the package doesn't fit the camera: the architecture is wrong (an `aarch64` package can't be installed on an `armv7hf` camera), or the AXIS OS version is outside `compatibleOsVersions`. `cam.sh info` shows both. The lessons are written for AXIS OS 11.11 up to 13.
 
 </details>
 

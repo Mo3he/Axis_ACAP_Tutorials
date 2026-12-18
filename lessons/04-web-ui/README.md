@@ -113,7 +113,7 @@ The camera refused the request before it ever reached your app. That's the rever
 const response = await fetch("api/" + path, options);
 ```
 
-The page lives at `/local/tut_webui/index.html`, so `api/status` resolves to `/local/tut_webui/api/status`, which the camera forwards to the app. The browser already has the login session, so `fetch` needs no credentials.
+The page lives at `/local/tut_webui/index.html`, so `api/status` resolves to `/local/tut_webui/api/status`, which the camera forwards to the app. The browser already has the login session, so `fetch` needs no credentials. `fetch` returns a promise (a value that arrives later), and `await` waits for it.
 
 ### The server
 
@@ -226,7 +226,7 @@ In lessons/04-web-ui, add POST api/reset, which sets the click counter back to 0
 **Check its work** before you keep it:
 
 - The page calls `api/reset`, without a leading slash. Behind the camera's reverse proxy, `/api/reset` would go to the camera's own web server, not to your app.
-- Only `POST` resets the counter. In our test a `GET` of `api/reset` answered 404, as it should.
+- Only `POST` resets the counter. A `GET` of `api/reset` should answer 404.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 

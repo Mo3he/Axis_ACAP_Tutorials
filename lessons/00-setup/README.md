@@ -6,12 +6,12 @@ time: 1 to 2 hours
 
 # Lesson 0: Set up your computer and camera
 
-## What you'll do
+## What you'll learn
 
-- Install a **container runtime** (Docker or Podman). The ACAP build tools run inside a container, so you don't install a compiler on your computer.
-- Download the tutorial code.
-- Run one command that proves your computer can reach the camera.
-- Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).
+- How to install a **container runtime** (Docker or Podman). The ACAP (Axis Camera Application Platform) build tools run inside a container, so you don't install a compiler on your computer.
+- How to download the tutorial code.
+- How to run one command that proves your computer can reach the camera.
+- How to allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).
 
 You do this once. Every later lesson reuses this setup.
 
@@ -214,7 +214,7 @@ On an HTTPS-only camera, change `http://` to `https://` in the curl commands on 
 
 ## 4. Allow your own apps on the camera
 
-The Foundations lesson packages require **AXIS OS 11.11 up to 13**. They were tested on AXIS OS 11.11, 12.11 and 13.0. On AXIS OS 11, the overlays track uses the legacy version of each lesson.
+The Foundations lesson packages require **AXIS OS 11.11 up to 13**. On AXIS OS 11, the overlays track uses the legacy version of each lesson.
 
 Apps you build yourself are **unsigned**. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: `Properties.Firmware.Version` in the `cam.sh info` output above (or **System -> About** on the camera's web page).
 
