@@ -1,4 +1,4 @@
-# open62541 1.5.10, an OPC UA stack, as in the Industrial track, lessons 3 and 7:
+# open62541 1.5.11, an OPC UA stack, as in the Industrial track, lessons 3 and 7:
 #    events and alarms (Alarms & Conditions), and the full standard address
 #    space, which has the alarm types. That address space is built from the
 #    OPC Foundation's node set, which open62541 keeps as a git submodule, not
@@ -6,8 +6,8 @@
 RUN apt-get update && \
     apt-get install -y --no-install-recommends python3 && \
     rm -rf /var/lib/apt/lists/*
-ARG OPEN62541_VERSION=1.5.10
-ARG OPEN62541_SHA256=b05e47734e2e39c0b00511ed6dc22e71f1b5bf7864b86280653a5128d171c0ed
+ARG OPEN62541_VERSION=1.5.11
+ARG OPEN62541_SHA256=b7832a15e941e70f8e48475c2c6fbcaf8d82ff888822f7fce73177f3ad721f7d
 ARG UA_NODESET_COMMIT=257db9ad98ee7ba4b67d3500b54bfc9d744a36af
 ARG UA_NODESET_SHA256=b8ab371bb616dcc09d4f001a7e3a9ac925e347a9061c39cf971912263d21a395
 WORKDIR /opt/build

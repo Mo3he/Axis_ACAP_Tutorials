@@ -16,7 +16,7 @@
     "ldlibs": "/opt/paho/lib/libpaho-mqtt3a.a -lpthread"
   },
   "open62541": {
-    "title": "open62541 1.5.10 (OPC UA, with alarms), built from source",
+    "title": "open62541 1.5.11 (OPC UA, with alarms), built from source",
     "needsCmake": true,
     "dockerfile": "open62541.dockerfile.part",
     "license": "open62541.license",
