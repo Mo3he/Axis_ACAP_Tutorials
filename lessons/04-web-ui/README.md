@@ -10,8 +10,8 @@ code: yes
 
 ## What you'll learn
 
-- How the camera serves your app's static files (HTML, JavaScript, CSS)
-- How to add a live **API** to your app with the camera's **reverse proxy**, so the camera handles login and HTTPS for you
+- How the Axis device serves your app's static files (HTML, JavaScript, CSS)
+- How to add a live **API** to your app with the device's **reverse proxy**, so the device handles login and HTTPS for you
 - How the page and the app talk to each other with `fetch` and JSON
 - Why your app should never open a port to the network itself
 
@@ -21,10 +21,8 @@ Parameters (lesson 2) get you a settings form for free. When you want more, like
 
 That takes two pieces:
 
-![The browser talks only to the camera's web server. Page requests are answered from your web files; API calls go through the login check to your app on 127.0.0.1:2300. The network can't reach port 2300 directly.](images/how-it-works.webp)
-
-1. **Static files** in `app/html/` are served by the camera itself. The manifest's `settingPage` makes the app's **Open** button point at `index.html`.
-2. **The API** is a tiny web server inside your app, listening only on `127.0.0.1` (the camera itself). The camera's **reverse proxy** forwards `/local/tut_webui/api/...` to it, **but only after the user has logged in** with the right access level.
+1. **Static files** in `app/html/` are served by the Axis device itself. The manifest's `settingPage` makes the app's **Open** button point at `index.html`.
+2. **The API** is a tiny web server inside your app, listening only on `127.0.0.1` (the Axis device itself). The device's **reverse proxy** forwards `/local/tut_webui/api/...` to it, **but only after the user has logged in** with the right access level.
 
 ```json
 "configuration": {
@@ -36,7 +34,9 @@ That takes two pieces:
 ```
 
 > [!IMPORTANT]
-> **Listen on 127.0.0.1, never on all interfaces.** Because your server is only reachable through the camera's proxy, you get the camera's login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn't.
+> **Listen on 127.0.0.1, never on all interfaces.** Because your server is only reachable through the device's proxy, you get the device's login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn't.
+
+![The browser talks only to the camera's web server. Page requests are answered from your web files; API calls go through the login check to your app on 127.0.0.1:2300. The network can't reach port 2300 directly.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -128,6 +128,8 @@ g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE
 g_signal_connect(service, "incoming", G_CALLBACK(on_request), &app);
 g_socket_service_start(service);
 ```
+
+A **signal** is a named notification that a GLib object sends when something happens. `g_signal_connect` says which function to call each time the object sends it. Here the `GSocketService` sends `incoming` for every new connection, and that calls `on_request`.
 
 For each connection, `on_request` reads the request, looks at the method and path, and writes a response:
 

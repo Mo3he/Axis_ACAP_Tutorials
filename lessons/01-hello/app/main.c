@@ -42,6 +42,6 @@ int main(void) {
 
     // The device list is owned by larod, so it is not freed here.
     larodDisconnect(&conn, NULL);
-    syslog(LOG_INFO, "Done. Next: foundations 2 adds settings.");
+    syslog(LOG_INFO, "Done. Next: lesson 2 adds settings.");
     return EXIT_SUCCESS;
 }

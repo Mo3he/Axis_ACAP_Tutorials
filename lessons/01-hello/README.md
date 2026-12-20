@@ -10,18 +10,18 @@ code: yes
 
 ## What you'll learn
 
-- The four files every ACAP is made of, plus the two that build it, and what each one does
+- What the four files every ACAP is made of, plus the two that build it, do
 - How to build an app into an installable package (an `.eap` file)
 - How to install, start and stop it, from the web page and from the command line
 - How to read your app's log, the most important debugging tool you have
 
-## The big picture
+## The idea
 
-An ACAP app is a program that runs inside the camera, next to the camera's own software. It uses the camera's services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.
+An ACAP app is a program that runs inside an Axis device, next to the device's own software. It uses the device's services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.
 
-![Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.](images/how-it-connects.webp)
+![Inside the Axis device, your app uses the device's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.](images/how-it-connects.webp)
 
-## The files
+### The files
 
 Every lesson is one folder with one complete app in it. This is lesson 1:
 
@@ -41,8 +41,6 @@ lessons/01-hello/
 
 You only edit what's in `app/`. Building hands that folder to the ACAP SDK, which compiles `main.c` and packs the program, the manifest and the license into one `.eap` package. `acap-build` refuses to build an app without a `LICENSE` file, so every app has one.
 
-![1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.](images/how-it-works.webp)
-
 Because the folder is complete, it's also a template: to start your own app later, copy a lesson folder and change it.
 
 | File | What it does |
@@ -54,7 +52,9 @@ Because the folder is complete, it's also a template: to start your own app late
 | [`Dockerfile`](Dockerfile) | The build recipe: start from the Axis SDK image, copy `app/` in, run `acap-build`. |
 | [`build.sh`](build.sh) | Runs the build with Docker or Podman and copies the result into `build/`. |
 
-Here is the manifest:
+### The manifest
+
+This is the app's `manifest.json`:
 
 ```json
 {
@@ -80,7 +80,15 @@ Here is the manifest:
 - **`compatibleOsVersions`** lists the AXIS OS versions the app may be installed on.
 - **`vendor`**, **`vendorId`** and **`vendorUrl`** say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial's. `build.sh` fills in `VENDOR` and `VENDOR_ID` from your `camera.env`. On AXIS OS 13 the `vendorId` must match your Developer Mode app (see [lesson 0](../00-setup/README.md#axis-os-13-and-newer-turn-on-developer-mode)). When you later have an app signed by Axis, the signing service checks that both `vendor` and `vendorId` match your Axis vendor account, so use the exact values from your account for both.
 
-## Build it
+The whole path, from your folder to a line in the log:
+
+![1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.](images/how-it-works.webp)
+
+## Build, install and run
+
+You build the app, then install and start it on your device. The steps below show each part, with the commands that `build.sh` and `cam.sh` run for you.
+
+### Build it
 
 If you opened a new terminal, load `camera.env` first. Then go into the lesson folder and run its build script:
 
@@ -125,9 +133,13 @@ podman cp "$(podman create --platform linux/amd64 tut-hello)":/opt/app ./build
 1. **`build`** follows the `Dockerfile`: it starts the Axis SDK, copies `app/` in and runs `acap-build`. The result is a container *image* called `tut-hello`, with the finished app in its `/opt/app` folder.
 2. **`rm`, `create` and `cp`** remove the old `build` folder (otherwise `cp` would put the new one *inside* it), make a container from the image, and copy `/opt/app` out to `./build` on your computer. The `.eap` is in there, next to the compiled program and some build files.
 
-`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. The `--build-arg` options pass your vendor details from `camera.env` into the build; without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (`Error: 53`). `build.sh` also passes the architecture (`--build-arg ARCH=armv7hf` for 32-bit cameras), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` (or `podman container prune`) removes stopped ones.
+`--platform linux/amd64` is there because the SDK image only exists for Intel and AMD processors. On Apple silicon or other ARM computers, Docker and Podman run it through emulation.
 
-## Install and run it
+The `--build-arg` options pass your vendor details from `camera.env` into the build. Without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (`Error: 53`).
+
+`build.sh` also passes the architecture (`--build-arg ARCH=armv7hf` for 32-bit devices), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: `docker ps -a` (or `podman ps -a`) lists it, and `docker container prune` (or `podman container prune`) removes stopped ones.
+
+### Install and run it
 
 You can do this with `cam.sh`, with plain `curl`, or with the camera's web page. Try each once; after that, use whichever you like.
 
@@ -201,21 +213,49 @@ The [VAPIX documentation](https://developer.axis.com/vapix/) describes these and
 
 ## What you should see
 
+The app logs this:
+
 ```text
-tut_hello[3043681]: Hello from your first ACAP!
-tut_hello[3043681]: This camera has 6 larod devices:
-tut_hello[3043681]:   cpu-tflite
-tut_hello[3043681]:   a9-dlpu-native
-tut_hello[3043681]:   armnn-cpu-tflite
-tut_hello[3043681]:   cpu-proc
-tut_hello[3043681]:   a9-dlpu-tflite
-tut_hello[3043681]:   a9-gpu-proc
-tut_hello[3043681]: Done. Next: foundations 2 adds settings.
+tut_hello[260959]: Hello from your first ACAP!
+tut_hello[260959]: This camera has 7 larod devices:
+tut_hello[260959]:   cpu-tflite
+tut_hello[260959]:   axis-ace-proc
+tut_hello[260959]:   cpu-proc
+tut_hello[260959]:   axis-a8-dlpu-tflite
+tut_hello[260959]:   axis-a8-dlpu-native
+tut_hello[260959]:   axis-a8-dlpu-proc
+tut_hello[260959]:   axis-a8-gpu-proc
+tut_hello[260959]: Done. Next: lesson 2 adds settings.
 ```
 
-The number in brackets is the process ID; yours will differ. In the real log, each line also starts with the date, time, the camera's name and the log level; these pages leave them out to keep the lines short. `cam.sh logs` also shows what the system says about your app, such as `acapctl` installing and starting it, and `systemd` noting that it finished. You can ignore those lines for now; [lesson 5](../05-debugging/README.md) shows how useful they are. The device list depends on your camera. This one is an ARTPEC-9 camera: `a9-dlpu-tflite` is its AI accelerator (DLPU, deep learning processing unit). An ARTPEC-8 camera lists `axis-a8-dlpu-tflite`, and every camera has `cpu-tflite`, which runs models on the main processor.
+The number in brackets is the process ID; yours will differ.
+
+In the real log, each line also starts with the date, time, the device's name and the log level; these pages leave them out to keep the lines short.
+
+`cam.sh logs` also shows what the system says about your app, such as `acapctl` installing and starting it, and `systemd` noting that it finished. You can ignore those lines for now; [lesson 5](../05-debugging/README.md) shows how useful they are.
+
+The device list depends on your camera. On our camera, `axis-a8-dlpu-tflite` is the AI accelerator (DLPU, deep learning processing unit). On a camera with an ARTPEC-9 chip, the list has `a9-dlpu-tflite` instead, and every camera has `cpu-tflite`, which runs models on the main processor.
 
 Because `runMode` is `never`, the app stops by itself after printing. That's expected.
+
+## How the build works
+
+The [`Dockerfile`](Dockerfile) is short. Leaving out the vendor details, it does three things:
+
+```dockerfile
+FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
+WORKDIR /opt/app
+COPY app/ ./
+RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
+```
+
+1. Start from the official SDK image for the target architecture (`aarch64` or `armv7hf`).
+2. Copy the `app/` folder into `/opt/app`.
+3. Load the cross-compiling environment and run `acap-build`. It checks the manifest, runs `make`, and packs the result into an `.eap`.
+
+Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or two, for example downloading an AI model.
+
+The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy their version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
 
 ## How the code works
 
@@ -253,25 +293,6 @@ LDLIBS += $(shell pkg-config --libs $(PKGS))
 ```
 
 Using another Axis API later is usually just a matter of adding its name to `PKGS` and including its header.
-
-## How the build works
-
-The [`Dockerfile`](Dockerfile) is short. Leaving out the vendor details, it does three things:
-
-```dockerfile
-FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
-WORKDIR /opt/app
-COPY app/ ./
-RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
-```
-
-1. Start from the official SDK image for the target architecture (`aarch64` or `armv7hf`).
-2. Copy the `app/` folder into `/opt/app`.
-3. Load the cross-compiling environment and run `acap-build`. It checks the manifest, runs `make`, and packs the result into an `.eap`.
-
-Every lesson's `Dockerfile` follows this pattern. Later lessons add a step or two, for example downloading an AI model.
-
-The lessons use SDK 12.10 and manifest schema `2.0.0` on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy their version numbers into a lesson, also raise `min` in `compatibleOsVersions` to `13.0`, or the build fails.
 
 ## Try it yourself
 

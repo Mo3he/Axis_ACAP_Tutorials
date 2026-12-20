@@ -11,10 +11,10 @@ code: yes
 ## What you'll learn
 
 - How to read the app log, including what the **system** says about your app
-- Log levels, and how to add a "verbose" mode that shows extra detail on demand
-- The three ways an app fails (crash, error exit and hang), and the **signature** each leaves in the log
+- What the **log levels** are, and how to add a "verbose" mode that shows extra detail on demand
+- What the three ways an app fails (crash, error exit and hang) look like, and the **signature** each leaves in the log
 - How `runMode: respawn` affects a crashing app, and why a crash loop is easy to miss
-- Where to go next for step-by-step debugging with gdb
+- Where to go for step-by-step debugging with gdb
 
 ## The idea
 
@@ -26,7 +26,9 @@ This lesson's app has a setting called **Bug** that switches on a real bug. You'
 
 ## Build, install and run
 
-If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app.
+
+The last command, `cam.sh follow`, keeps running and prints new log lines, so it holds the terminal. Keep it running, and change settings from a second terminal. Run `. ~/acap/Axis_ACAP_Tutorials/camera.env` there too.
 
 <!-- tabs:install -->
 ### cam.sh
@@ -54,13 +56,15 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
+## What you should see
+
+The app logs this:
+
 ```text
 tut_debug[3096357]: Started (pid 3096357)
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C
 ```
-
-Keep `follow` running in one terminal, and change settings from a second one. (Run `. ~/acap/Axis_ACAP_Tutorials/camera.env` there too.)
 
 > [!TIP]
 > `cam.sh logs` shows **every** log line that mentions your app, not just the ones it wrote itself. That's on purpose: the most useful lines in this lesson come from the kernel and systemd.
@@ -84,14 +88,14 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-The app now sends the tick lines, but the camera's system log still doesn't show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:
+The app now sends the tick lines, but the system log of the Axis device still doesn't show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:
 
 ```text
 tut_debug[3096357]: root.Tut_debug.Verbose changed to 'yes'
 tut_debug[3096357]: Heartbeat 7: inside is 21 C
 ```
 
-That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on a camera at `LOG_INFO` or above, and use `LOG_DEBUG` for detail you only need while developing.
+That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on an Axis device at `LOG_INFO` or above, and use `LOG_DEBUG` for detail you only need while developing.
 
 The code uses `setlogmask` to drop messages below a chosen level before they're sent:
 
@@ -106,7 +110,7 @@ Use the levels consistently and the log stays readable:
 | `LOG_ERR` | Something failed and the app can't do its job |
 | `LOG_WARNING` | Something is wrong, but the app carries on |
 | `LOG_INFO` | Important, normal events: started, connected, settings changed |
-| `LOG_DEBUG` | Detail you only want while developing (the camera's system log leaves it out) |
+| `LOG_DEBUG` | Detail you only want while developing (the system log of the device leaves it out) |
 
 Switch Verbose off again before you continue:
 
@@ -142,6 +146,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
+The log shows this:
+
 ```text
 tut_debug[3090731]: root.Tut_debug.Bug changed to 'crash'
 tut_debug[3090731]: Looking up the 'garage' sensor...
@@ -158,7 +164,7 @@ kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 How to read it:
 
 - **`fatal signal 11`** and **`status=11/SEGV`**: a *segmentation fault*. The program touched memory it doesn't own, almost always a `NULL` pointer or a pointer to freed memory.
-- **`Core dump ID`**: the camera saved a snapshot of the crashed program (a *core dump*). Axis support can use it, and you can open it with gdb (see the end of this lesson).
+- **`Core dump ID`**: the Axis device saved a snapshot of the crashed program (a *core dump*). Axis support can use it, and you can open it with gdb (see the end of this lesson).
 - **`Scheduled restart job, restart counter is at 6`**: because the app uses `runMode: respawn`, systemd restarts it. It crashes again, and again. This is a **crash loop**. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.
 - **The process ID changes** every time (`3090731`, `3090758`, ...). In a healthy app it stays the same.
 
@@ -204,6 +210,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode root.tut_debug.Bug=exit
 ```
 <!-- /tabs -->
+
+The log shows this (these lines are from a different run than the crash above, so the restart counter differs):
 
 ```text
 tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
@@ -257,7 +265,7 @@ parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
   string:'root.Tut_debug.Bug' string:'none' : Did not receive a reply.
 ```
 
-That's the clue. The camera's parameter service tried to tell the app about the change and got no answer, because the app's **main loop is stuck** and can't process anything: not timers, not settings, not web requests, not even the request to stop.
+That's the clue. The device's parameter service tried to tell the app about the change and got no answer, because the app's **main loop is stuck** and can't process anything: not timers, not settings, not web requests, not even the request to stop.
 
 Restart it:
 

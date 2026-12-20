@@ -1,6 +1,6 @@
 ---
 title: Settings with parameters
-summary: Give your app settings that people can change in the camera's web page, and react to changes while the app runs.
+summary: Give your app settings that people can change in the web page of the Axis device, and react to changes while the app runs.
 time: 30 to 60 minutes
 needs: Lesson 1
 code: yes
@@ -10,15 +10,15 @@ code: yes
 
 ## What you'll learn
 
-- How to declare settings in `manifest.json` so the camera stores them and shows them in the web interface
+- How to declare settings in `manifest.json` so the Axis device stores them and shows them in the web interface
 - How to read them from C with the **axparameter** library
 - How to react the moment someone changes a setting, without restarting the app
 - How to run code on a timer with a **GLib main loop**, the backbone of almost every ACAP
-- Which settings survive an upgrade, and which camera accounts can read and change them
+- What happens to settings when the app is upgraded, and which accounts can read and change them
 
 ## The idea
 
-Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP **parameters** handle this for you. You list them in the manifest; the camera stores their values, survives reboots and upgrades with them, shows them in the web interface, and lets scripts change them through the camera's API.
+Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP **parameters** handle this for you. You list them in the manifest; the Axis device stores their values, keeps them across reboots and upgrades, shows them in the web interface, and lets scripts change them through its API.
 
 This lesson's app logs a message on a timer. It has three settings:
 
@@ -31,6 +31,8 @@ This lesson's app logs a message on a timer. It has three settings:
 ```
 
 The `type` controls both what's allowed and how the web interface shows the setting: `bool` becomes a checkbox, `int` a number field with its limits, `string` a text box. The form also splits the name into words, so `IntervalSeconds` is shown as "Interval seconds". Other types include `enum` (a drop-down, used in lesson 5) and `password`, which hides its value.
+
+An `enum` lists its choices after the colon, separated by commas, and writes each choice as `value|Label`. In lesson 5, the manifest has `enum:none|No bug,crash|Crash (segmentation fault),...`, and the app compares the setting with the value, for example `g_strcmp0(bug, "crash")`.
 
 ![1. You change a setting in the app's Settings dialog, with cam.sh set or with param.cgi. The camera stores it under root.Tut_params, with Enabled, Message and IntervalSeconds. 2. The camera calls the app's callback, on_param_changed. 3. The callback only schedules apply_settings on the main loop, 300 ms later. 4. apply_settings reads the new values and restarts the timer. 5. The timer, on_tick, logs Message every IntervalSeconds.](images/how-it-works.webp)
 
@@ -63,11 +65,17 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
+## What you should see
+
+The app logs this:
+
 ```text
 tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
 tut_params[3066912]: Hello from parameters
 tut_params[3066912]: Hello from parameters
 ```
+
+The first line shows the settings the app read at startup, with the defaults from the manifest. Then it logs `Message` every `IntervalSeconds`.
 
 This app's manifest uses `"runMode": "respawn"`, so it keeps running until you stop it.
 
@@ -87,7 +95,7 @@ cam.sh follow tut_params
 
 ### curl
 
-Settings live in the camera's parameter list, under `root.` and the app's name. `param.cgi` lists and changes them:
+Settings live in the device's parameter list, under `root.` and the app's name. `param.cgi` lists and changes them:
 
 ```sh
 # List the app's settings
@@ -113,7 +121,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 4. Open the **App log** from the same menu.
 <!-- /tabs -->
 
-## What you should see
+After you start the app and make the two changes (with the `set` commands or in the web page), the log shows the startup line, then a `changed to` line and a `Settings` line for each change:
 
 ```text
 tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
@@ -128,7 +136,7 @@ tut_params[3325491]: Changed from cam.sh
 Each change arrives on its own and is applied at once, without restarting: the process ID stays the same.
 
 > [!NOTE]
-> Look at the full parameter name: **`root.Tut_params.Message`**. The camera keeps every app's settings in a group named after the `appName`, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; `param.cgi` accepts it in any case.
+> Look at the full parameter name: **`root.Tut_params.Message`**. The Axis device keeps every app's settings in a group named after the `appName`, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; `param.cgi` accepts it in any case.
 
 ## How the code works
 
@@ -177,7 +185,7 @@ Almost every ACAP is built this way: set things up, register callbacks, run the 
 ax_parameter_register_callback(app.params, "Message", on_param_changed, &app, &error);
 ```
 
-The camera calls `on_param_changed` whenever `Message` changes. There's one important rule:
+The Axis device calls `on_param_changed` whenever `Message` changes. There's one important rule:
 
 > [!WARNING]
 > **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_timeout_add`:
@@ -192,11 +200,15 @@ static void on_param_changed(const gchar* name, const gchar* value, gpointer use
 }
 ```
 
-`g_timeout_add` runs `apply_settings` on the main loop 300 milliseconds later. When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it's still reporting would deadlock as well, so the app waits until it's done. The `apply_pending` flag makes sure the app then applies them once instead of three times.
+`g_timeout_add(300, apply_settings, app)` calls `apply_settings` on the main loop 300 milliseconds later. It repeats until the function returns `G_SOURCE_REMOVE`, and `apply_settings` does, so it runs once.
+
+When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it's still reporting would deadlock as well, so the app waits until it's done.
+
+The `apply_pending` flag makes sure the app then applies them once instead of three times. `g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)` checks if the flag is 0 and, if so, sets it to 1 and returns `TRUE`. Otherwise it changes nothing and returns `FALSE`. So only the first callback schedules the work. `apply_settings` sets the flag back to 0.
 
 ### 4. Where the values live, and who can see them
 
-The camera keeps the values, not your app, so they outlast the app's process:
+The Axis device keeps the values, not your app, so they outlast the app's process:
 
 | You do this | The values |
 | --- | --- |
@@ -204,7 +216,7 @@ The camera keeps the values, not your app, so they outlast the app's process:
 | Install a newer version of the app, or the same one again | Are kept |
 | Uninstall the app | Are deleted; the next install starts from the defaults in the manifest |
 
-The camera's user accounts decide who can see them, through `param.cgi` and the web page:
+The device's user accounts decide who can see them, through `param.cgi` and the web page:
 
 | Account | Can read the settings | Can change them |
 | --- | --- | --- |
@@ -217,7 +229,7 @@ So an operator account can read every value your app stores. Keep that in mind b
 ## Try it yourself
 
 1. **Add a setting.** Add `{ "name": "Prefix", "default": "[tut]", "type": "string" }` to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.
-2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. What does the web form look like now?
+2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. Each choice is `value|Label`, as explained in *The idea*, and the app reads the value. What does the web form look like now?
 3. **Change a default.** Change `Message` on the camera, then change its `default` in the manifest, raise the version and install the new package. Which value does the app use now, yours or the new default? And a setting you add in the new version?
 
 ## Build it yourself
@@ -326,7 +338,7 @@ The callback probably calls `ax_parameter_get` or another `ax_parameter_*` funct
 <details>
 <summary><code>cam.sh set</code> takes a long time</summary>
 
-Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.
+Saving a parameter can take a few seconds on a busy Axis device. The callback fires as soon as the camera has stored the value.
 
 </details>
 
@@ -345,4 +357,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-Your app can be configured. In [lesson 3](../03-events/README.md) it learns to **tell the camera** when something happens, so the camera's built-in rules can react.
+Your app can be configured. In [lesson 3](../03-events/README.md) it learns to **tell the Axis device** when something happens, so its built-in rules can react.

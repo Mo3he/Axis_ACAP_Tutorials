@@ -11,16 +11,16 @@ code: yes
 ## What you'll learn
 
 - What events are, and why they're the most useful thing an app can send
-- The difference between **stateful** events (on/off) and **stateless** events (a pulse)
+- What the difference is between **stateful** events (on/off) and **stateless** events (a pulse)
 - How to declare and send events with the **axevent** library
 - How one event can cover several things of the same kind with a **source** field, such as which door
-- How to use them in the camera's **rules** to show text on the video, publish MQTT, record, and more
+- How to use them in the device's **rules** to show text on the video, publish MQTT, record, and more
 
 ## The idea
 
 Axis devices are built around **events**. Motion is detected, a door opens, a schedule starts, an input goes high: each is an event. **Rules** connect them to **actions**: when *this* happens, do *that*.
 
-When your app declares its own events, they appear in the same rule editor as the built-in ones. Anything the camera can already do, such as record video, send an email, publish to MQTT, call a webhook, switch an output, or show text on the video, your app can now trigger. That's often all an app needs to do: detect something, then send an event.
+When your app declares its own events, they appear in the same rule editor as the built-in ones. Anything the Axis device can already do, such as record video, send an email, publish to MQTT, call a webhook, switch an output, or show text on the video, your app can now trigger. That's often all an app needs to do: detect something, then send an event.
 
 This lesson's app sends two events:
 
@@ -29,10 +29,10 @@ This lesson's app sends two events:
 | **Switch** | Stateful | Follows the app's `Switch` setting: on or off. Rules can act *while* it's on. |
 | **Heartbeat** | Stateless | Every `HeartbeatSeconds`, with a counter. Rules act *once per pulse*. |
 
-![1. You set the app's Switch setting to yes, with cam.sh set or param.cgi. 2. The app, tut_events, sends its Switch event (stateful, on or off) to the camera's event system; it also sends a Heartbeat event (stateless) on a timer. 3. A rule you made, Tutorial switch, has Switch as its condition. 4. While the rule is active, its action shows the overlay text Switch is ON. Other actions could publish MQTT or flash the status LED.](images/how-it-works.webp)
-
 > [!TIP]
 > **Which kind should I use?** If it has a *state* that lasts (a door is open, a person is in the zone, a temperature is too high), use a **stateful** event. If it's a moment (a button was pressed, a car crossed a line, a barcode was read), use a **stateless** event.
+
+![1. You set the app's Switch setting to yes, with cam.sh set or param.cgi. 2. The app, tut_events, sends its Switch event (stateful, on or off) to the camera's event system; it also sends a Heartbeat event (stateless) on a timer. 3. A rule you made, Tutorial switch, has Switch as its condition. 4. While the rule is active, its action shows the overlay text Switch is ON. Other actions could publish MQTT or flash the status LED.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -82,17 +82,24 @@ tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2
 ```
 
-`HeartbeatSeconds` is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off. The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set `HeartbeatSeconds` and `Switch`. The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again, or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds). The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
+`HeartbeatSeconds` is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off.
+
+The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set `HeartbeatSeconds` and `Switch`.
+
+The heartbeats come every few seconds, so if you read the log right after the `set` commands, wait ten seconds and read it again. Or watch it live with `cam.sh follow tut_events` (the same `systemlog.cgi` request as above, repeated every 2 seconds).
+
+The log only shows that the app *sent* the events. To see the camera *use* them, make a rule.
 
 ## Make a rule: show text on the video while the switch is on
 
-The overlay text action fills in a text overlay that contains the `#D` code. `#D` is a placeholder: the action replaces it with the rule's text. Add one first: go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it. (Without it, the rule works but nothing appears on the video.)
+The overlay text action fills in a text overlay that contains the `#D` code. `#D` is a placeholder: the action replaces it with the rule's text. Without such an overlay, the rule works but nothing appears on the video.
 
-1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
-2. Click **Add a rule** and name it `Tutorial switch`.
-3. Under **Condition**, open **Select a condition** and pick **Switch** in the **Application** group. Leave **Invert this condition** off.
-4. Under **Action**, pick **Use overlay text while the rule is active**. Choose the video channel and type `Switch is ON`.
-5. Click **Save**.
+1. Add the overlay: go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
+2. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
+3. Click **Add a rule** and name it `Tutorial switch`.
+4. Under **Condition**, open **Select a condition** and pick **Switch** in the **Application** group. Leave **Invert this condition** off.
+5. Under **Action**, pick **Use overlay text while the rule is active**. Choose the video channel and type `Switch is ON`.
+6. Click **Save**.
 
 ![The Add rule dialog with the Switch condition and the overlay text action](images/rule.webp)
 
@@ -116,7 +123,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-The text appears while the switch is on and disappears when it's off. Your app is now driving the camera's own features.
+The text appears while the switch is on and disappears when it's off. Your app is now driving the Axis device's own features.
 
 > [!TIP]
 > No live view handy? Use the action **Flash status LED while the rule is active** instead, and watch the LED on the camera.
@@ -131,7 +138,7 @@ Open [`app/main.c`](app/main.c).
 
 ### 1. A topic: where the event lives
 
-Every event has a **topic**, a path that sorts it into the camera's event tree. Apps use this layout:
+Every event has a **topic**, a path that sorts it into the device's event tree. Apps use this layout:
 
 ```text
 tnsaxis:CameraApplicationPlatform / tut_events / Switch
@@ -177,13 +184,13 @@ ax_event_handler_send_event(app->events, app->switch_id, event, &error);
 You send only the data fields; the camera adds the topic from the declaration.
 
 > [!TIP]
-> **Always send a stateful event's current state at startup.** The camera remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
+> **Always send a stateful event's current state at startup.** The Axis device remembers the last state it saw, and a rule that triggers on "active" won't know the real state of a freshly started app until you tell it. This app sends `Switch` two seconds after starting, once the declarations are in place.
 >
-> **A VMS (video management system) that subscribes later gets the current state at once** (ONVIF, the open standard for network video, calls this "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.
+> **A VMS (video management system) that subscribes later gets the current state at once** (ONVIF, the open standard for network video, calls this "Initialized"), as long as it subscribes to your app's topic (`tnsaxis:CameraApplicationPlatform/tut_events//.`). A subscriber to *everything* gets the state of at most 50 stateful events, so on an Axis device with many apps it may not get yours.
 
 ### 4. One event, several sources
 
-Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring `Door1` and `Door2`, declare one `Door` event with a **source** field that says which door, once for each door. The camera's own events work this way: **Digital input** is one event, and its port is the source.
+Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring `Door1` and `Door2`, declare one `Door` event with a **source** field that says which door, once for each door. The device's own events work this way: **Digital input** is one event, and its port is the source.
 
 This lesson's app doesn't have a door event: the code below is an example to copy into your own app, not part of `app/main.c`.
 
@@ -336,4 +343,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-Your app can be configured and can talk to the rest of the camera. In [lesson 4](../04-web-ui/README.md) it gets its own **web page**.
+Your app can be configured and can talk to the rest of the Axis device. In [lesson 4](../04-web-ui/README.md) it gets its own **web page**.
