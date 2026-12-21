@@ -8,7 +8,7 @@ OVERLAY_CORNERS = {"bottomLeft": (0.0, 0.8, 0.25, 1.0), "topRight": (0.75, 0.0, 
 @pytest.mark.claim("OVERLAY-PANEL")
 def test_overlay_panel_on_every_stream(started, device):
     mark = device.log_mark(APP)
-    frames(device, seconds=2, size=OVERLAY_SIZE)
+    frames(device, seconds=2, size=OVERLAY_SIZE, new_stream=True)
     m = wait_log(device, APP, mark, r"\]: Stream \d+ \((\d+)x(\d+)\): panel is (\d+)x(\d+)", timeout=15)[0]
     assert 0 < int(m.group(3)) < int(m.group(1)) and 0 < int(m.group(4)) < int(m.group(2)), m.string
 

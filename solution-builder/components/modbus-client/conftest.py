@@ -12,8 +12,8 @@ def plc_server(started, params, host_ip, device):
     server.set(3, 0, [50])
     mark = device.log_mark(APP)
     params.set(Plc_Address=host_ip, Plc_Port=str(server.port), Plc_Register="0", Plc_UnitId="1", Plc_PollSeconds="1",
-               Plc_Scale="1", Plc_Signed="no")
-    wait_log(device, APP, mark, rf"\]: Plc: connected to the PLC at {host_ip}:{server.port}", timeout=30)
+               Plc_Scale="1", Plc_Signed="no", Plc_More="", Plc_WordOrder="high")
+    wait_log(device, APP, mark, rf"\]: Plc: PLC reachable \({host_ip}:{server.port}\)", timeout=30)
     yield server, mark
     params.set(Plc_Address="")
     try:

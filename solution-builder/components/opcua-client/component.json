@@ -1,0 +1,57 @@
+{
+  "id": "opcua-client",
+  "title": "OPC UA client",
+  "summary": "Watches up to four values in an OPC UA server, such as a PLC or a SCADA system, and reports when the server can't be reached.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "An OPC UA client (lesson 9)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/09-opcua-client/"
+  },
+  "role": "source",
+  "class": "NodeWatcher",
+  "instance": "opc",
+  "files": [
+    "node_watcher.h",
+    "node_watcher.cpp"
+  ],
+  "produces": {
+    "observations": [
+      { "name": "node1", "label": "OPC UA value 1", "type": "number" },
+      { "name": "node2", "label": "OPC UA value 2", "type": "number" },
+      { "name": "node3", "label": "OPC UA value 3", "type": "number" },
+      { "name": "node4", "label": "OPC UA value 4", "type": "number" }
+    ],
+    "states": [
+      { "name": "offline", "label": "OPC UA server unreachable", "data": ["address"] }
+    ]
+  },
+  "params": [
+    {
+      "name": "Opc_Endpoint",
+      "default": "",
+      "type": "string",
+      "help": "the server's address, such as opc.tcp://192.168.2.12:4840; empty: don't connect"
+    },
+    {
+      "name": "Opc_Nodes",
+      "default": "Level=ns=2;s=Tank/Level|Temp=ns=2;s=Tank/Temperature",
+      "type": "string",
+      "help": "up to four values as label=nodeid, separated by |"
+    },
+    {
+      "name": "Opc_PublishMs",
+      "default": "500",
+      "type": "int:min=100;max=60000",
+      "help": "how often the server may send changes, in milliseconds"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": ["open62541"],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

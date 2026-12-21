@@ -65,6 +65,16 @@
           "type": "enum:no|Unsigned (0 to 65535), yes|Signed (-32768 to 32767)"
         },
         {
+          "name": "Plc_More",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Plc_WordOrder",
+          "default": "high",
+          "type": "enum:high|High word first, low|Low word first"
+        },
+        {
           "name": "Threshold_Signal",
           "default": "plc/value",
           "type": "string"

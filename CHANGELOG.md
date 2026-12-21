@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Solution builder: two new parts from the Industrial track, **PLC tags over EtherNet/IP** (named tags from a ControlLogix) and **OPC UA client**, with two ready-made ideas that show the values on the video. When a value can't be read any more, the panel shows `--`, never the last number.
+- Solution builder: new part **Objects from the camera's analytics**: people and vehicles from AXIS Scene Metadata, through Device Data Hub, without a neural network in the app. It needs AXIS OS 12.11.147; an app with it is built with SDK 12.11.1. New idea: a people counter with it.
+- Solution builder: two parts can't be set to the same I/O port any more, and the camera list has the AXIS Q1961-TE.
+- Solution builder: the Modbus client reads up to three more values, 16 or 32 bits, whole or floating point.
+- Solution builder: **Threshold** finds another reading at once when `Threshold_Signal` changes, also one that only reports changes.
+- Solution builder: when the address of a PLC or server changes, the "unreachable" state is reported again with the new address.
+- Solution builder: large whole numbers are shown in full, such as 1234567, not as 1.23457e+06.
 - Lesson 2: how an app keeps something of its own, in a parameter it adds itself (`ax_parameter_add`, `ax_parameter_remove`) or in a file in `localdata`.
 - Solution builder: open62541 updated from 1.5.10 to 1.5.11, as in the Industrial track.
 - Lessons 2, 3 and 4: a new *Build it yourself* section and an `exercise` folder: the lesson's app with the important pieces taken out and a `TODO` comment in their place, including the manifest and Makefile lines. Made from the lesson by `tools/exercises.mjs`, so the two can't drift apart.

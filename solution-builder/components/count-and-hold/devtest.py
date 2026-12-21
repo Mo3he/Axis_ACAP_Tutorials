@@ -9,14 +9,15 @@ COUNT_CANDIDATES = ("person", "chair", "couch", "potted plant", "tv", "book", "c
                     "bottle", "cup", "clock", "laptop", "bench", "vase", "refrigerator", "sink", "truck",
                     "hardhat", "no-hardhat")
 COUNT_DEFAULTS = {"Count_Object": "person", "Count_MinConfidence": 50, "Count_MinCount": 1, "Count_HoldSeconds": 3}
-DETECTOR_DEFAULTS = {"Detect_MinConfidence": 50, "Custom_MinConfidence": 40}
+DETECTOR_DEFAULTS = {"Detect_MinConfidence": 50, "Custom_MinConfidence": 40, "Scene_MinConfidence": 50}
 
 
 @pytest.fixture
 def counting(params, started, device):
     """Every minimum confidence at 1%, the detector's too; put back afterwards."""
-    wait_log(device, APP, started, r"\]: Model loaded in \d+ ms", timeout=180)
     names = {k.split(".")[-1] for k in params.all()}
+    if any(k in names for k in DETECTOR_DEFAULTS if k != "Scene_MinConfidence"):
+        wait_log(device, APP, started, r"\]: Model loaded in \d+ ms", timeout=180)
     detector = {k: 1 for k in DETECTOR_DEFAULTS if k in names}
     params.set(Count_MinConfidence=1, Count_MinCount=1, Count_HoldSeconds=1, **detector)
     yield params

@@ -1,0 +1,69 @@
+{
+  "id": "enip-tags",
+  "title": "PLC tags over EtherNet/IP",
+  "summary": "Reads up to four named tags from a ControlLogix PLC over EtherNet/IP, and reports when the PLC can't be reached.",
+  "track": "Industrial",
+  "lesson": {
+    "title": "EtherNet/IP tags (lesson 10)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/"
+  },
+  "role": "source",
+  "class": "EnipReader",
+  "instance": "enip",
+  "files": [
+    "enip_reader.h",
+    "enip_reader.cpp"
+  ],
+  "produces": {
+    "observations": [
+      { "name": "tag1", "label": "PLC tag 1", "type": "number" },
+      { "name": "tag2", "label": "PLC tag 2", "type": "number" },
+      { "name": "tag3", "label": "PLC tag 3", "type": "number" },
+      { "name": "tag4", "label": "PLC tag 4", "type": "number" }
+    ],
+    "states": [
+      { "name": "offline", "label": "PLC unreachable", "data": ["address"] }
+    ]
+  },
+  "params": [
+    {
+      "name": "Enip_Address",
+      "default": "",
+      "type": "string",
+      "help": "the PLC's IP address or host name; empty: don't read"
+    },
+    {
+      "name": "Enip_Port",
+      "default": "44818",
+      "type": "int:min=1;max=65535",
+      "help": "the PLC's EtherNet/IP port"
+    },
+    {
+      "name": "Enip_Path",
+      "default": "1,0",
+      "type": "string",
+      "help": "the route to the PLC's CPU: 1,0 is slot 0 of the rack"
+    },
+    {
+      "name": "Enip_Tags",
+      "default": "Tank_Level:DINT;Temp:REAL;Pump:BOOL",
+      "type": "string",
+      "help": "up to four tags as NAME:TYPE, separated by ; (DINT, INT, REAL or BOOL)"
+    },
+    {
+      "name": "Enip_PollSeconds",
+      "default": "1",
+      "type": "int:min=1;max=60",
+      "help": "how often to ask, in seconds"
+    }
+  ],
+  "resources": {},
+  "pkgs": [],
+  "deps": ["libplctag"],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

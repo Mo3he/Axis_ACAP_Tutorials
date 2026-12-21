@@ -2,6 +2,7 @@
 // copied), so it stays valid after the frame it came from is gone.
 #pragma once
 
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <string>
@@ -54,7 +55,9 @@ inline std::string to_text(const Value& value) {
     }
     if (const double* d = std::get_if<double>(&value)) {
         char text[32];
-        std::snprintf(text, sizeof(text), "%g", *d);
+        // A whole number in full, such as a counter: %g would make 1234567 into 1.23457e+06.
+        const bool whole = std::fabs(*d) < 1e15 && *d == std::trunc(*d);
+        std::snprintf(text, sizeof(text), whole ? "%.0f" : "%g", *d);
         return text;
     }
     return std::get<std::string>(value);

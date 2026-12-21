@@ -1,7 +1,7 @@
 {
   "id": "modbus-client",
   "title": "Modbus client",
-  "summary": "Reads one holding register from a PLC and reports it as a number, and reports when the PLC can't be reached.",
+  "summary": "Reads up to four values from a PLC's holding registers, and reports when the PLC can't be reached.",
   "track": "Industrial",
   "lesson": {
     "title": "A Modbus client (lesson 2)",
@@ -19,6 +19,21 @@
       {
         "name": "value",
         "label": "PLC value",
+        "type": "number"
+      },
+      {
+        "name": "value2",
+        "label": "PLC value 2",
+        "type": "number"
+      },
+      {
+        "name": "value3",
+        "label": "PLC value 3",
+        "type": "number"
+      },
+      {
+        "name": "value4",
+        "label": "PLC value 4",
         "type": "number"
       }
     ],
@@ -74,6 +89,18 @@
       "default": "no",
       "type": "enum:no|Unsigned (0 to 65535), yes|Signed (-32768 to 32767)",
       "help": "how to read the 16 bits of the register"
+    },
+    {
+      "name": "Plc_More",
+      "default": "",
+      "type": "string",
+      "help": "up to three more values as NAME:REGISTER:TYPE:SCALE, separated by ; such as Temp:1:s16:10 (types u16, s16, u32, s32, f32)"
+    },
+    {
+      "name": "Plc_WordOrder",
+      "default": "high",
+      "type": "enum:high|High word first, low|Low word first",
+      "help": "which register of a 32-bit value comes first"
     }
   ],
   "resources": {},

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "overlay": {
+      "enabled": true,
+      "required": true
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "opcua_values",
+      "friendlyName": "OPC UA values on the video",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Opc_Endpoint",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Opc_Nodes",
+          "default": "Level=ns=2;s=Tank/Level|Temp=ns=2;s=Tank/Temperature",
+          "type": "string"
+        },
+        {
+          "name": "Opc_PublishMs",
+          "default": "500",
+          "type": "int:min=100;max=60000"
+        },
+        {
+          "name": "Threshold_Signal",
+          "default": "opc/node1",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Level",
+          "default": "80",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Hysteresis",
+          "default": "2",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_HoldSeconds",
+          "default": "5",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Overlay_Title",
+          "default": "Plant",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_Position",
+          "default": "bottomLeft",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "Overlay_TextColor",
+          "default": "#ffffff",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_BackgroundOpacity",
+          "default": "60",
+          "type": "int:min=0;max=100"
+        },
+        {
+          "name": "Overlay_Send",
+          "default": "opc/node1,opc/node2,opc/node3,opc/offline",
+          "type": "string"
+        },
+        {
+          "name": "Events_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

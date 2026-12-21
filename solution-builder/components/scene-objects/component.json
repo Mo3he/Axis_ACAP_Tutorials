@@ -1,0 +1,72 @@
+{
+  "id": "scene-objects",
+  "title": "Objects from the camera's analytics",
+  "summary": "Takes the people and vehicles the camera's own analytics found, and where they are, without a neural network in the app.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Detect objects (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/"
+  },
+  "role": "source",
+  "class": "SceneObjects",
+  "instance": "scene",
+  "files": [
+    "scene_objects.h",
+    "scene_objects.cpp"
+  ],
+  "produces": {
+    "observations": [
+      {
+        "name": "count",
+        "label": "Objects found",
+        "type": "number"
+      }
+    ],
+    "detections": [
+      {
+        "name": "objects",
+        "label": "Objects"
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Scene_MinConfidence",
+      "default": "50",
+      "type": "int:min=1;max=99",
+      "help": "how sure, in percent, the camera must be of what an object is"
+    },
+    {
+      "name": "Scene_Unclassified",
+      "default": "no",
+      "type": "bool:no,yes",
+      "help": "also report things that move before the camera knows what they are, as \"object\""
+    }
+  ],
+  "resources": {
+    "deviceDataHub": true
+  },
+  "pkgs": [
+    "device-data-hub-client-c",
+    "jansson"
+  ],
+  "deps": [],
+  "sdk": "12.11.1",
+  "excludes": [
+    "cv-detect",
+    "cv-custom"
+  ],
+  "compat": {
+    "os": {
+      "min": "12.11.147",
+      "max": "13"
+    },
+    "soc": [
+      "artpec7",
+      "artpec8",
+      "artpec9",
+      "cv25",
+      "cv75"
+    ]
+  }
+}

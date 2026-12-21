@@ -1,0 +1,6 @@
+src="/opt/build/libplctag-${LIBPLCTAG_VERSION}"; \
+printf '\n\n---- libplctag %s, linked into the app ----\n' "$LIBPLCTAG_VERSION"; \
+printf 'Source: https://github.com/libplctag/libplctag/tree/v%s\n' "$LIBPLCTAG_VERSION"; \
+printf 'License: available under the Mozilla Public License 2.0 or the GNU LGPL 2 or later. This package\n'; \
+printf 'uses it under the MPL 2.0, below. Its source, unchanged, is at the address above.\n\n'; \
+cat "$src/LICENSE-1.MPL"; \

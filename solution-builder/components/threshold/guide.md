@@ -6,7 +6,7 @@ It's the exercise at the end of Foundations lesson 3, "Chain lessons": a `Thresh
 
 ## How it works
 
-`Threshold` is a **rule**: a sink that answers some messages with new ones. `on_message()` ignores everything except number readings, and picks the one named in `Threshold_Signal`: `health/temperature`, or the label people see, `Temperature`. Empty means the first number that arrives; the log says which, `Threshold: watching Temperature (health/temperature)`.
+`Threshold` is a **rule**: a sink that answers some messages with new ones. `on_message()` ignores everything except number readings, and picks the one named in `Threshold_Signal`: `health/temperature`, or the label people see, `Temperature`. Empty means the first number that arrives; the log says which, `Threshold: watching Temperature (health/temperature)`. It also remembers the newest number of every other reading, in `readings_`: some parts report a number only when it changes, and `choose()` must find it when you change `Threshold_Signal`.
 
 `check()` decides, with two rules:
 

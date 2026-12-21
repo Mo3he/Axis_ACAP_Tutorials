@@ -1,0 +1,19 @@
+# libplctag 2.7.3, the EtherNet/IP library, as in the Industrial track, lesson
+#    10: a static library, linked into the app. The SDK's compiler warns about
+#    one line in its debug.c, and it builds with -Werror, so that one warning
+#    is left as a warning here.
+ARG LIBPLCTAG_VERSION=2.7.3
+ARG LIBPLCTAG_SHA256=e7d4b6571c1e71ab64daecb933a053feb3f898a5397b80e72363b9dc90e7aae4
+WORKDIR /opt/build
+RUN curl -fsSL -o libplctag.tar.gz "https://github.com/libplctag/libplctag/archive/refs/tags/v${LIBPLCTAG_VERSION}.tar.gz" && \
+    echo "${LIBPLCTAG_SHA256}  libplctag.tar.gz" | sha256sum -c - && \
+    tar -xzf libplctag.tar.gz && \
+    rm libplctag.tar.gz
+RUN . /opt/axis/acapsdk/environment-setup* && \
+    cmake -S "libplctag-${LIBPLCTAG_VERSION}" -B libplctag-build \
+        -D CMAKE_INSTALL_PREFIX="$SDKTARGETSYSROOT/usr" -D CMAKE_BUILD_TYPE=MinSizeRel \
+        -D BUILD_EXAMPLES=OFF -D BUILD_TESTS=OFF -D USE_MEM_SANITIZERS=OFF \
+        -D CMAKE_C_FLAGS=-Wno-error=format-security && \
+    cmake --build libplctag-build --target plctag_static -j "$(nproc)" && \
+    install -D "$(find libplctag-build -name libplctag_static.a)" "$SDKTARGETSYSROOT/usr/lib/libplctag_static.a" && \
+    install -D -m 644 "libplctag-${LIBPLCTAG_VERSION}/src/libplctag/lib/libplctag.h" "$SDKTARGETSYSROOT/usr/include/libplctag.h"

@@ -1,0 +1,1 @@
+{"appName": "plc_tags", "title": "PLC tags on the video", "components": ["enip-tags", "threshold", "overlay-text", "camera-events"], "defaults": {"Threshold_Signal": "enip/tag1", "Threshold_Level": "80", "Overlay_Title": "PLC", "Overlay_Send": "enip/tag1,enip/tag2,enip/tag3,enip/offline"}}

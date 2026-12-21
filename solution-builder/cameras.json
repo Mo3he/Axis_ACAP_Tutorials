@@ -34,6 +34,14 @@
       "outputs": 0
     },
     {
+      "id": "q1961",
+      "title": "AXIS Q1961-TE Thermal Camera",
+      "soc": "artpec8",
+      "video": true,
+      "inputs": 1,
+      "outputs": 1
+    },
+    {
       "id": "d6310",
       "title": "AXIS D6310 Air Quality Sensor",
       "soc": "s6lm",

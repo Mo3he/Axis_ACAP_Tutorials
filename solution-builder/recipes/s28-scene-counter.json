@@ -1,0 +1,1 @@
+{"appName": "scene_counter", "title": "People counter from the camera's analytics", "components": ["scene-objects", "count-and-hold", "overlay-boxes", "camera-events"]}

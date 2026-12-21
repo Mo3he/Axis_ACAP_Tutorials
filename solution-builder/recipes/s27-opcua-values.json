@@ -1,0 +1,1 @@
+{"appName": "opcua_values", "title": "OPC UA values on the video", "components": ["opcua-client", "threshold", "overlay-text", "camera-events"], "defaults": {"Threshold_Signal": "opc/node1", "Threshold_Level": "80", "Overlay_Title": "Plant", "Overlay_Send": "opc/node1,opc/node2,opc/node3,opc/offline"}}

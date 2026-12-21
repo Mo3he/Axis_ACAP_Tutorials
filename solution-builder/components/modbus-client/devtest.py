@@ -2,6 +2,8 @@
 # claim PLC-SCALE: The value is the register divided by Plc_Scale, and signed when Plc_Signed is yes
 # claim PLC-OFFLINE: Reports that the PLC is unreachable when it can't be reached or refuses, and that it is reachable again
 # claim PLC-RECONNECT: A PLC that goes away is tried again every 5 seconds, and the problem is logged once
+# claim PLC-MORE: Reads up to three more values, 16 or 32 bits, whole or floating point, with a name and a scale each
+# claim PLC-MORE-REFUSED: A further register the PLC doesn't have is logged once, and the other values go on
 # claim PLC-SETTINGS: A new setting applies without a restart
 
 from devlib.lessons import pid_of
@@ -74,3 +76,39 @@ def test_settings_without_restart(plc_server, params, device):
     params.set(Plc_Register="3", Plc_PollSeconds="2")
     second = wait_log(device, APP, mark, r"\]: Plc: read 33 \(register 3\)$", timeout=15)[0]
     assert pid_of(first.string) == pid_of(second.string), "new settings should apply without a restart"
+
+
+@pytest.mark.claim("PLC-MORE")
+def test_more_values(plc_server, params, device):
+    server, mark = plc_server
+    server.set(3, 1, [65526])  # -10 as s16
+    server.set(3, 10, [0x0012, 0xD687])  # 1234567, high word first
+    server.set(3, 12, [0x41C6, 0x6666])  # 24.8 as f32
+    params.set(Plc_More="Temp:1:s16:10;Total:10:u32;Flow:12:F32")
+    try:
+        wait_log(device, APP, mark, r"\]: Plc: read Temp -1 \(register 1\)$", timeout=15)
+        wait_log(device, APP, mark, r"\]: Plc: read Total 1234567 \(register 10\)$", timeout=15)
+        wait_log(device, APP, mark, r"\]: Plc: read Flow 24\.8 \(register 12\)$", timeout=15)
+        server.set(3, 10, [0xFFFE, 0xFFFF])  # -2, low word first
+        params.set(Plc_More="Total:10:s32;Plain:1", Plc_WordOrder="low")
+        wait_log(device, APP, mark, r"\]: Plc: read Total -2 \(register 10\)$", timeout=15)
+        wait_log(device, APP, mark, r"\]: Plc: read Plain 65526 \(register 1\)$", timeout=15)
+    finally:
+        params.set(Plc_More="", Plc_WordOrder="high")
+
+
+@pytest.mark.claim("PLC-MORE-REFUSED")
+def test_more_values_refused_or_wrong(plc_server, params, device):
+    server, _ = plc_server
+    server.set(3, 1, [7])
+    mark = device.log_mark(APP)
+    params.set(Plc_More="Gone:500;Bad:1:u8;Good:1")
+    try:
+        wait_log(device, APP, mark, r"\]: Plc: 'Bad:1:u8' left out of Plc_More", timeout=15)
+        wait_log(device, APP, mark, r"\]: Plc: Gone: the PLC refused to read register 500: exception 2", timeout=15)
+        wait_log(device, APP, mark, r"\]: Plc: read Good 7 \(register 1\)$", timeout=15)
+        time.sleep(5)
+        assert count_logged(device, mark, r"\]: Plc: Gone:", ["Plc: Gone:"]) == 1
+        assert not log_matches(device, APP, mark, r"\]: Plc: PLC unreachable")
+    finally:
+        params.set(Plc_More="")

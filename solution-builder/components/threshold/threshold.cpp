@@ -1,5 +1,6 @@
 #include "threshold.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <syslog.h>
@@ -37,11 +38,8 @@ void Threshold::on_settings(const Settings& settings) {
         return;  // another part's settings changed
     }
     configured_ = true;
-    if (signal != signal_) {
-        key_.clear();  // find it again in the next readings
-        value_.reset();
-    }
-    signal_     = signal;
+    const bool other = signal != signal_;
+    signal_          = signal;
     level_      = level;
     hysteresis_ = hysteresis;
     hold_       = hold;
@@ -49,19 +47,46 @@ void Threshold::on_settings(const Settings& settings) {
     syslog(LOG_INFO, "Threshold: %s above %g (off below %g, after %lld s)",
            signal_.empty() ? "the first number" : signal_.c_str(), level_, level_ - hysteresis_,
            static_cast<long long>(hold_.count()));
+    if (other) {
+        // Look in the readings so far; if it isn't there, in the next ones.
+        key_.clear();
+        value_.reset();
+        for (const Reading& reading : readings_) {
+            choose(reading);
+        }
+    }
+}
+
+// Takes this reading if none is chosen yet and it's the one in Threshold_Signal.
+void Threshold::choose(const Reading& reading) {
+    if (key_.empty() && (signal_.empty() || reading.key == signal_ || reading.label == signal_)) {
+        key_   = reading.key;
+        value_ = reading.value;
+        syslog(LOG_INFO, "Threshold: watching %s (%s)", reading.label.c_str(), key_.c_str());
+    }
 }
 
 void Threshold::on_message(const Message& message) {
     const Observation* reading = std::get_if<Observation>(&message);
-    const double* number = reading ? std::get_if<double>(&reading->value) : nullptr;
+    if (!reading) {
+        return;  // states and detections: not for this rule
+    }
+    std::string key      = reading->source + "/" + reading->name;
+    const double* number = std::get_if<double>(&reading->value);
+    auto known           = std::find_if(readings_.begin(), readings_.end(), [&](const Reading& r) { return r.key == key; });
     if (!number) {
-        return;  // states, text and detections: not for this rule
+        if (known != readings_.end()) {
+            readings_.erase(known);  // a number no more, such as "--" while a PLC is away
+        }
+        return;
     }
-    std::string key = reading->source + "/" + reading->name;
-    if (key_.empty() && (signal_.empty() || key == signal_ || reading->label == signal_)) {
-        key_ = key;
-        syslog(LOG_INFO, "Threshold: watching %s (%s)", reading->label.c_str(), key_.c_str());
+    // Some parts report a number only when it changes, so keep the newest of
+    // each: Threshold_Signal can choose another one at any time.
+    if (known == readings_.end()) {
+        known = readings_.insert(known, Reading{key, reading->label, *number});
     }
+    *known = Reading{key, reading->label, *number};
+    choose(*known);
     if (key == key_) {
         value_ = *number;
         check(Clock::now());

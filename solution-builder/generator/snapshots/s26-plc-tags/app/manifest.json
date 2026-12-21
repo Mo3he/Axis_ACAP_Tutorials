@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "overlay": {
+      "enabled": true,
+      "required": true
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "plc_tags",
+      "friendlyName": "PLC tags on the video",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Enip_Address",
+          "default": "",
+          "type": "string"
+        },
+        {
+          "name": "Enip_Port",
+          "default": "44818",
+          "type": "int:min=1;max=65535"
+        },
+        {
+          "name": "Enip_Path",
+          "default": "1,0",
+          "type": "string"
+        },
+        {
+          "name": "Enip_Tags",
+          "default": "Tank_Level:DINT;Temp:REAL;Pump:BOOL",
+          "type": "string"
+        },
+        {
+          "name": "Enip_PollSeconds",
+          "default": "1",
+          "type": "int:min=1;max=60"
+        },
+        {
+          "name": "Threshold_Signal",
+          "default": "enip/tag1",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Level",
+          "default": "80",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_Hysteresis",
+          "default": "2",
+          "type": "string"
+        },
+        {
+          "name": "Threshold_HoldSeconds",
+          "default": "5",
+          "type": "int:min=0;max=3600"
+        },
+        {
+          "name": "Overlay_Title",
+          "default": "PLC",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_Position",
+          "default": "bottomLeft",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "Overlay_TextColor",
+          "default": "#ffffff",
+          "type": "string"
+        },
+        {
+          "name": "Overlay_BackgroundOpacity",
+          "default": "60",
+          "type": "int:min=0;max=100"
+        },
+        {
+          "name": "Overlay_Send",
+          "default": "enip/tag1,enip/tag2,enip/tag3,enip/offline",
+          "type": "string"
+        },
+        {
+          "name": "Events_Send",
+          "default": "*",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

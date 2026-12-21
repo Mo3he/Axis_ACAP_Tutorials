@@ -20,7 +20,15 @@
     "needsCmake": true,
     "dockerfile": "open62541.dockerfile.part",
     "license": "open62541.license",
-    "cxxflags": "$(shell pkg-config --cflags open62541)",
+    "cxxflags": "$(shell pkg-config --cflags open62541) -Wno-error=maybe-uninitialized",
     "ldlibs": "$(shell pkg-config --static --libs open62541)"
+  },
+  "libplctag": {
+    "title": "libplctag 2.7.3 (EtherNet/IP), built from source",
+    "needsCmake": true,
+    "dockerfile": "libplctag.dockerfile.part",
+    "license": "libplctag.license",
+    "cxxflags": "",
+    "ldlibs": "-lplctag_static -lpthread"
   }
 }

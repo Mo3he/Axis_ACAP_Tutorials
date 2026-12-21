@@ -33,6 +33,8 @@ int main() try {
                           "Plc_PollSeconds",
                           "Plc_Scale",
                           "Plc_Signed",
+                          "Plc_More",
+                          "Plc_WordOrder",
                           "Threshold_Signal",
                           "Threshold_Level",
                           "Threshold_Hysteresis",

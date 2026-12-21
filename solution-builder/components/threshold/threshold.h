@@ -11,6 +11,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "app.h"
 
@@ -25,6 +26,13 @@ public:
     void on_settings(const Settings& settings) override;
 
 private:
+    struct Reading {
+        std::string key;  // source/name
+        std::string label;
+        double value;
+    };
+
+    void choose(const Reading& reading);
     void check(Clock::time_point now);
     void report(bool initial);
     static gboolean on_tick(gpointer self) noexcept;
@@ -36,6 +44,7 @@ private:
     std::chrono::seconds hold_{5};
     bool configured_ = false;  // the settings have been read once
 
+    std::vector<Reading> readings_;               // every number so far, in the order they first came
     std::string key_;                             // the reading watched, once known
     std::optional<double> value_;                 // its newest value
     bool above_ = false;                          // the state reported

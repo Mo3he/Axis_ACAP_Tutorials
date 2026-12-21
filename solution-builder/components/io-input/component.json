@@ -29,6 +29,7 @@
   "params": [
     {
       "name": "Input_Port",
+      "uses": "io-port",
       "default": "1",
       "type": "int:min=1;max=64",
       "help": "the input to watch, numbered from 1 as on the camera's I/O ports page"
