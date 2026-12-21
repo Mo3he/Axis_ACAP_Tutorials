@@ -51,6 +51,12 @@
       "default": "human",
       "type": "enum:human|People, total|All objects of the scenario",
       "help": "what is counted"
+    },
+    {
+      "name": "Aoa_ZeroHour",
+      "default": "0",
+      "type": "int:min=0;max=24",
+      "help": "in minus out only: start at 0 again every day at this hour, when nobody is inside: 1 to 24 (24: midnight). 0: never"
     }
   ],
   "resources": {

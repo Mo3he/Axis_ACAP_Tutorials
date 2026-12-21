@@ -1,5 +1,7 @@
 # claim AOA-COUNT: Reads the count of an occupancy or crossline scenario at the start, the same as Object Analytics says itself
-# claim AOA-IN-OUT: In minus out with two crossline scenarios starts at 0, never goes below 0, and is kept over a restart
+# claim AOA-PEOPLE: Counts only people with Aoa_Class at human, the same as Object Analytics says itself
+# claim AOA-EVENT: Hears a new count from Object Analytics within seconds, without waiting for the 30 second check
+# claim AOA-IN-OUT: In minus out with two crossline scenarios starts, and is kept over a restart
 # claim AOA-WRONG: A scenario that isn't there or doesn't count is explained in the log
 # claim AOA-GONE: Notices within a minute that Object Analytics stopped, and reads the count again when it's back
 
@@ -20,7 +22,7 @@ def aoa_ids(device, kind):
 
 @pytest.fixture
 def aoa(params):
-    names = ("Aoa_Scenario", "Aoa_ScenarioOut", "Aoa_Class")
+    names = ("Aoa_Scenario", "Aoa_ScenarioOut", "Aoa_Class", "Aoa_ZeroHour")
     before = {n: params.get(n) for n in names}
     yield params
     params.set(**before)
@@ -48,7 +50,7 @@ def crossline_pair(device, aoa):
     config = aoa_ask(device, "getConfiguration")["data"]
     used = [s["id"] for s in config["scenarios"]]
     new = [max(used, default=0) + n for n in (1, 2)]
-    pair = [{"id": i, "name": f"devtest {way}", "type": "crosslinecounting",
+    pair = [{"id": i, "name": f"devtest {way[:5]}", "type": "crosslinecounting",
              "devices": [{"id": config["devices"][0]["id"]}],
              "triggers": [{"type": "countingLine", "countingDirection": way, "vertices": [[0, -0.9], [0, 0.9]]}],
              "filters": [], "objectClassifications": [{"type": "human"}]} for i, way in zip(new, ("leftToRight", "rightToLeft"))]
@@ -95,12 +97,62 @@ def test_aoa_count(started, aoa, device, kind, method, request):
     pytest.skip("the count never stood still")
 
 
+@pytest.mark.claim("AOA-PEOPLE")
+def test_aoa_people(started, aoa, device):
+    ids = aoa_ids(device, "occupancyInArea")
+    if not ids:
+        pytest.skip("no occupancyInArea scenario in Object Analytics")
+    for _ in range(4):  # somebody may walk by between the two readings
+        aoa_choose_none(device, aoa, Aoa_ScenarioOut="0", Aoa_Class="human")
+        before = aoa_ask(device, "getOccupancy", scenario=ids[0])["data"]
+        if "human" not in before:
+            pytest.skip("the scenario doesn't count people")
+        mark = device.log_mark(APP)
+        aoa.set(Aoa_Scenario=str(ids[0]))
+        wait_log(device, APP, mark, rf"\]: Aoa: using scenario {ids[0]} \(.*\), counting people$", timeout=20)
+        got = int(wait_log(device, APP, mark, r"\]: Aoa: count (\d+)$", timeout=10)[0].group(1))
+        if aoa_ask(device, "getOccupancy", scenario=ids[0])["data"]["human"] == before["human"]:
+            assert got == before["human"]
+            return
+    pytest.skip("the count never stood still")
+
+
+@pytest.mark.claim("AOA-EVENT")
+def test_aoa_event(started, aoa, device):
+    """Needs something that moves: waits up to 90 seconds for a new count."""
+    ids = aoa_ids(device, "occupancyInArea")
+    if not ids:
+        pytest.skip("no occupancyInArea scenario in Object Analytics")
+    aoa_choose_none(device, aoa, Aoa_ScenarioOut="0", Aoa_Class="total")
+    mark = device.log_mark(APP)
+    aoa.set(Aoa_Scenario=str(ids[0]))
+    wait_log(device, APP, mark, rf"\]: Aoa: using scenario {ids[0]} ", timeout=20)
+    seen = late = 0
+    last = aoa_ask(device, "getOccupancy", scenario=ids[0])["data"]["total"]
+    end = time.time() + 90
+    while time.time() < end and seen < 3:
+        time.sleep(1)
+        now = aoa_ask(device, "getOccupancy", scenario=ids[0])["data"]["total"]
+        if now == last:
+            continue
+        last = now
+        time.sleep(3)
+        counts = [int(m.group(1)) for m in log_matches(device, APP, mark, r"\]: Aoa: count (\d+)$")]
+        seen += 1
+        late += now not in counts[-3:]
+    if not seen:
+        pytest.skip("nothing moved: the count never changed")
+    # The 30 second check alone would be too late for nearly all of them.
+    assert late == 0, f"{late} of {seen} new counts did not reach the app within 3 seconds"
+
+
 @pytest.mark.claim("AOA-IN-OUT")
 def test_aoa_in_minus_out(started, aoa, device, crossline_pair):
     ids = crossline_pair
     mark = device.log_mark(APP)
     aoa.set(Aoa_Scenario=str(ids[0]), Aoa_ScenarioOut=str(ids[1]), Aoa_Class="total")
-    wait_log(device, APP, mark, r"\]: Aoa: in minus out starts at 0$", timeout=20)
+    # "The saved count" when an earlier run counted with the same two scenarios.
+    wait_log(device, APP, mark, r"\]: Aoa: (in minus out starts at 0|the saved count is \d+)$", timeout=20)
     wait_log(device, APP, mark, rf"\]: Aoa: using scenario {ids[0]} for in and {ids[1]} for out", timeout=10)
     time.sleep(2)
     last = log_matches(device, APP, mark, r"\]: Aoa: count (\d+)$")[-1].group(1)

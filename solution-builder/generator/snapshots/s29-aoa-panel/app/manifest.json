@@ -45,6 +45,11 @@
           "type": "enum:human|People, total|All objects of the scenario"
         },
         {
+          "name": "Aoa_ZeroHour",
+          "default": "0",
+          "type": "int:min=0;max=24"
+        },
+        {
           "name": "Threshold_Signal",
           "default": "",
           "type": "string"

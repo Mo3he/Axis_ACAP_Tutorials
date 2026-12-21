@@ -78,6 +78,10 @@ void Threshold::on_message(const Message& message) {
         if (known != readings_.end()) {
             readings_.erase(known);  // a number no more, such as "--" while a PLC is away
         }
+        if (key == key_) {
+            value_.reset();  // the state stays as it is until there is a number again
+            changing_.reset();
+        }
         return;
     }
     // Some parts report a number only when it changes, so keep the newest of

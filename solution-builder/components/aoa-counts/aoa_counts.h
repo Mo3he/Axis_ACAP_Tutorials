@@ -61,6 +61,7 @@ private:
     bool read_occupancy();
     bool read_line(int scenario, Line& line);
     void in_minus_out(const Lines& now);
+    void start_the_day();
     void load();
     void save();
     Json aoa_api(const char* method, int scenario = 0);
@@ -68,9 +69,11 @@ private:
     void set_count(int64_t count);
     void report(bool unavailable, const std::string& reason);
     const char* key() const { return config_.human ? "human" : "total"; }
+    const char* what() const { return config_.human ? "people" : "objects"; }
 
     static void on_event(guint subscription, AXEvent* event, gpointer self) noexcept;
     static gboolean on_timer(gpointer self) noexcept;
+    static gboolean on_crossing(gpointer self) noexcept;
 
     App& app_;
     std::string instance_;
@@ -78,7 +81,8 @@ private:
     Handle<CURL, curl_easy_cleanup> curl_;
     Handle<curl_slist, curl_slist_free_all> headers_;
     Handle<AXEventHandler, ax_event_handler_free> events_;
-    guint timer_ = 0;
+    guint timer_    = 0;
+    guint crossing_ = 0;  // 0: no crossing waits to be read
 
     Config config_;
     std::array<guint, 2> subscriptions_{};  // 0: none
@@ -90,5 +94,7 @@ private:
     std::string reason_;
 
     std::optional<Lines> lines_;  // in minus out: the totals count_ is based on
-    bool unsaved_ = false;
+    bool unsaved_  = false;
+    int zero_hour_ = 0;   // 1 to 24, or 0: never
+    int last_hour_ = -1;  // at the last check; -1: none yet
 };

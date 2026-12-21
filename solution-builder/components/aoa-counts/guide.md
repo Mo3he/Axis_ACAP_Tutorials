@@ -21,16 +21,18 @@ It isn't from one lesson. The detector in the Computer vision track runs your ow
 
 `connect()` puts the two together. It reads the configuration, and `find_scenario()` checks that your scenario exists and is of a type that counts. Then it subscribes, and only then calls `read()` for the first count. In the other order, a change between the two would be lost.
 
-An occupancy event has the new count in it. A crossline event only says that something crossed, so `on_event()` reads the total again.
+An occupancy event has the new count in it. A crossline event only says that something crossed, so the part reads the total again. It waits 0.2 seconds first (`on_crossing()`), so a group of people costs one request and not ten.
 
-**When there is no count.** `on_timer()` asks again every 30 seconds. If Object Analytics stopped, or somebody deleted the scenario, `fail()` sends "--" as the reading and turns the state `unavailable` on. It never leaves the last number standing: an old count looks just like a real one. The same timer finds Object Analytics when it's back.
+To stop listening, `disconnect()` replaces the whole event handler. The function made for it, `ax_event_handler_unsubscribe()`, blocks the main loop.
+
+**When there is no count.** `on_timer()` asks again every 30 seconds. If Object Analytics stopped, or somebody deleted the scenario, `fail()` sends "--" as the reading and turns the state `unavailable` on. So the reading never shows an old count, which looks just like a real one. (A Modbus register can't hold "--" and keeps the last number: look at `unavailable` there.) The same timer finds Object Analytics when it's back.
 
 **In minus out.** Object Analytics only knows how many crossed each line, not how many are inside. `in_minus_out()` keeps that number: it adds what is new on the way in and takes off what is new on the way out. Two things can go wrong there, and it handles both:
 
 - Object Analytics can set its totals back to 0, by hand or every day. The part sees that from the time of the reset, and counts on from the new total.
-- Your app can restart. `save()` keeps the count and the totals in a file, and `load()` reads them back. The people who crossed in the meantime are the difference between the saved totals and the new ones.
+- Your app can restart. `save()` keeps the count and the totals in a file, and `load()` reads them back. The people who crossed in the meantime are the difference between the saved totals and the new ones. Only if Object Analytics also resets while your app is stopped, those from before the reset are lost.
 
-A missed person stays in the count, though. When nobody is inside for sure, such as at night, check it now and then. The count starts at 0 the first time, and never goes below 0.
+A missed person stays in the count, though. Set `Aoa_ZeroHour` to an hour when nobody is inside, such as 4 for four in the morning, and `start_the_day()` starts at 0 again every day. The app must be running when that hour begins. The count starts at 0 the first time, and never goes below 0.
 
 ## How it connects
 

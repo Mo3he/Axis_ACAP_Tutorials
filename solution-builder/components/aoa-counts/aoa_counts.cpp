@@ -2,8 +2,8 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <gio/gio.h>
 #include <syslog.h>
 
@@ -77,13 +77,17 @@ AoaCounts::AoaCounts(App& app, std::string instance, const std::string& app_name
 
 AoaCounts::~AoaCounts() {
     g_source_remove(timer_);
+    if (crossing_) {
+        g_source_remove(crossing_);
+    }
     save();
-    disconnect();
+    events_.reset();  // ends the subscriptions too
     curl_.reset();
     curl_global_cleanup();
 }
 
 void AoaCounts::on_settings(const Settings& settings) {
+    zero_hour_ = settings.number("Aoa_ZeroHour", 0, 0, 24);
     Config config;
     config.scenario     = settings.number("Aoa_Scenario", 1, 1, 1000);
     config.scenario_out = settings.number("Aoa_ScenarioOut", 0, 0, 1000);
@@ -109,6 +113,7 @@ gboolean AoaCounts::on_timer(gpointer data) noexcept {
         } else if (!self.read()) {
             self.disconnect();
         }
+        self.start_the_day();
         self.save();
     } catch (const std::exception& e) {
         syslog(LOG_WARNING, "Aoa: %s", e.what());
@@ -225,14 +230,21 @@ bool AoaCounts::connect() {
     return true;
 }
 
+// A new event handler instead of ax_event_handler_unsubscribe(), which blocks
+// the main loop. Freeing the old one ends its subscriptions.
 void AoaCounts::disconnect() {
-    for (guint& subscription : subscriptions_) {
-        if (subscription) {
-            ax_event_handler_unsubscribe(events_.get(), subscription, nullptr);
-        }
-        subscription = 0;
-    }
     connected_ = false;
+    if (crossing_) {
+        g_source_remove(crossing_);
+        crossing_ = 0;
+    }
+    if (subscriptions_[0] || subscriptions_[1]) {
+        subscriptions_ = {};
+        events_.reset(ax_event_handler_new());
+        if (!events_) {
+            throw std::runtime_error("Could not connect to the event system");
+        }
+    }
 }
 
 // --- The count ----------------------------------------------------------------------
@@ -260,14 +272,14 @@ bool AoaCounts::read_occupancy() {
         if (error_code_ != NO_SUCH_METHOD) {
             return false;
         }
-        if (!count_) {
+        if (unavailable_.value_or(true)) {
             fail("this version only tells the count when it changes: waiting for that");
         }
         return true;  // an older AOA can't be asked, but its events have the count
     }
     json_t* value = json_object_get(data.get(), key());
     if (!json_is_integer(value)) {
-        return fail("scenario " + std::to_string(config_.scenario) + " doesn't count people");
+        return fail("scenario " + std::to_string(config_.scenario) + " doesn't count " + what());
     }
     set_count(json_integer_value(value));
     return true;
@@ -280,9 +292,15 @@ bool AoaCounts::read_line(int scenario, Line& line) {
     }
     json_t* total = json_object_get(data.get(), config_.human ? "totalHuman" : "total");
     if (!json_is_integer(total)) {
-        return fail("scenario " + std::to_string(scenario) + " doesn't count people");
+        return fail("scenario " + std::to_string(scenario) + " doesn't count " + what());
     }
-    line = {json_integer_value(total), text_of(data.get(), "resetTime")};
+    // As seconds: the same moment can be written in more than one time zone.
+    std::string reset = text_of(data.get(), "resetTime");
+    if (GDateTime* time = g_date_time_new_from_iso8601(reset.c_str(), nullptr)) {
+        reset = std::to_string(g_date_time_to_unix(time));
+        g_date_time_unref(time);
+    }
+    line = {json_integer_value(total), reset};
     return true;
 }
 
@@ -304,6 +322,26 @@ void AoaCounts::in_minus_out(const Lines& now) {
     unsaved_ = unsaved_ || lines_ != now;
     lines_   = now;
     set_count(count);
+}
+
+// In minus out: a missed person would stay in the count for ever, so it can
+// start at 0 again every day, at an hour when nobody is inside.
+void AoaCounts::start_the_day() {
+    std::time_t now = std::time(nullptr);
+    std::tm local{};
+    localtime_r(&now, &local);
+    bool new_hour = last_hour_ >= 0 && last_hour_ != local.tm_hour;
+    last_hour_    = local.tm_hour;
+    if (!lines_ || !new_hour || zero_hour_ == 0 || local.tm_hour != zero_hour_ % 24) {
+        return;
+    }
+    syslog(LOG_INFO, "Aoa: a new day, in minus out starts at 0");
+    unsaved_ = true;
+    if (connected_) {
+        set_count(0);
+    } else {
+        count_ = 0;  // shown when Object Analytics is back
+    }
 }
 
 void AoaCounts::set_count(int64_t count) {
@@ -348,9 +386,11 @@ void AoaCounts::save() {
                          config_.scenario_out, "human", config_.human ? 1 : 0, "count",
                          static_cast<json_int_t>(*count_), "in", static_cast<json_int_t>(in.total), "in_reset",
                          in.reset.c_str(), "out", static_cast<json_int_t>(out.total), "out_reset", out.reset.c_str()));
-    std::string file = app_.storage("aoa.json"), part = file + ".part";
-    if (!state || json_dump_file(state.get(), part.c_str(), JSON_COMPACT) != 0 ||
-        std::rename(part.c_str(), file.c_str()) != 0) {
+    // Writes a new file and then renames it, so that a power cut leaves a whole one.
+    char* text = state ? json_dumps(state.get(), JSON_COMPACT) : nullptr;
+    bool saved = text && g_file_set_contents(app_.storage("aoa.json").c_str(), text, -1, nullptr);
+    std::free(text);
+    if (!saved) {
         syslog(LOG_WARNING, "Aoa: could not save the count");
         return;
     }
@@ -381,8 +421,8 @@ bool AoaCounts::subscribe(const std::string& topic, guint& subscription) {
 }
 
 // axevent calls this on the main loop. An occupancy event has the count in it.
-// A crossline event only says that something crossed: reading the totals here
-// means that a late event can't make the count wrong.
+// A crossline event only says that something crossed. The totals are read a
+// moment later, once for all the events that came in the meantime.
 void AoaCounts::on_event(guint subscription, AXEvent* event, gpointer data) noexcept {
     AoaCounts& self = *static_cast<AoaCounts*>(data);
     try {
@@ -390,7 +430,9 @@ void AoaCounts::on_event(guint subscription, AXEvent* event, gpointer data) noex
         gint count = 0;
         if (ours && self.connected_) {
             if (!self.occupancy_) {
-                self.read();
+                if (self.crossing_ == 0) {
+                    self.crossing_ = g_timeout_add(200, on_crossing, &self);
+                }
             } else if (ax_event_key_value_set_get_integer(ax_event_get_key_value_set(event), self.key(), nullptr,
                                                           &count, nullptr)) {
                 self.set_count(count);
@@ -400,6 +442,19 @@ void AoaCounts::on_event(guint subscription, AXEvent* event, gpointer data) noex
         syslog(LOG_WARNING, "Aoa: %s", e.what());
     }
     ax_event_free(event);
+}
+
+gboolean AoaCounts::on_crossing(gpointer data) noexcept {
+    AoaCounts& self = *static_cast<AoaCounts*>(data);
+    self.crossing_  = 0;
+    try {
+        if (self.connected_ && !self.read()) {
+            self.disconnect();  // on_timer() tries again
+        }
+    } catch (const std::exception& e) {
+        syslog(LOG_WARNING, "Aoa: %s", e.what());
+    }
+    return G_SOURCE_REMOVE;
 }
 
 // --- Reporting ----------------------------------------------------------------------

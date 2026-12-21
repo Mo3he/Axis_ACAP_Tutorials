@@ -29,6 +29,7 @@ int main() try {
                           "Aoa_Scenario",
                           "Aoa_ScenarioOut",
                           "Aoa_Class",
+                          "Aoa_ZeroHour",
                           "Threshold_Signal",
                           "Threshold_Level",
                           "Threshold_Hysteresis",
