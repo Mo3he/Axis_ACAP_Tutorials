@@ -24,6 +24,7 @@ for r in $recipes; do
 				echo "ok   $(basename "$dir") $arch"
 			else
 				echo "FAIL $(basename "$dir") $arch (see $dir/build-$arch.log)"
+				tail -n 40 "$dir/build-$arch.log" # CI keeps no files
 				exit 1
 			fi
 		done
