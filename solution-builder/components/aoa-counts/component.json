@@ -1,0 +1,74 @@
+{
+  "id": "aoa-counts",
+  "title": "Counts from AXIS Object Analytics",
+  "summary": "Takes the number of people or objects that a scenario in AXIS Object Analytics counts: in an area, or over a line.",
+  "track": "Computer vision",
+  "lesson": {
+    "title": "Detect objects (lesson 3)",
+    "url": "https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/"
+  },
+  "role": "source",
+  "class": "AoaCounts",
+  "instance": "aoa",
+  "ctor": "(app, \"aoa\", APP_NAME)",
+  "files": [
+    "aoa_counts.h",
+    "aoa_counts.cpp"
+  ],
+  "produces": {
+    "observations": [
+      {
+        "name": "count",
+        "label": "Count",
+        "type": "number"
+      }
+    ],
+    "states": [
+      {
+        "name": "unavailable",
+        "label": "Count unavailable",
+        "data": [
+          "reason"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "Aoa_Scenario",
+      "default": "1",
+      "type": "int:min=1;max=1000",
+      "help": "the number of the scenario in AXIS Object Analytics: an occupancy in area or a crossline counting scenario"
+    },
+    {
+      "name": "Aoa_ScenarioOut",
+      "default": "0",
+      "type": "int:min=0;max=1000",
+      "help": "for a doorway: a second crossline counting scenario, for the way out; the count is then in minus out. 0: not used"
+    },
+    {
+      "name": "Aoa_Class",
+      "default": "human",
+      "type": "enum:human|People, total|All objects of the scenario",
+      "help": "what is counted"
+    }
+  ],
+  "resources": {
+    "dbus": [
+      "com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"
+    ]
+  },
+  "pkgs": [
+    "axevent",
+    "gio-2.0",
+    "jansson",
+    "libcurl"
+  ],
+  "deps": [],
+  "compat": {
+    "os": {
+      "min": "11.11",
+      "max": "13"
+    }
+  }
+}

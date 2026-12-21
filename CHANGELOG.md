@@ -4,6 +4,7 @@
 
 - Solution builder: two new parts from the Industrial track, **PLC tags over EtherNet/IP** (named tags from a ControlLogix) and **OPC UA client**, with two ready-made ideas that show the values on the video. When a value can't be read any more, the panel shows `--`, never the last number.
 - Solution builder: new part **Objects from the camera's analytics**: people and vehicles from AXIS Scene Metadata, through Device Data Hub, without a neural network in the app. It needs AXIS OS 12.11.147; an app with it is built with SDK 12.11.1. New idea: a people counter with it.
+- Solution builder: new part **Counts from AXIS Object Analytics**: how many people or objects are in an area, how many crossed a line, or in minus out for a room with one door. The number comes from the camera's own app, so your app needs no neural network. When the count can't be trusted, it shows `--` and turns a state on. New idea: the count on the video and over MQTT.
 - Solution builder: two parts can't be set to the same I/O port any more, and the camera list has the AXIS Q1961-TE.
 - Solution builder: the Modbus client reads up to three more values, 16 or 32 bits, whole or floating point.
 - Solution builder: **Threshold** finds another reading at once when `Threshold_Signal` changes, also one that only reports changes.

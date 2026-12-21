@@ -1,0 +1,1 @@
+{"appName": "aoa_panel", "title": "Object Analytics count on the video and over MQTT", "components": ["aoa-counts", "threshold", "overlay-text", "mqtt-publish"]}
