@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lesson 2: how an app keeps something of its own, in a parameter it adds itself (`ax_parameter_add`, `ax_parameter_remove`) or in a file in `localdata`.
 - Solution builder: open62541 updated from 1.5.10 to 1.5.11, as in the Industrial track.
 - Lessons 2, 3 and 4: a new *Build it yourself* section and an `exercise` folder: the lesson's app with the important pieces taken out and a `TODO` comment in their place, including the manifest and Makefile lines. Made from the lesson by `tools/exercises.mjs`, so the two can't drift apart.
 - Lesson 2: what happens to the settings on an upgrade, a reinstall and an uninstall, and which camera accounts can read and change them, checked on an AXIS P3288-LV with AXIS OS 13.0.

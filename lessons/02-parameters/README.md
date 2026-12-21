@@ -15,6 +15,7 @@ code: yes
 - How to react the moment someone changes a setting, without restarting the app
 - How to run code on a timer with a **GLib main loop**, the backbone of almost every ACAP
 - What happens to settings when the app is upgraded, and which accounts can read and change them
+- How an app keeps something of its own, in a parameter or a file
 
 ## The idea
 
@@ -225,6 +226,76 @@ The device's user accounts decide who can see them, through `param.cgi` and the 
 | Administrator | Yes | Yes |
 
 So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter.
+
+### 5. Things the app itself wants to remember
+
+The manifest is the place for settings that people change. Sometimes the app has something of its own to keep, such as a counter. It isn't in this lesson's app, but you can add either of these two ways in a few lines.
+
+**A parameter the app makes itself.** `ax_parameter_add()` adds one while the app runs:
+
+```c
+// Count how often the app has started, in a setting the app makes itself.
+static void count_start(App* app) {
+    GError* error = NULL;
+    if (!ax_parameter_add(app->params, "Starts", "0", "hidden:int", &error)) {
+        // Normal from the second start on: the setting is already there.
+        syslog(LOG_INFO, "%s", error->message);
+        g_clear_error(&error);
+    }
+    gchar* value = get_param(app, "Starts");
+    gchar* next  = g_strdup_printf("%d", atoi(value) + 1);
+    if (!ax_parameter_set(app->params, "Starts", next, TRUE, &error)) {
+        syslog(LOG_WARNING, "Could not store Starts: %s", error->message);
+        g_clear_error(&error);
+    }
+    syslog(LOG_INFO, "Start number %s", next);
+    g_free(value);
+    g_free(next);
+}
+```
+
+Call `count_start(&app)` in `main()`, before `apply_settings(&app)`. The arguments of `ax_parameter_add()` are the name, the first value and the type, written as in the manifest. `hidden:` in front of the type leaves the setting out of the app's settings form. The call fails if the parameter exists, so that isn't an error here: it's how every start but the first goes. `ax_parameter_set()` stores the new value; `TRUE` means at once.
+
+`ax_parameter_remove(app->params, "Starts", &error)` takes a parameter away again, for example one that an older version of your app made and the new one doesn't use.
+
+**A file.** Each app has its own folder on the camera, `localdata`, where it may write. Use it for anything longer than a short value:
+
+```c
+#define NOTE_FILE "/usr/local/packages/" APP_NAME "/localdata/note.txt"
+
+static void read_and_write_note(void) {
+    GError* error = NULL;
+    gchar* text   = NULL;
+    if (g_file_get_contents(NOTE_FILE, &text, NULL, &error)) {
+        syslog(LOG_INFO, "The note says: %s", text);
+        g_free(text);
+    } else {
+        syslog(LOG_INFO, "%s", error->message);
+        g_clear_error(&error);
+    }
+    if (!g_file_set_contents(NOTE_FILE, "Written at an earlier start", -1, &error)) {
+        syslog(LOG_WARNING, "%s", error->message);
+        g_clear_error(&error);
+    }
+}
+```
+
+With both added, this is the log of the first start, and of a start later on:
+
+```text
+tut_params[870525]: Start number 1
+tut_params[870525]: Failed to open file “/usr/local/packages/tut_params/localdata/note.txt”: No such file or directory
+tut_params[870525]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
+```
+
+```text
+tut_params[871506]: The parameter is already added: Starts
+tut_params[871506]: Start number 2
+tut_params[871506]: The note says: Written at an earlier start
+tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message='Hello from parameters'
+```
+
+Both last as long as the values in the table above: they are kept when the app restarts or a new version is installed, and deleted when the app is uninstalled. Don't write either of them every second: they are stored in the device's flash memory, which wears out.
 
 ## Try it yourself
 
