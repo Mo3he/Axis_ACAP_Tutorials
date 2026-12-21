@@ -50,9 +50,9 @@
     },
     {
       "title": "Industrial",
-      "summary": "Connect the camera to PLCs and factory systems with Modbus TCP and OPC UA: share readings, read a PLC, read a stack light and a gauge, send alarms to SCADA, and put PLC values on the video.",
+      "summary": "Connect the camera to PLCs and factory systems with Modbus TCP, OPC UA and EtherNet/IP: share readings, read a PLC, read a stack light and a gauge, send alarms to SCADA, put PLC values on the video, and read a ControlLogix PLC's tags by name.",
       "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/",
-      "lessons": "8 lessons",
+      "lessons": "10 lessons",
       "hue": 140
     },
     {
