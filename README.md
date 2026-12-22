@@ -39,10 +39,10 @@ After the foundations, pick a **track**, each in its own repository:
 | [IoT and integrations](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT) | MQTT, Home Assistant, commands, REST API and dashboard |
 | [Inputs and outputs](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO) | Read the camera's digital inputs, switch its outputs and relays, and link the two |
 | [Industrial](https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial) | Modbus TCP, OPC UA and EtherNet/IP: serve readings to a PLC, read a PLC, a stack light and a gauge read by the camera, alarms for SCADA, and PLC values on the video |
+| [Storage and recordings](https://github.com/Mo3he/Axis_ACAP_Tutorial_Storage) | Files on the SD card or a network share, and finding and exporting the camera's recordings |
+| [Web apps](https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps) | A web API with FastCGI, a web server in your app, and a settings page |
 | Scene metadata (coming soon) | Objects and tracks from the camera's analytics, through the Device Data Hub |
 | GPU image processing (coming soon) | OpenCL filters on the camera's GPU |
-| Storage and recordings (coming soon) | Files on the SD card or NAS, and reading the camera's recordings |
-| Web apps (coming soon) | Web APIs with FastCGI or CivetWeb behind the camera's login, and an Angular settings page |
 | Cloud (coming soon) | Events, readings and pictures to AWS, Azure and Google Cloud |
 | Audio (coming soon) | Capture and play sound with PipeWire |
 | PTZ (coming soon) | Pan, tilt and zoom from your app, and following objects |

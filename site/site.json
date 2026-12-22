@@ -56,6 +56,20 @@
       "hue": 140
     },
     {
+      "title": "Storage and recordings",
+      "summary": "Keep files on the SD card or a network share, and find and export the camera's own recordings from your app.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_Storage/",
+      "lessons": "3 lessons",
+      "hue": 290
+    },
+    {
+      "title": "Web apps",
+      "summary": "Give your app a web API with FastCGI or its own web server behind the camera's login, live values in the browser, and a settings page.",
+      "href": "https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/",
+      "lessons": "3 lessons",
+      "hue": 90
+    },
+    {
       "title": "Scene metadata",
       "summary": "Use what the camera's own analytics see: objects, their class and position, from the Device Data Hub, without running a model yourself.",
       "status": "soon"
@@ -63,16 +77,6 @@
     {
       "title": "GPU image processing",
       "summary": "Filter and transform video frames on the camera's GPU with OpenCL, after the OpenCV track.",
-      "status": "soon"
-    },
-    {
-      "title": "Storage and recordings",
-      "summary": "Keep files on the SD card or a network share, and find and read the camera's own recordings from your app.",
-      "status": "soon"
-    },
-    {
-      "title": "Web apps",
-      "summary": "Give your app a web API with FastCGI or a CivetWeb server behind the camera's login, and package a modern front end, such as Angular, as its settings page.",
       "status": "soon"
     },
     {
