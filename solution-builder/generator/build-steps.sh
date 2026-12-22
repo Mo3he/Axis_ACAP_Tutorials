@@ -7,6 +7,19 @@
 # Results: build-steps/<recipe>/; packages in build-steps/<recipe>/eap/.
 set -eu
 cd "$(dirname "$0")/.."
+
+# GitHub limits downloads (429), and a run fetches the same sources many times.
+build() {
+	for wait in ${RETRY_WAITS:-60 180 300} no; do
+		(cd "$1" && ARCH=$2 ./build.sh >"build-$2.log" 2>&1) && return 0
+		if [ "$wait" = no ] || ! grep -q 'returned error: 429' "$1/build-$2.log"; then
+			return 1
+		fi
+		echo "wait $(basename "$1") $2: too many downloads, again in $wait s"
+		sleep "$wait"
+	done
+}
+
 recipes=${*:-$(ls recipes/*.json)}
 for r in $recipes; do
 	name=$(basename "$r" .json)
@@ -19,7 +32,7 @@ for r in $recipes; do
 		archs=${ARCHS:-aarch64}
 		[ "$dir" = "$last" ] && [ -z "${ARCHS:-}" ] && archs="aarch64 armv7hf"
 		for arch in $archs; do
-			if (cd "$dir" && ARCH=$arch ./build.sh >"build-$arch.log" 2>&1); then
+			if build "$dir" "$arch"; then
 				cp "$dir"/build/*.eap "$out/eap/$(basename "$dir")_$arch.eap"
 				echo "ok   $(basename "$dir") $arch"
 			else
