@@ -72,6 +72,7 @@ private:
     };
 
     static std::vector<TagSpec> parse_tags(const std::string& text);
+    static std::string wrong_type(const OpenTag& tag);
     static Value value_of(const OpenTag& tag);
     void poll(std::stop_token stop);
     int open(OpenTag& tag, const Config& config);

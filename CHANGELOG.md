@@ -9,6 +9,10 @@
 - Solution builder: the Modbus client reads up to three more values, 16 or 32 bits, whole or floating point.
 - Solution builder: **Threshold** finds another reading at once when `Threshold_Signal` changes, also one that only reports changes.
 - Solution builder: when the address of a PLC or server changes, the "unreachable" state is reported again with the new address.
+- Solution builder, the parts that read a PLC or OPC UA server: after a change of settings, the video shows `--` until there is a new number, and a value always has its own name, also when the tags or nodes change places. The Modbus client's main value becomes `--` too when the PLC is away.
+- Solution builder, PLC tags: a tag that has another type in the PLC than in `Enip_Tags` is reported, not shown as a wrong number. One tag the PLC refuses no longer makes the whole PLC "unreachable".
+- Solution builder, OPC UA client: a server that disappears without a goodbye is noticed within about 15 seconds, also with a high `Opc_PublishMs`.
+- Solution builder, **Watch camera events**: changing an event no longer blocks the app for a moment.
 - Solution builder: large whole numbers are shown in full, such as 1234567, not as 1.23457e+06.
 - Lesson 2: how an app keeps something of its own, in a parameter it adds itself (`ax_parameter_add`, `ax_parameter_remove`) or in a file in `localdata`.
 - Solution builder: open62541 updated from 1.5.10 to 1.5.11, as in the Industrial track.

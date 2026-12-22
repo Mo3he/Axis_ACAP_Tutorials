@@ -57,7 +57,7 @@ def test_reconnects(plc_server, device):
     wait_log(device, APP, mark, r"\]: Plc: (lost the PLC|can't reach the PLC)", timeout=20)
     wait_log(device, APP, mark, r"\]: Plc: PLC unreachable \(", timeout=20)
     time.sleep(12)  # two retries: the problem must be logged once, not every 5 s
-    assert len(log_matches(device, APP, mark, r"\]: Plc: can't reach the PLC")) <= 1
+    assert count_logged(device, mark, r"\]: Plc: can't reach the PLC", ["Plc: can't reach the PLC"]) <= 1
     again = ModbusServer(port=port)
     try:
         again.set(3, 0, [42])

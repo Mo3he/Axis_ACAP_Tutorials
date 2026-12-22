@@ -16,21 +16,10 @@ static std::vector<std::string> split(const std::string& text, char separator) {
 }
 
 EventWatch::EventWatch(App& app, std::string instance)
-    : app_(app), instance_(std::move(instance)), events_(ax_event_handler_new()) {
-    if (!events_) {
-        throw std::runtime_error("Could not connect to the event system");
-    }
+    : app_(app), instance_(std::move(instance)) {
     for (size_t i = 0; i < SLOTS; i++) {
         slots_[i].owner = this;
         slots_[i].index = i;
-    }
-}
-
-EventWatch::~EventWatch() {
-    for (Slot& slot : slots_) {
-        if (slot.subscription) {
-            ax_event_handler_unsubscribe(events_.get(), slot.subscription, nullptr);
-        }
     }
 }
 
@@ -113,14 +102,10 @@ void EventWatch::choose(Slot& slot, const std::string& text) {
     }
 }
 
+// Each slot has its own event handler. Freeing it ends the subscription
+// without ax_event_handler_unsubscribe(), which blocks the main loop.
 void EventWatch::clear(Slot& slot) {
-    if (slot.subscription) {
-        GError* error = nullptr;
-        if (!ax_event_handler_unsubscribe(events_.get(), slot.subscription, &error)) {
-            syslog(LOG_WARNING, "Watch: could not unsubscribe: %s", error ? error->message : "?");
-            g_clear_error(&error);
-        }
-    }
+    slot.events.reset();
     if (slot.used && slot.active) {
         report(slot, false, false);
     }
@@ -131,6 +116,10 @@ void EventWatch::clear(Slot& slot) {
 }
 
 void EventWatch::subscribe(Slot& slot) {
+    slot.events.reset(ax_event_handler_new());
+    if (!slot.events) {
+        throw std::runtime_error("Could not connect to the event system");
+    }
     AXEventKeyValueSet* set = ax_event_key_value_set_new();
     for (size_t i = 0; i < slot.topic.size(); i++) {
         std::string key = "topic" + std::to_string(i);
@@ -159,11 +148,12 @@ void EventWatch::subscribe(Slot& slot) {
         }
     }
     GError* error = nullptr;
-    if (!ax_event_handler_subscribe(events_.get(), set, &slot.subscription, on_event, &slot, &error)) {
+    guint subscription = 0;
+    if (!ax_event_handler_subscribe(slot.events.get(), set, &subscription, on_event, &slot, &error)) {
         syslog(LOG_WARNING, "Watch: could not subscribe to %s: %s", label_of(slot).c_str(),
                error ? error->message : "?");
         g_clear_error(&error);
-        slot.subscription = 0;
+        slot.events.reset();
     }
     ax_event_key_value_set_free(set);
 }

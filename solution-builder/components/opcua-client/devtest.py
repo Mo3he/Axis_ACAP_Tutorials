@@ -47,6 +47,20 @@ def test_opc_server_goes_away_and_comes_back(opc_server, device):
     wait_log(device, APP, mark, r"\]: Opc: Level is 50$", timeout=15)
 
 
+@pytest.mark.claim("OPC-OFFLINE")
+def test_opc_silent_server_is_noticed(opc_server, params, device):
+    """A server that stops answering without closing the connection, as in a
+    power cut, also when values may come only once a minute."""
+    server, _ = opc_server
+    mark = device.log_mark(APP)
+    params.set(Opc_PublishMs="60000")
+    wait_log(device, APP, mark, r"\]: Opc: Level is 50$", timeout=75)
+    mark = device.log_mark(APP)
+    server.freeze(40)
+    wait_log(device, APP, mark, r"\]: Opc: lost the server: it stopped sending", timeout=30)
+    wait_log(device, APP, mark, r"\]: Opc: server reachable \(", timeout=60)
+
+
 @pytest.mark.claim("OPC-SETTINGS")
 def test_opc_settings_without_restart(opc_server, params, device):
     _, mark = opc_server

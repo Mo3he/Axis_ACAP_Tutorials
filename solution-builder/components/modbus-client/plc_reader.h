@@ -79,7 +79,7 @@ private:
     static std::vector<Extra> parse_more(const std::string& text);
     Answer read_registers(GSocketConnection* connection, int unit, int reg, int count);
     bool read_more(GSocketConnection* connection, const Config& config);
-    void no_more_values(const Config& config);
+    void no_values(const Config& config);
     void report(bool offline, const std::string& address);
     void problem(const std::string& text);
 
@@ -97,7 +97,7 @@ private:
     std::optional<bool> offline_;  // the state last reported
     std::string address_;          // and the address it was about
     std::string last_problem_;     // so one problem is logged once, not at every try
-    bool value_logged_    = false;
+    bool value_logged_    = false;  // the register has a value, and the first one is in the log
     uint16_t transaction_ = 0;
     // For each value of Plc_More: whether it has a value now, and its last problem.
     struct Shown {

@@ -30,7 +30,7 @@ It's the app from the Industrial track, lesson 2, turned into a component. Lesso
 - **A refusal.** The PLC answered with an exception, such as "illegal data address" for a register it doesn't have. The connection is fine, so the camera keeps asking every `Plc_PollSeconds`, and reports the PLC as unreachable. The log says why.
 - **A lost connection.** The PLC closed the connection, or didn't answer in 5 seconds. Many PLCs close a connection that was idle for a while, so on a connection that had worked before, the camera first connects again and asks once more at once. Only if that fails too is the PLC unreachable; then the camera connects again after 5 seconds, and again every 5 seconds until it works.
 
-`read_more()` asks for the values in `Plc_More` on the same connection, one request each, and puts the two registers of a 32-bit value together. If the PLC refuses one of them, that value becomes `--` and the others go on. When the PLC is away, `no_more_values()` does that for all of them: otherwise the last numbers would stay on the video as if they were still true.
+`read_more()` asks for the values in `Plc_More` on the same connection, one request each, and puts the two registers of a 32-bit value together. If the PLC refuses one of them, that value becomes `--` and the others go on. When the PLC is away, or the settings change, `no_values()` does that for all of them, the main value too: otherwise the last numbers would stay on the video as if they were still true.
 
 `problem()` logs a problem once, not at every try, so a PLC that is switched off for an hour is one log line, not 720. `report()` posts the state only when it changes, or when it is about another address.
 

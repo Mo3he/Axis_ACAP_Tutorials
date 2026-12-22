@@ -27,7 +27,9 @@ The compiler warns about one variable in open62541's own client code, so the `Ma
 
 `run()` is the thread. It makes a `Node` for each entry, and calls `session()` again and again, with 5 seconds in between while the server is away. `session()` is one connection, from start to end: it connects, makes a subscription, calls `watch()` for each node, and then listens with open62541's `UA_Client_run_iterate`. It returns what went wrong, or nothing when the app stops or the settings changed.
 
-When a value changes, open62541 calls `on_data()`, which passes it to `received()`. In OPC UA each value comes with a **status**. Only a value with the status Good counts: a sensor that failed may still have a number, such as 0, and that number must not be shown. For anything else `no_value()` reports `--` and logs the status once. It does the same for all nodes when the connection is lost.
+When a value changes, open62541 calls `on_data()`, which passes it to `received()`. In OPC UA each value comes with a **status**. Only a value with the status Good counts: a sensor that failed may still have a number, such as 0, and that number must not be shown. For anything else `no_value()` reports `--` and logs the status once. It does the same for all nodes when the connection is lost or the settings change.
+
+A server that loses its power says no goodbye, and a server with nothing new to say is quiet too. So every 10 seconds the client asks it for its state (`connectivityCheckInterval`). Without an answer within 5 seconds, the connection counts as lost.
 
 A node the server refuses, such as one that doesn't exist, is about that node only. The others go on, and the refused one is tried again every 30 seconds.
 

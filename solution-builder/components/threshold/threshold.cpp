@@ -90,6 +90,16 @@ void Threshold::on_message(const Message& message) {
         known = readings_.insert(known, Reading{key, reading->label, *number});
     }
     *known = Reading{key, reading->label, *number};
+    if (key == key_ && !signal_.empty() && key != signal_ && reading->label != signal_) {
+        // A setting gave this reading another name, such as a PLC's tags in
+        // another order: look for the one in Threshold_Signal again.
+        key_.clear();
+        value_.reset();
+        changing_.reset();
+        for (const Reading& other : readings_) {
+            choose(other);
+        }
+    }
     choose(*known);
     if (key == key_) {
         value_ = *number;

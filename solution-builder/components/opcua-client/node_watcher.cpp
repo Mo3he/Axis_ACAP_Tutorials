@@ -11,6 +11,7 @@ static constexpr int TIMEOUT_MS   = 5000;  // for connecting, and for an answer
 static constexpr auto RETRY       = std::chrono::seconds(5);   // while the server is away
 static constexpr auto NODE_RETRY  = std::chrono::seconds(30);  // for a node the server refused
 static constexpr size_t MAX_NODES = 4;
+static constexpr int CHECK_MS     = 10000;  // how often to ask the server if it's still there
 
 static std::string trimmed(std::string text) {
     text.erase(0, text.find_first_not_of(" \t"));
@@ -205,6 +206,10 @@ void NodeWatcher::on_data(UA_Client*, UA_UInt32, void*, UA_UInt32, void* node, U
 }
 
 void NodeWatcher::on_inactive(UA_Client* client, UA_UInt32, void*) noexcept {
+    on_no_answer(client);
+}
+
+void NodeWatcher::on_no_answer(UA_Client* client) noexcept {
     static_cast<NodeWatcher*>(UA_Client_getContext(client))->quiet_ = true;
 }
 
@@ -230,7 +235,12 @@ std::string NodeWatcher::session(const std::stop_token& stop, const Config& conf
     options.logging                        = &logger;
     options.timeout                        = TIMEOUT_MS;
     options.clientContext                  = this;
+    // Two ways to notice a server that is gone without a goodbye, such as a
+    // power cut. A subscription is quiet for up to ten times Opc_PublishMs
+    // when nothing changes, so the first alone could take ten minutes.
     options.subscriptionInactivityCallback = on_inactive;
+    options.inactivityCallback             = on_no_answer;
+    options.connectivityCheckInterval      = CHECK_MS;
     if (UA_ClientConfig_setDefault(&options) != UA_STATUSCODE_GOOD) {
         return "can't set up the OPC UA client";
     }
@@ -327,6 +337,11 @@ void NodeWatcher::run(std::stop_token stop) try {
             // Sleeps, but wakes early when the app stops or the settings change.
             std::unique_lock lock(mutex_);
             wake_.wait_for(lock, stop, RETRY, [&] { return changes_ != changes; });
+        }
+        for (auto& node : nodes) {
+            if (!stop.stop_requested()) {
+                no_value(*node, "");  // the old settings' numbers don't stay on the video
+            }
         }
     }
 } catch (const std::exception& e) {
