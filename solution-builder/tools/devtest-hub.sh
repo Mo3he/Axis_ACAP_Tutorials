@@ -24,6 +24,12 @@ WORKSPACE=${WORKSPACE:-../..}
 HUB=$WORKSPACE/tools/hub.sh
 APP=$(jq -r .appName "recipes/$RECIPE.json")
 STEPS=build-steps/$RECIPE
+# Step 1 is the empty app; each part adds one step.
+ALL=$(($(jq '.components | length' "recipes/$RECIPE.json") + 1))
+[ "$STEP" -ge "$ALL" ] || [ -n "$LEAVE_OUT" ] || {
+	echo "step $STEP of $ALL doesn't have all parts: use step $ALL, or name the tests to leave out" >&2
+	exit 2
+}
 PACKAGE=$STEPS/eap/$APP-step-${STEP}_$ARCH.eap
 SUITE=$WORKSPACE/tools/devtest/suites/$APP/test_$APP.py
 [ -f "$PACKAGE" ] && [ -f "$SUITE" ] || {
