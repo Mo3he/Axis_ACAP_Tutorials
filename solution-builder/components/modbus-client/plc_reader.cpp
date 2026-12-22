@@ -239,7 +239,11 @@ bool PlcReader::read_more(GSocketConnection* connection, const Config& config) {
 
 // The PLC is away: "--" takes the place of the last numbers, which would
 // otherwise stay on the video as if they were still true.
-void PlcReader::no_more_values(const Config& config) {
+void PlcReader::no_values(const Config& config) {
+    if (value_logged_) {
+        app_.post(Observation{instance_, "value", "PLC value", std::string("--"), ""});
+        value_logged_ = false;
+    }
     for (size_t i = 0; i < more_.size() && i < config.more.size(); i++) {
         if (more_[i].value) {
             app_.post(Observation{instance_, "value" + std::to_string(i + 2), config.more[i].name, std::string("--"), ""});
@@ -296,9 +300,11 @@ void PlcReader::poll(std::stop_token stop) try {
         }
         if (!used || !(*used == config)) {
             connection.reset();  // the settings changed: connect again
+            if (used) {
+                no_values(*used);  // the old settings' numbers don't stay on the video
+            }
             used = config;
             last_problem_.clear();
-            value_logged_ = false;
             more_.clear();
         }
         std::string address = config.address + ":" + std::to_string(config.port);
@@ -318,8 +324,7 @@ void PlcReader::poll(std::stop_token stop) try {
                                                              static_cast<guint16>(config.port), cancel_.get(), &error));
             if (!connection) {
                 if (!stop.stop_requested()) {
-                    value_logged_ = false;
-                    no_more_values(config);
+                    no_values(config);
                     problem("can't reach the PLC at " + address + ": " + (error ? error->message : "?") +
                             "; trying again every " + std::to_string(RETRY_S) + " s");
                     report(true, address);
@@ -349,15 +354,14 @@ void PlcReader::poll(std::stop_token stop) try {
                 } else {
                     connection.reset();  // connect again at the next turn
                     problem("the PLC closed the connection at a value of Plc_More");
-                    no_more_values(config);
+                    no_values(config);
                 }
                 pause(std::chrono::seconds(config.poll_seconds), changes);
                 break;
             }
             case Answer::Kind::refused:
                 problem(answer.text);
-                value_logged_ = false;
-                no_more_values(config);
+                no_values(config);
                 report(true, address);
                 pause(std::chrono::seconds(config.poll_seconds), changes);
                 break;
@@ -367,8 +371,7 @@ void PlcReader::poll(std::stop_token stop) try {
                     break;  // ask again at once, on a new connection; offline only if that fails too
                 }
                 problem("lost the PLC: " + answer.text);
-                value_logged_ = false;
-                no_more_values(config);
+                no_values(config);
                 report(true, address);
                 pause(std::chrono::seconds(RETRY_S), changes);
                 break;

@@ -25,14 +25,14 @@ It's the app from the Industrial track, lesson 10, turned into a component. The 
 
 `on_settings()` runs on the main loop. `parse_tags()` turns the text in `Enip_Tags` into a list, and logs each entry it can't use. The list goes into a `Config` under a mutex, and the thread wakes up.
 
-`poll()` is the thread. Each tag has an `OpenTag`, which holds libplctag's number for it and closes it when it goes. `open()` opens a tag; the first one also connects to the PLC. Then `poll()` reads each open tag, and `value_of()` takes the value out as the tag's type. A REAL has about 7 digits, so 24.8 comes as 24.7999992; it's rounded to those 7.
+`poll()` is the thread. Each tag has an `OpenTag`, which holds libplctag's number for it and closes it when it goes. `open()` opens a tag; the first one also connects to the PLC. Then `poll()` reads each open tag. The PLC sends the value's type along, and `wrong_type()` compares it with the type in `Enip_Tags`: the bytes of an INT, read as a DINT, would make a number that looks real and is wrong. `value_of()` takes the value out as the tag's type. A REAL has about 7 digits, so 24.8 comes as 24.7999992; it's rounded to those 7.
 
-Two kinds of problems look alike in libplctag, a status below 0, but need different answers. `is_tag_problem()` tells them apart:
+Two kinds of problems look alike in libplctag, a status below 0, but need different answers. `is_connection_problem()` tells them apart:
 
-- **One tag**, such as a name the PLC doesn't have. It's logged once, the other tags go on, and the tag is tried again every 5 seconds.
+- **One tag**, such as a name the PLC doesn't have, an array index past the end, or another type than `Enip_Tags` says. It's logged once, the other tags go on, and the tag is tried again every 5 seconds.
 - **The PLC or the network.** All tags are closed, the state **PLC unreachable** goes on, and the camera tries again every 5 seconds.
 
-Either way `no_value()` reports `--` for a tag that had a value. Otherwise the last number would stay on the video as if it were still true.
+Either way, and also when the settings change, `no_value()` reports `--` for a tag that had a value. Otherwise the last number would stay on the video as if it were still true.
 
 The class is also a `Worker`: when the app stops, `App::shutdown()` calls `stop_and_join()` first, before the sinks send their last messages. A request that waits for its answer ends within 2 seconds.
 

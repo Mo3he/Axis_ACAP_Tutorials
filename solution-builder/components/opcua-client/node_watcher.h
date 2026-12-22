@@ -70,6 +70,7 @@ private:
     static void on_data(UA_Client* client, UA_UInt32 subscription, void* context, UA_UInt32 item, void* node,
                         UA_DataValue* data) noexcept;
     static void on_inactive(UA_Client* client, UA_UInt32 subscription, void* context) noexcept;
+    static void on_no_answer(UA_Client* client) noexcept;
 
     void run(std::stop_token stop);
     std::string session(const std::stop_token& stop, const Config& config, unsigned changes, Nodes& nodes);

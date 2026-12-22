@@ -76,7 +76,8 @@ void OverlayText::set_row(const std::string& key, const std::string& label,
                           const std::string& value) {
     for (Row& row : rows_) {
         if (row.key == key) {
-            dirty_ |= row.value != value;
+            dirty_ |= row.value != value || row.label != label;
+            row.label = label;  // a setting can give the reading another name
             row.value = value;
             return;
         }

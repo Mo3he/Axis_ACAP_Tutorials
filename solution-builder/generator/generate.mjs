@@ -245,7 +245,7 @@ function mainCpp(sel, all) {
     L.push("");
     L.push("    // Sources: results made on the main loop.");
     for (const c of sources) {
-      L.push(`    ${c.json.class} ${varName(c)}(app, "${c.json.instance}");`);
+      L.push(`    ${c.json.class} ${varName(c)}${c.json.ctor ? ctorArgs(c, all) : `(app, "${c.json.instance}")`};`);
       L.push(`    auto ${varName(c)}_registration = app.add_source(${varName(c)});`);
     }
   }

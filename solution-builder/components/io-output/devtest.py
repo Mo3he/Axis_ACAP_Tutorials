@@ -58,6 +58,9 @@ def test_output_follows_setting(started, params, device):
     params.set(Output_Follows="devtest/nothing")
     try:
         wait_log(device, APP, mark, r"\]: Output: there is no state 'devtest/nothing'", timeout=15)
+        if 2 in device.output_ports():
+            time.sleep(2)
+            assert not device.port_active(2), "output 2 is on without a state to follow"
         params.set(Output_Follows=first)
         wait_log(device, APP, mark, rf"\]: Output: port \d+ follows .+ \({re.escape(first)}\)", timeout=15)
     finally:

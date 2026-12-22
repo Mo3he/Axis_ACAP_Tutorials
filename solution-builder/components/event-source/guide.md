@@ -18,7 +18,7 @@ Slot N reports the state `eventN`, with the event's name and how often it happen
 
 `EventWatch` is a **source**: it makes results on the main loop, with no thread of its own. `axevent` calls it on the main loop when an event arrives, as in the input component.
 
-`on_settings()` looks at the four slots. A slot whose text changed goes to `choose()`, which unsubscribes the old event with `clear()`, reads the new text with `parse()` and subscribes with `subscribe()`. Nothing restarts, so you can change a slot while the app runs. A slot that doesn't parse is logged and skipped (`Watch: skipping 'no topic here': not name|topic|source|state`), and an empty one stops watching. A slot that was on when it changed is turned off first, so nobody downstream is left with a state that is stuck on.
+`on_settings()` looks at the four slots. A slot whose text changed goes to `choose()`, which stops listening to the old event with `clear()`, reads the new text with `parse()` and subscribes with `subscribe()`. Each slot has its own event handler, and `clear()` frees it, which ends the subscription. The function made for that, `ax_event_handler_unsubscribe()`, blocks the main loop. Nothing restarts, so you can change a slot while the app runs. A slot that doesn't parse is logged and skipped (`Watch: skipping 'no topic here': not name|topic|source|state`), and an empty one stops watching. A slot that was on when it changed is turned off first, so nobody downstream is left with a state that is stuck on.
 
 `arrived()` does the rest, for the two kinds of event, as the lesson does:
 

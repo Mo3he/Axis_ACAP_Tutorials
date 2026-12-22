@@ -30,7 +30,6 @@
 class EventWatch final : public Source {
 public:
     EventWatch(App& app, std::string instance);
-    ~EventWatch() override;
     EventWatch(const EventWatch&)            = delete;
     EventWatch& operator=(const EventWatch&) = delete;
 
@@ -54,7 +53,7 @@ private:
         bool active             = false;  // the state last reported
         bool reported           = false;  // the first report has been made
         unsigned reported_count = 0;      // the count in the last report
-        guint subscription      = 0;
+        Handle<AXEventHandler, ax_event_handler_free> events;  // of its own, so clear() can end the subscription
     };
 
     void choose(Slot& slot, const std::string& text);
@@ -69,6 +68,5 @@ private:
 
     App& app_;
     std::string instance_;
-    Handle<AXEventHandler, ax_event_handler_free> events_;
     std::array<Slot, SLOTS> slots_;
 };

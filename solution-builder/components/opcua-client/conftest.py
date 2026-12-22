@@ -71,6 +71,11 @@ class UaTestServer:
         import asyncio
         asyncio.run_coroutine_threadsafe(self._write(name, value, status), self._loop).result(10)
 
+    def freeze(self, seconds):
+        """Answers nothing for a while, with the connections still open."""
+        import time
+        self._loop.call_soon_threadsafe(time.sleep, seconds)
+
     def stop(self):
         if self.running:
             self.running = False

@@ -15,10 +15,40 @@ static std::string trimmed(std::string text) {
     return text;
 }
 
-// Is this problem about one tag (a wrong name), not about the PLC or the
-// network? libplctag answers both with a negative status.
-static bool is_tag_problem(int status) {
-    return status == PLCTAG_ERR_NOT_FOUND || status == PLCTAG_ERR_BAD_PARAM || status == PLCTAG_ERR_BAD_DATA;
+// Is the PLC or the network the problem? libplctag answers every problem with
+// a negative status. The others are about one tag, such as a name the PLC
+// doesn't have or an array index past the end: the PLC did answer.
+static bool is_connection_problem(int status) {
+    switch (status) {
+        case PLCTAG_ERR_TIMEOUT:
+        case PLCTAG_ERR_BAD_CONNECTION:
+        case PLCTAG_ERR_BAD_GATEWAY:
+        case PLCTAG_ERR_BAD_DEVICE:
+        case PLCTAG_ERR_BAD_REPLY:
+        case PLCTAG_ERR_BAD_STATUS:
+        case PLCTAG_ERR_NO_RESOURCES:
+        case PLCTAG_ERR_REMOTE_ERR:
+        case PLCTAG_ERR_ABORT:
+        case PLCTAG_ERR_OPEN:
+        case PLCTAG_ERR_CLOSE:
+        case PLCTAG_ERR_READ:
+        case PLCTAG_ERR_WRITE: return true;
+        default: return false;
+    }
+}
+
+// The PLC sends each value's data type along, as a number.
+static std::string type_name(int code) {
+    switch (code) {
+        case 0xC1: return "BOOL";
+        case 0xC2: return "SINT";
+        case 0xC3: return "INT";
+        case 0xC4: return "DINT";
+        case 0xC5: return "LINT";
+        case 0xCA: return "REAL";
+        case 0xCB: return "LREAL";
+        default: return "another type";
+    }
 }
 
 EnipReader::EnipReader(App& app, std::string instance) : app_(app), instance_(std::move(instance)) {
@@ -132,6 +162,32 @@ int EnipReader::open(OpenTag& tag, const Config& config) {
     return PLCTAG_STATUS_OK;
 }
 
+// Is the tag in the PLC the type that Enip_Tags says? Read as another type,
+// the bytes would make a number that looks real and is wrong. Returns what is
+// wrong, or nothing.
+std::string EnipReader::wrong_type(const OpenTag& tag) {
+    int expected = 0xC4, size = 4;
+    switch (tag.spec.type) {
+        case Type::dint: break;
+        case Type::int16: expected = 0xC3, size = 2; break;
+        case Type::real: expected = 0xCA; break;
+        case Type::boolean: expected = 0xC1, size = 1; break;
+    }
+    // One bit of a number, such as Status.3, has the number's type.
+    size_t dot     = tag.spec.name.rfind('.');
+    const bool bit = tag.spec.type == Type::boolean && dot != std::string::npos && dot + 1 < tag.spec.name.size() &&
+                     tag.spec.name.find_first_not_of("0123456789", dot + 1) == std::string::npos;
+    uint8_t type[64] = {};
+    int length       = plc_tag_get_byte_array_attribute(tag.handle, "raw_tag_type_bytes", type, sizeof(type));
+    if (!bit && length >= 1 && type[0] != expected) {
+        return "it is " + type_name(type[0]) + " in the PLC, not " + type_name(expected);
+    }
+    if (plc_tag_get_size(tag.handle) < size) {
+        return "the PLC sent too little for " + type_name(expected);
+    }
+    return "";
+}
+
 // The value libplctag read last, as the tag's type.
 Value EnipReader::value_of(const OpenTag& tag) {
     switch (tag.spec.type) {
@@ -185,22 +241,27 @@ void EnipReader::poll(std::stop_token stop) try {
 
     while (!stop.stop_requested()) {
         Config config;
+        bool changed = false;
         {
             std::unique_lock lock(mutex_);
             wake_.wait(lock, stop, [&] { return changes_ > 0; });
             if (stop.stop_requested()) {
                 break;
             }
-            config = config_;
-            if (used != changes_) {
-                used = changes_;
-                tags.clear();
-                for (const TagSpec& spec : config.tags) {
-                    tags.emplace_back(spec);
-                }
-                last_problem_.clear();
-                next_open = {};
+            config  = config_;
+            changed = used != changes_;
+            used    = changes_;
+        }
+        if (changed) {
+            for (size_t i = 0; i < tags.size(); i++) {
+                no_value(tags[i], i);  // the old settings' numbers don't stay on the video
             }
+            tags.clear();
+            for (const TagSpec& spec : config.tags) {
+                tags.emplace_back(spec);
+            }
+            last_problem_.clear();
+            next_open = {};
         }
         // Sleeps, but wakes early when the app stops or the settings change.
         auto pause = [&](int seconds) {
@@ -232,7 +293,8 @@ void EnipReader::poll(std::stop_token stop) try {
             if (status == PLCTAG_STATUS_OK) {
                 status = plc_tag_read(tag.handle, TIMEOUT_MS);
             }
-            if (status == PLCTAG_STATUS_OK) {
+            std::string wrong = status == PLCTAG_STATUS_OK ? wrong_type(tag) : "";
+            if (status == PLCTAG_STATUS_OK && wrong.empty()) {
                 Value value = value_of(tag);
                 if (!tag.logged) {
                     syslog(LOG_INFO, "Enip: read %s %s", tag.spec.name.c_str(), to_text(value).c_str());
@@ -241,10 +303,14 @@ void EnipReader::poll(std::stop_token stop) try {
                 tag.problem.clear();
                 report(false, address);
                 app_.post(Observation{instance_, "tag" + std::to_string(i + 1), tag.spec.name, value, ""});
-            } else if (is_tag_problem(status)) {
+            } else if (!is_connection_problem(status)) {
                 tag.close();
                 no_value(tag, i);
-                std::string text = "can't read tag " + tag.spec.name + ": " + plc_tag_decode_error(status);
+                std::string text = "can't read tag " + tag.spec.name + ": " +
+                                   (wrong.empty() ? plc_tag_decode_error(status) : wrong);
+                if (status == PLCTAG_ERR_BAD_PARAM) {
+                    text += " (if every tag has this: is Enip_Path right?)";
+                }
                 if (text != tag.problem) {
                     tag.problem = text;
                     syslog(LOG_WARNING, "Enip: %s", text.c_str());
