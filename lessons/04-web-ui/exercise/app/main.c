@@ -16,6 +16,9 @@
 //   GET  api/status   {"uptime": 12, "clicks": 3, "message": "..."}
 //   POST api/click    adds one click
 //   POST api/message  body is the new message, saved as a parameter
+//
+// A POST must carry the header X-Tut-Action, which the page sends. Without it
+// the answer is 403, so that other websites can't use the user's login.
 
 #include <axsdk/axparameter.h>
 #include <gio/gio.h>
@@ -116,6 +119,7 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
     gchar buffer[MAX_REQUEST];
     gsize total = 0, header_length = 0;
     glong content_length = 0;
+    gboolean has_action_header = FALSE;
 
     while (total < sizeof(buffer) - 1) {
         gssize got = g_input_stream_read(in, buffer + total, sizeof(buffer) - 1 - total, NULL, NULL);
@@ -132,6 +136,8 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
         gchar* headers = g_ascii_strdown(buffer, header_length);
         gchar* field   = strstr(headers, "content-length:");
         content_length = field ? strtol(field + strlen("content-length:"), NULL, 10) : 0;
+        // Header names may be in any case, so look in the lowercase copy.
+        has_action_header = strstr(headers, "\r\nx-tut-action:") != NULL;
         g_free(headers);
         if (total - header_length >= (gsize)content_length) {
             break;
@@ -148,7 +154,10 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
         const char* path   = parts[1] ? parts[1] : "";
         gchar* body        = g_strndup(buffer + header_length, total - header_length);
 
-        if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/status")) {
+        if (g_str_equal(method, "POST") && !has_action_header) {
+            // Not from our page: maybe a form on another website, sent with the user's login.
+            respond(out, "403 Forbidden", "text/plain", "missing X-Tut-Action header\n");
+        } else if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/status")) {
             send_status(app, out);
         // TODO 3: Answer POST .../click: add one to app->clicks and send the status, like GET
         //    .../status above.

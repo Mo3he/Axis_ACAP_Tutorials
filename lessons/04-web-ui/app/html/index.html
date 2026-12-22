@@ -116,7 +116,9 @@
 
       async function call(path, options) {
         try {
-          const response = await fetch("api/" + path, options);
+          // The app refuses a POST without this header. A form on another website can't send it.
+          const headers = { "X-Tut-Action": "1" };
+          const response = await fetch("api/" + path, { ...options, headers });
           if (!response.ok) throw new Error(response.status + " " + response.statusText);
           return await response.json();
         } catch (error) {

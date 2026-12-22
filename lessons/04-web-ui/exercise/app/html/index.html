@@ -116,8 +116,9 @@
 
       async function call(path, options) {
         try {
-          // TODO 4: Fetch "api/" + path with options, throw an Error if the answer isn't ok (say
-          //    its status), and return the answer's JSON.
+          // TODO 4: Fetch "api/" + path with options and the header X-Tut-Action (any value),
+          //    throw an Error if the answer isn't ok (say its status), and return the answer's
+          //    JSON.
         } catch (error) {
           $("error").textContent = "The app did not answer: " + error.message + ". Is it running?";
           return null;

@@ -14,6 +14,7 @@
 - Solution builder, OPC UA client: a server that disappears without a goodbye is noticed within about 15 seconds, also with a high `Opc_PublishMs`.
 - Solution builder, **Watch camera events**: changing an event no longer blocks the app for a moment.
 - Solution builder: large whole numbers are shown in full, such as 1234567, not as 1.23457e+06.
+- Lesson 4: the app refuses a `POST` without the header `X-Tut-Action`, which its page sends, so that another website can't change something in the app with the login of an administrator. The lesson explains why, and the `curl` examples send the header.
 - Lesson 2: how an app keeps something of its own, in a parameter it adds itself (`ax_parameter_add`, `ax_parameter_remove`) or in a file in `localdata`.
 - Solution builder: open62541 updated from 1.5.10 to 1.5.11, as in the Industrial track.
 - Lessons 2, 3 and 4: a new *Build it yourself* section and an `exercise` folder: the lesson's app with the important pieces taken out and a `TODO` comment in their place, including the manifest and Makefile lines. Made from the lesson by `tools/exercises.mjs`, so the two can't drift apart.

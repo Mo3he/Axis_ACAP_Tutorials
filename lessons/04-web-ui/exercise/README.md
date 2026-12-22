@@ -26,11 +26,11 @@ This is the lesson's app with 4 pieces taken out. Fill in each TODO, then build 
 
    </details>
 
-4. `app/html/index.html`: Fetch "api/" + path with options, throw an Error if the answer isn't ok (say its status), and return the answer's JSON.
+4. `app/html/index.html`: Fetch "api/" + path with options and the header X-Tut-Action (any value), throw an Error if the answer isn't ok (say its status), and return the answer's JSON.
 
    <details><summary>Hint</summary>
 
-   fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.
+   { ...options, headers: { "X-Tut-Action": "1" } } is a copy of options with the header added. fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.
 
    </details>
 

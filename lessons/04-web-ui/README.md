@@ -14,6 +14,7 @@ code: yes
 - How to add a live **API** to your app with the device's **reverse proxy**, so the device handles login and HTTPS for you
 - How the page and the app talk to each other with `fetch` and JSON
 - Why your app should never open a port to the network itself
+- How to stop another website from using your login to change something in your app
 
 ## The idea
 
@@ -80,8 +81,9 @@ Try the API directly, too:
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/local/tut_webui/api/status"
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST "http://$CAM/local/tut_webui/api/click"
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST --data 'Saved from curl' \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST -H 'X-Tut-Action: 1' \
+  "http://$CAM/local/tut_webui/api/click"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST -H 'X-Tut-Action: 1' --data 'Saved from curl' \
   "http://$CAM/local/tut_webui/api/message"
 ```
 
@@ -91,7 +93,17 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST --data 'Saved from curl' \
 {"ok": true}
 ```
 
-And without logging in:
+The two `POST` requests carry an extra header, `X-Tut-Action`. Leave it out, and the app refuses the request:
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -X POST "http://$CAM/local/tut_webui/api/click"
+```
+
+```text
+missing X-Tut-Action header
+```
+
+[Stop other websites](#stop-other-websites) below explains why. And without logging in:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' "http://$CAM/local/tut_webui/api/status"
@@ -110,10 +122,11 @@ The camera refused the request before it ever reached your app. That's the rever
 [`app/html/index.html`](app/html/index.html) is plain HTML and JavaScript, with no framework. The important detail is that it uses **relative** URLs:
 
 ```js
-const response = await fetch("api/" + path, options);
+const headers = { "X-Tut-Action": "1" };
+const response = await fetch("api/" + path, { ...options, headers });
 ```
 
-The page lives at `/local/tut_webui/index.html`, so `api/status` resolves to `/local/tut_webui/api/status`, which the camera forwards to the app. The browser already has the login session, so `fetch` needs no credentials. `fetch` returns a promise (a value that arrives later), and `await` waits for it.
+The page lives at `/local/tut_webui/index.html`, so `api/status` resolves to `/local/tut_webui/api/status`, which the camera forwards to the app. The browser already has the login session, so `fetch` needs no credentials. `fetch` returns a promise (a value that arrives later), and `await` waits for it. `{ ...options, headers }` is a copy of `options` with the header added; [Stop other websites](#stop-other-websites) says what it is for.
 
 ### The server
 
@@ -134,7 +147,9 @@ A **signal** is a named notification that a GLib object sends when something hap
 For each connection, `on_request` reads the request, looks at the method and path, and writes a response:
 
 ```c
-if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/status")) {
+if (g_str_equal(method, "POST") && !has_action_header) {
+    respond(out, "403 Forbidden", "text/plain", "missing X-Tut-Action header\n");
+} else if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/status")) {
     send_status(app, out);
 } else if (g_str_equal(method, "POST") && g_str_has_suffix(path, "/click")) {
     app->clicks++;
@@ -146,6 +161,23 @@ Matching on the *end* of the path keeps it working whatever prefix the proxy for
 
 > [!NOTE]
 > This hand-written server is deliberately small so you can read all of it. It handles one short request at a time, which is plenty for a settings page. For bigger APIs, use an HTTP library; the official examples use [CivetWeb](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server).
+
+### Stop other websites
+
+While you are logged in to the camera, your browser adds your login to *every* request it sends there, also when another website makes the request. A page somewhere on the internet could hold a hidden form that posts to `http://<camera address>/local/tut_webui/api/message`, and the camera would let it through to your app. This is **cross-site request forgery**.
+
+That's why the app refuses a `POST` without the header `X-Tut-Action`:
+
+```c
+has_action_header = strstr(headers, "\r\nx-tut-action:") != NULL;
+```
+
+A form can't add a header of its own. A script on another website can try, but then the browser first asks the camera whether that website may do so, and the camera doesn't say yes. The name and value of the header don't matter and aren't a secret: what counts is that it is there. Use a name of your own in your own app.
+
+A `GET` isn't checked, so it must never change anything.
+
+> [!NOTE]
+> The header protects your app's API only. It changes nothing for the camera's own APIs, so it's still wise not to visit other websites while you're logged in to a camera as an administrator.
 
 ### Saving a message as a parameter
 
@@ -197,11 +229,11 @@ cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui/exercise
 
    </details>
 
-4. `app/html/index.html`: Fetch "api/" + path with options, throw an Error if the answer isn't ok (say its status), and return the answer's JSON.
+4. `app/html/index.html`: Fetch "api/" + path with options and the header X-Tut-Action (any value), throw an Error if the answer isn't ok (say its status), and return the answer's JSON.
 
    <details><summary>Hint</summary>
 
-   fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.
+   { ...options, headers: { "X-Tut-Action": "1" } } is a copy of options with the header added. fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.
 
    </details>
 
@@ -228,6 +260,7 @@ In lessons/04-web-ui, add POST api/reset, which sets the click counter back to 0
 **Check its work** before you keep it:
 
 - The page calls `api/reset`, without a leading slash. Behind the camera's reverse proxy, `/api/reset` would go to the camera's own web server, not to your app.
+- The button uses the page's `call()`, which sends the `X-Tut-Action` header. With a `fetch` of its own and no header, the app answers 403.
 - Only `POST` resets the counter. A `GET` of `api/reset` should answer 404.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
@@ -253,6 +286,13 @@ The camera couldn't reach your app on port 2300. Check that the app is running, 
 <summary>The page shows, but the API returns 404</summary>
 
 The `apiPath` in the manifest and the path in `fetch` must match (`api` here). Check also that the app handles the path: it answers `404 not found` for anything else.
+
+</details>
+
+<details>
+<summary>The API returns 403 and "missing X-Tut-Action header"</summary>
+
+A `POST` needs the header `X-Tut-Action`. In the page, send requests with `call()`, which adds it. With curl, add `-H 'X-Tut-Action: 1'`.
 
 </details>
 
