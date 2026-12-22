@@ -50,6 +50,7 @@ def test_enip_names_change_places(enip_server, params, device):
         wait_log(device, APP, mark, r"\]: Threshold: watching Tank_Level \(enip/tag2\)$", timeout=20)
         server.set(Tank_Level=85)
         wait_log(device, APP, mark, r"\]: Threshold: enip/tag2 is above \(85", timeout=20)
-    finally:
         server.set(Tank_Level=50)
+        wait_log(device, APP, mark, r"\]: Threshold: enip/tag2 is below \(50", timeout=20)
+    finally:
         params.set(Threshold_Level=70, Threshold_HoldSeconds=5)

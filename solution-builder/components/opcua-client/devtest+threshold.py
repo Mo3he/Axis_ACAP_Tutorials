@@ -50,6 +50,7 @@ def test_opc_names_change_places(opc_server, params, device):
         wait_log(device, APP, mark, r"\]: Threshold: watching Level \(opc/node2\)$", timeout=20)
         server.set("Tank/Level", 85.0)
         wait_log(device, APP, mark, r"\]: Threshold: opc/node2 is above \(85", timeout=20)
-    finally:
         server.set("Tank/Level", 50.0)
+        wait_log(device, APP, mark, r"\]: Threshold: opc/node2 is below \(50", timeout=20)
+    finally:
         params.set(Threshold_Level=70, Threshold_HoldSeconds=5)
