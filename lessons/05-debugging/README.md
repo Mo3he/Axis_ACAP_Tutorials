@@ -164,7 +164,7 @@ kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 How to read it:
 
 - **`fatal signal 11`** and **`status=11/SEGV`**: a *segmentation fault*. The program touched memory it doesn't own, almost always a `NULL` pointer or a pointer to freed memory.
-- **`Core dump ID`**: the Axis device saved a snapshot of the crashed program (a *core dump*). Axis support can use it, and you can open it with gdb (see the end of this lesson).
+- **`Core dump ID`**: the Axis device saved a snapshot of the crashed program (a *core dump*). Axis support can use it.
 - **`Scheduled restart job, restart counter is at 6`**: because the app uses `runMode: respawn`, systemd restarts it. It crashes again, and again. This is a **crash loop**. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.
 - **The process ID changes** every time (`3090731`, `3090758`, ...). In a healthy app it stays the same.
 
