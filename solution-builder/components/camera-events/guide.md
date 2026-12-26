@@ -1,10 +1,12 @@
 ## What it does
 
-Every on/off state the other parts report becomes a camera event, such as **Color matches**. The camera's own rules can act on it, with no more code: open **System -> Events -> Rules**, add a rule, and pick the event under the app's name. A rule can record video, switch an output, send an email or call a webhook *while* the state is on.
+Every on/off state the other parts report becomes a camera event, such as **Color matches**. A state with details has a second event, **Color matches: details**. The camera's own rules can act on it, with no more code: open **System -> Events -> Rules**, add a rule, and pick the event under the app's name. A rule can record video, switch an output, send an email or call a webhook *while* the state is on.
 
 ## How it works
 
-`CameraEvents` is a sink. Its constructor declares one *stateful* event for each state the parts you chose can report, as in Foundations lesson 3: the topic `CameraApplicationPlatform / {{appName}} / <Name>`, a `active` field that is the state, and the state's details (such as `seen_color`) as data. `main.cpp` hands it the list, made from the parts you chose, so the events are in the rule editor from the start.
+`CameraEvents` is a sink. It declares a *stateful* event for each state the parts you chose can report, as in Foundations lesson 3: the topic `CameraApplicationPlatform / {{appName}} / <Name>`, with an `active` field that is the state.
+
+A camera rule can only use an event with **one** data field, so a state with details (such as `seen_color`) becomes two events. `<Name>Rule`, shown as **Color matches**, has only `active`: use it in rules. `<Name>`, shown as **Color matches: details**, also has the details as data, for MQTT and other apps; the camera refuses a rule on it. `main.cpp` hands it the list, made from the parts you chose, so the events are in the rule editor from the start.
 
 Declaring takes the camera a moment. A state that arrives before its event is ready waits, and is sent once `on_declared()` says it is. When the app stops, `finish()` turns every event that is still on off, so no rule keeps running for an app that's gone.
 
@@ -21,4 +23,4 @@ Which states become events is a setting, `Events_Send`: `*` for all, or a list s
 cam.sh logs {{appName}}
 ```
 
-The log lists the events it declared (`Event: ...`). In the camera's web interface, open **System -> Events -> Rules**, add a rule, and pick the condition under **Applications**: your app's events are there. Make the state change (for the color check, set another target color) and the rule runs.
+The log lists the events it declared (`Event: ...`). In the camera's web interface, open **System -> Events -> Rules**, add a rule, and pick the condition under **Applications**: your app's events are there. Pick the one without **details**. Make the state change (for the color check, set another target color) and the rule runs.

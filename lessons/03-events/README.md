@@ -209,7 +209,7 @@ for (gint door = 1; door <= 2; door++) {
 
 Each declaration gets its own id, so send each door's state with its id, and include the source field: `door` and `open` in the key-value set. The camera then lists one **Door** event with a **Door** field whose values are *Front door* and *Back door*, the same shape as its own **Digital input port** event and its port.
 
-Use a source for *which one*, and a data field for *what happened*: the door is a source, open or closed is data.
+Use a source for *which one*, and a data field for *what happened*: the door is a source, open or closed is data. A rule can only use an event with **one** data field, so if you also want to send a value, give it an event of its own.
 
 ## Try it yourself
 

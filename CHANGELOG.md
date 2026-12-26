@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Solution builder: camera rules work with every state. AXIS OS refuses a rule on an event with more than one data field, so a state with details (such as the color seen) is now two events: **Color matches** (topic `ColorMatchRule`, `active` only) for rules, and **Color matches: details** (topic `ColorMatch`, sent as before) for MQTT and other apps.
 - New tracks on the start page: **Storage and recordings** and **Web apps**, three lessons each.
 - Solution builder: two new parts from the Industrial track, **PLC tags over EtherNet/IP** (named tags from a ControlLogix) and **OPC UA client**, with two ready-made ideas that show the values on the video. When a value can't be read any more, the panel shows `--`, never the last number.
 - Solution builder: new part **Objects from the camera's analytics**: people and vehicles from AXIS Scene Metadata, through Device Data Hub, without a neural network in the app. It needs AXIS OS 12.11.147; an app with it is built with SDK 12.11.1. New idea: a people counter with it.

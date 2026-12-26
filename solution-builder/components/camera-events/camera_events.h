@@ -4,6 +4,11 @@
 // record video, switch an output, send an email, with no code of yours.
 // Events_Send says which states become events ("*": all); the others are
 // not declared, so the rule editor doesn't offer them.
+//
+// AXIS OS lets a camera rule use only an event with one data field. A state
+// with details is therefore two events: "Color matches", with "active" alone,
+// for rules, and "Color matches: details", with the details too, for MQTT and
+// other apps.
 #pragma once
 
 #include <axsdk/axevent.h>
@@ -38,13 +43,19 @@ public:
 private:
     struct Event {
         EventSpec spec;
-        guint id    = 0;
-        bool ready  = false;  // the camera has finished declaring it
+        guint id      = 0;    // the event with the details, or the only one
+        guint rule_id = 0;    // with details: the event with "active" alone
+        int declaring = 0;    // declarations the camera hasn't finished
+        bool ready    = false;  // the camera has finished declaring
         bool active = false;
         std::optional<StateChange> waiting;  // arrived before the event was ready
     };
 
     void declare(const EventSpec& spec);
+    guint declare_one(const std::string& name, const std::string& label,
+                      const std::vector<std::string>& data);
+    void send_one(guint id, AXEventKeyValueSet* set, const std::string& label);
+    void undeclare_ids(const Event& event);
     void undeclare(const std::string& key);
     void send(Event& event, const StateChange& state);
     static void on_declared(guint id, gpointer self) noexcept;
