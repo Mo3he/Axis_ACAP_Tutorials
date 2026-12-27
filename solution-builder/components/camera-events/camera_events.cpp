@@ -28,10 +28,10 @@ CameraEvents::CameraEvents(App& app, const std::string& app_name, const std::str
     // The events are declared in on_settings(), which add_sink() calls at once.
 }
 
+// Nothing is undeclared or freed here: with the main loop stopped, that waits
+// 2 seconds for each event. The camera removes the events when the app is gone.
 CameraEvents::~CameraEvents() {
-    for (auto& [key, event] : events_) {
-        undeclare_ids(event);
-    }
+    static_cast<void>(handler_.release());
 }
 
 void CameraEvents::undeclare_ids(const Event& event) {
@@ -190,5 +190,8 @@ void CameraEvents::finish(Clock::time_point deadline) {
         if (event.ready && event.active) {
             send(event, StateChange{event.spec.source, event.spec.name, event.spec.label, false, false, {}});
         }
+    }
+    // The main loop sends the events, so give it a turn for these last ones.
+    while (g_main_context_iteration(nullptr, FALSE)) {
     }
 }
