@@ -97,6 +97,23 @@ def test_aoa_count(started, aoa, device, kind, method, request):
     pytest.skip("the count never stood still")
 
 
+@pytest.mark.claim("AOA-COUNT")
+def test_aoa_count_negative_id(started, aoa, device):
+    """Cameras used with AXIS Camera Station can have scenarios with a negative ID."""
+    from devlib.aoa import NEGATIVE_ID, added
+    if device.app_status(AOA) != "Running":
+        pytest.skip("AXIS Object Analytics is not running")
+    if aoa_ids(device, "occupancyInArea") or aoa_ids(device, "crosslineCounting"):
+        pytest.skip("this camera counts something, and its counts are somebody's")
+    aoa_choose_none(device, aoa, Aoa_ScenarioOut="0", Aoa_Class="total")
+    with added(device, "occupancyInArea", NEGATIVE_ID):
+        mark = device.log_mark(APP)
+        aoa.set(Aoa_Scenario=str(NEGATIVE_ID))
+        wait_log(device, APP, mark, rf"\]: Aoa: using scenario {NEGATIVE_ID} \(.*\), counting all objects$", timeout=40)
+        wait_log(device, APP, mark, r"\]: Aoa: count (\d+)$", timeout=10)
+        aoa_choose_none(device, aoa)
+
+
 @pytest.mark.claim("AOA-PEOPLE")
 def test_aoa_people(started, aoa, device):
     ids = aoa_ids(device, "occupancyInArea")

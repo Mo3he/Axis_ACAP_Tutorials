@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <climits>
 #include <cstdlib>
 #include <ctime>
 #include <gio/gio.h>
@@ -89,8 +90,8 @@ AoaCounts::~AoaCounts() {
 void AoaCounts::on_settings(const Settings& settings) {
     zero_hour_ = settings.number("Aoa_ZeroHour", 0, 0, 24);
     Config config;
-    config.scenario     = settings.number("Aoa_Scenario", 1, 1, 1000);
-    config.scenario_out = settings.number("Aoa_ScenarioOut", 0, 0, 1000);
+    config.scenario     = settings.number("Aoa_Scenario", 1, INT_MIN, INT_MAX);
+    config.scenario_out = settings.number("Aoa_ScenarioOut", 0, INT_MIN, INT_MAX);
     config.human        = settings.text("Aoa_Class", "human") != "total";
     if (config == config_) {
         return;  // another part's settings changed
@@ -128,7 +129,7 @@ gboolean AoaCounts::on_timer(gpointer data) noexcept {
 AoaCounts::Json AoaCounts::aoa_api(const char* method, int scenario) {
     error_code_ = 0;
     Json request(json_pack("{s:s, s:s}", "apiVersion", "1.0", "method", method));
-    if (request && scenario > 0) {
+    if (request && scenario != 0) {  // an ID can also be negative
         json_object_set_new(request.get(), "params", json_pack("{s:i}", "scenario", scenario));
     }
     char* text = request ? json_dumps(request.get(), JSON_COMPACT) : nullptr;
@@ -195,7 +196,7 @@ bool AoaCounts::find_scenario(const Json& config, int id, std::string& topic) {
         if (!line && g_ascii_strcasecmp(type.c_str(), "occupancyInArea") != 0) {
             return fail("scenario " + std::to_string(id) + " is of type " + type + ", which doesn't count");
         }
-        if (config_.scenario_out > 0 && !line) {
+        if (config_.scenario_out != 0 && !line) {
             return fail("in minus out needs two crossline counting scenarios, and " + std::to_string(id) +
                         " is of type " + type);
         }
@@ -209,7 +210,7 @@ bool AoaCounts::find_scenario(const Json& config, int id, std::string& topic) {
 }
 
 bool AoaCounts::connect() {
-    bool two = config_.scenario_out > 0;
+    bool two = config_.scenario_out != 0;
     if (two && config_.scenario == config_.scenario_out) {
         return fail("in and out are the same scenario");
     }
@@ -255,10 +256,10 @@ bool AoaCounts::read() {
     }
     Lines now;
     if (!read_line(config_.scenario, now[0]) ||
-        (config_.scenario_out > 0 && !read_line(config_.scenario_out, now[1]))) {
+        (config_.scenario_out != 0 && !read_line(config_.scenario_out, now[1]))) {
         return false;
     }
-    if (config_.scenario_out > 0) {
+    if (config_.scenario_out != 0) {
         in_minus_out(now);
     } else {
         set_count(now[0].total);

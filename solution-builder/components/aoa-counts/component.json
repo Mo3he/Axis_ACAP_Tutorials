@@ -37,13 +37,13 @@
     {
       "name": "Aoa_Scenario",
       "default": "1",
-      "type": "int:min=1;max=1000",
+      "type": "int:min=-2147483648;max=2147483647",
       "help": "the number of the scenario in AXIS Object Analytics: an occupancy in area or a crossline counting scenario"
     },
     {
       "name": "Aoa_ScenarioOut",
       "default": "0",
-      "type": "int:min=0;max=1000",
+      "type": "int:min=-2147483648;max=2147483647",
       "help": "for a doorway: a second crossline counting scenario, for the way out; the count is then in minus out. 0: not used"
     },
     {
