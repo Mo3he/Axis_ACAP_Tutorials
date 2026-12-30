@@ -291,6 +291,7 @@ How hangs happen in real apps:
 - A loop whose exit condition is never met
 - A blocking call (a network read, a file on a missing share) without a timeout
 - Calling `ax_parameter_*` from inside a parameter callback (the deadlock from [lesson 2](../02-parameters/README.md))
+- Reading a setting with `ax_parameter_get` on a timer. If the setting changes at that moment, the device waits for your app and your app waits for the device, for 20 seconds. Read settings once at the start and let the parameter callback update your own variable, as this app does with `bug`.
 - Doing heavy work inside a main loop callback. Even if it finishes eventually, everything else waits.
 
 > [!TIP]

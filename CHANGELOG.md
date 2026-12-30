@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lesson 5: the app read its `Bug` setting every 3 seconds. A change at that same moment made the camera and the app wait for each other for 20 seconds, and the line "Bug changed to" was missing from the log. The app now keeps the setting in a variable, which the callback updates; the lesson names this cause of a hang.
 - Lesson 3 (Events 1.0.2) and its exercise: the app stops about 4 seconds sooner. It no longer undeclares its events at stop, which waits 2 seconds for each one.
 - Solution builder: the last "off" of a state now arrives when the app stops, so a camera rule no longer stays on after the app is gone. The app also stops 2 seconds sooner for each event.
 - Solution builder: camera rules work with every state. AXIS OS refuses a rule on an event with more than one data field, so a state with details (such as the color seen) is now two events: **Color matches** (topic `ColorMatchRule`, `active` only) for rules, and **Color matches: details** (topic `ColorMatch`, sent as before) for MQTT and other apps.

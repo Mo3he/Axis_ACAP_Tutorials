@@ -26,6 +26,7 @@ typedef struct {
 } Sensor;
 
 static AXParameter* params;
+static gchar* bug;  // the "Bug" setting: read at the start, then kept up to date by on_param_changed
 static guint beats;
 
 static gchar* get_param(const char* name) {
@@ -60,7 +61,8 @@ static gboolean on_tick(gpointer user_data) {
     beats++;
     syslog(LOG_DEBUG, "tick %u (only visible with Verbose=yes)", beats);
 
-    gchar* bug = get_param("Bug");
+    // Never read a setting on a timer. If it changes at that moment, the camera waits for this
+    // app and this app waits for the camera, and both hang for 20 seconds.
     if (g_strcmp0(bug, "crash") == 0) {
         syslog(LOG_INFO, "Looking up the 'garage' sensor...");
         Sensor* sensor = find_sensor("garage");
@@ -77,14 +79,16 @@ static gboolean on_tick(gpointer user_data) {
         Sensor* sensor = find_sensor(beats % 2 ? "inside" : "outside");
         syslog(LOG_INFO, "Heartbeat %u: %s is %d C", beats, sensor->name, sensor->celsius);
     }
-    g_free(bug);
     return G_SOURCE_CONTINUE;
 }
 
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)user_data;
     syslog(LOG_INFO, "%s changed to '%s'", name, value);
-    if (g_str_has_suffix(name, ".Verbose")) {
+    if (g_str_has_suffix(name, ".Bug")) {
+        g_free(bug);
+        bug = g_strdup(value);
+    } else if (g_str_has_suffix(name, ".Verbose")) {
         // setlogmask is safe to call from here; it does not use axparameter.
         setlogmask(g_strcmp0(value, "yes") == 0 ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));
     }
@@ -104,6 +108,7 @@ int main(void) {
         return EXIT_FAILURE;
     }
     apply_log_level();
+    bug = get_param("Bug");
     ax_parameter_register_callback(params, "Bug", on_param_changed, NULL, NULL);
     ax_parameter_register_callback(params, "Verbose", on_param_changed, NULL, NULL);
 
@@ -117,6 +122,7 @@ int main(void) {
 
     g_main_loop_unref(loop);
     ax_parameter_free(params);
+    g_free(bug);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;
 }
