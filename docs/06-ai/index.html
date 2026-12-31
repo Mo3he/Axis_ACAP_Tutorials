@@ -345,7 +345,7 @@ fix any errors.</code></pre></div>
 <p>Review it like a teacher marking homework:</p>
 <ul>
 <li>Is <code>Prefix</code> in the manifest&#39;s <code>paramConfig</code>, with the default you asked for?</li>
-<li>Is it in the list of settings the app registers a callback for? Without that, a change only shows up after a restart.</li>
+<li>Is it in the list of settings the app reads and watches? Without that, the app never gets its value.</li>
 <li>Is the old value freed with <code>g_free()</code> before the new one is stored?</li>
 <li>Did it change anything you didn&#39;t ask for? <code>AGENTS.md</code> asks it to keep changes small, but it can still slip; the list of changed files shows it.</li>
 </ul>

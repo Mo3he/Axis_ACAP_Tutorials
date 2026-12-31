@@ -143,6 +143,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_events</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="callout note"><strong>Note</strong><p>The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the log doesn&#39;t show your <code>Heartbeat&nbsp;every&nbsp;5&nbsp;s</code> or <code>Switch&nbsp;is&nbsp;now&nbsp;ON</code>, restart the app: it reads all settings when it starts.</p>
+</div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_events[3326053]: Switch is now OFF
 tut_events[3326053]: Heartbeat every 5 s
 tut_events[3326053]: Switch is now OFF

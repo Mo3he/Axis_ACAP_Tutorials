@@ -101,32 +101,34 @@
   <path class="route-api" d="M140 225 H178" marker-end="url(#m2)"/>
   <text class="s api-text" x="160" y="210" text-anchor="middle">1. set</text>
   <path class="route-page" d="M255 148 V116 H428" marker-end="url(#m1)"/>
-  <text class="s page-text" x="330" y="106" text-anchor="middle">2. callback</text>
+  <text class="s page-text" x="330" y="106" text-anchor="middle">2. new value</text>
   <path class="route-page" d="M545 146 V174" marker-end="url(#m1)"/>
   <text class="s page-text" x="555" y="166" text-anchor="start">3. 300 ms later</text>
   <path class="route-page" d="M330 206 H428" marker-end="url(#m1)"/>
-  <text class="s page-text" x="370" y="196" text-anchor="middle">4. read</text>
+  <text class="s page-text" x="370" y="196" text-anchor="middle">at start</text>
   <path class="route-page" d="M545 236 V264" marker-end="url(#m1)"/>
   <path class="route-page" d="M660 293 H718" marker-end="url(#m1)"/>
-  <text class="s page-text" x="690" y="282" text-anchor="middle">5. log</text>
+  <text class="s page-text" x="690" y="282" text-anchor="middle">4. log</text>
 </svg>
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
-cam.sh install build/Tutorial_Parameters_1_0_1_aarch64.eap
+cam.sh install build/Tutorial_Parameters_1_0_2_aarch64.eap
 cam.sh start tut_params
 cam.sh logs tut_params</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Parameters_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Parameters_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
 tut_params[3066912]: Hello from parameters
@@ -177,11 +179,11 @@ tut_params[3325491]: Changed from cam.sh</code></pre></div>
 <h3 id="1-open-the-parameters"><a class="anchor" href="#1-open-the-parameters" aria-hidden="true">#</a>1. Open the parameters</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app.params = ax_parameter_new(APP_NAME, &amp;error);</code></pre></div>
 <p>Passing the app&#39;s own name lets you use short names like <code>&quot;Message&quot;</code> instead of the full <code>root.Tut_params.Message</code>.</p>
-<p>Reading a value always gives you a <strong>string</strong>, which you convert yourself. The app&#39;s <code>get_param()</code> calls <code>ax_parameter_get</code> and returns the value:</p>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>gchar* interval = get_param(app, &quot;IntervalSeconds&quot;);
-app-&gt;interval   = CLAMP(atoi(interval), 1, 3600);
-g_free(interval);</code></pre></div>
-<p><code>ax_parameter_get</code> allocates the string; free it with <code>g_free</code> when you&#39;re done. <code>CLAMP</code> keeps the number in a safe range even if someone bypasses the limits.</p>
+<p>The app&#39;s <code>get_param()</code> calls <code>ax_parameter_get</code> and returns the value. The app does this once for each setting, when it starts, and keeps the values in a <strong>hash table</strong>, a table of names and values:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(&amp;app, names[i]));</code></pre></div>
+<p>The table owns its strings: it frees an old value when a new one takes its place. <code>get_setting()</code> looks a value up. It is always a <strong>string</strong>, which you convert yourself:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app-&gt;interval = CLAMP(atoi(get_setting(app, &quot;IntervalSeconds&quot;)), 1, 3600);</code></pre></div>
+<p><code>CLAMP</code> keeps the number in a safe range even if someone bypasses the limits.</p>
 <h3 id="2-run-things-on-a-timer-with-a-main-loop"><a class="anchor" href="#2-run-things-on-a-timer-with-a-main-loop" aria-hidden="true">#</a>2. Run things on a timer with a main loop</h3>
 <p>Instead of a <code>while</code> loop with <code>sleep</code>, the app hands control to a <strong>GLib main loop</strong>:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GMainLoop* loop = g_main_loop_new(NULL, FALSE);
@@ -193,17 +195,22 @@ g_main_loop_run(loop);</code></pre></div>
 <h3 id="3-react-to-changes"><a class="anchor" href="#3-react-to-changes" aria-hidden="true">#</a>3. React to changes</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_register_callback(app.params, &quot;Message&quot;, on_param_changed, &amp;app, &amp;error);</code></pre></div>
 <p>The Axis device calls <code>on_param_changed</code> whenever <code>Message</code> changes. There&#39;s one important rule:</p>
-<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_timeout_add</code>:</p>
+<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. You don&#39;t need to: the callback gets the new value. Keep it, and schedule your work on the main loop with <code>g_timeout_add</code>:</p>
 </div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, &quot;%s changed to &#39;%s&#39;&quot;, name, value);   // the &quot;changed to&quot; log lines
     App* app = user_data;
+    const char* dot = strrchr(name, &#39;.&#39;);
+    g_hash_table_replace(app-&gt;settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : &quot;&quot;));
     if (g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
 }</code></pre></div>
+<p>The name comes in full, as <code>root.Tut_params.Message</code>. <code>strrchr</code> finds the last dot, so <code>dot&nbsp;+&nbsp;1</code> is the short name, <code>Message</code>.</p>
 <p><code>g_timeout_add(300, apply_settings, app)</code> calls <code>apply_settings</code> on the main loop 300 milliseconds later. It repeats until the function returns <code>G_SOURCE_REMOVE</code>, and <code>apply_settings</code> does, so it runs once.</p>
-<p>When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it&#39;s still reporting would deadlock as well, so the app waits until it&#39;s done.</p>
+<p>When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. The 300 milliseconds give it time to report them all.</p>
+<p><code>apply_settings</code> uses the kept values and doesn&#39;t call <code>ax_parameter_get</code> again. If the camera were just reporting one more change, it would wait for the app while the app waits for the camera, and both would stand still for 20 seconds.</p>
 <p>The <code>apply_pending</code> flag makes sure the app then applies them once instead of three times. <code>g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1)</code> checks if the flag is 0 and, if so, sets it to 1 and returns <code>TRUE</code>. Otherwise it changes nothing and returns <code>FALSE</code>. So only the first callback schedules the work. <code>apply_settings</code> sets the flag back to 0.</p>
 <h3 id="4-where-the-values-live-and-who-can-see-them"><a class="anchor" href="#4-where-the-values-live-and-who-can-see-them" aria-hidden="true">#</a>4. Where the values live, and who can see them</h3>
 <p>The Axis device keeps the values, not your app, so they outlast the app&#39;s process:</p>
@@ -305,7 +312,7 @@ tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello 
 <p>Both last as long as the values in the table above: they are kept when the app restarts or a new version is installed, and deleted when the app is uninstalled. Don&#39;t write either of them every second: they are stored in the device&#39;s flash memory, which wears out.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.</li>
+<li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Add it to the list of names in <code>main()</code> too, so the app reads and watches it. Reinstall and change it from the web page.</li>
 <li><strong>Use an enum.</strong> Change <code>Enabled</code> to <code>&quot;type&quot;: &quot;enum:off|Off,quiet|Every minute,on|At the interval&quot;</code> and make the app behave differently for each choice. Each choice is <code>value|Label</code>, as explained in <em>The idea</em>, and the app reads the value. What does the web form look like now?</li>
 <li><strong>Change a default.</strong> Change <code>Message</code> on the camera, then change its <code>default</code> in the manifest, raise the version and install the new package. Which value does the app use now, yours or the new default? And a setting you add in the new version?</li>
 </ol>
@@ -330,8 +337,8 @@ tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello 
 <details><summary>Hint</summary><p>ax_parameter_get() returns FALSE on failure; on success value holds a new string that the caller frees. Use name in the warning, so the log says which setting failed.</p>
 </details>
 </li>
-<li><p><code>app/main.c</code>: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.</p>
-<details><summary>Hint</summary><p>Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &amp;app as the user data, so on_param_changed gets it back.</p>
+<li><p><code>app/main.c</code>: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes. Then keep the first value of each in app.settings, with get_param().</p>
+<details><summary>Hint</summary><p>Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &amp;app as the user data, so on_param_changed gets it back. on_param_changed() shows how to keep a value: g_hash_table_replace() with a copy of the name.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.</p>
@@ -347,7 +354,7 @@ tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello 
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-parameters, add a new string setting called Prefix, with the default &quot;[tut]&quot;. Log it in front of the message, and react when it changes, the same way the other settings do. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
-<li>A new setting needs three things: an entry in the manifest&#39;s <code>paramConfig</code>, a read in <code>apply_settings()</code>, and its name in the list the app registers callbacks for. Without the last one, a change only shows up after a restart.</li>
+<li>A new setting needs three things: an entry in the manifest&#39;s <code>paramConfig</code>, its use in <code>apply_settings()</code>, and its name in the list of settings the app reads and watches. Without the last one, the app never gets its value.</li>
 <li>The old value is freed with <code>g_free()</code> before the new one is stored, and once more when the app stops.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
@@ -357,7 +364,7 @@ tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello 
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_timeout_add</code>, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: wait longer before reading them.</p>
+<summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_timeout_add</code>, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: use the value the callback gets, as this app does, and call <code>ax_parameter_get</code> only when the app starts.</p>
 </details><details>
 <summary><code>cam.sh set</code> takes a long time</summary><p>Saving a parameter can take a few seconds on a busy Axis device. The callback fires as soon as the camera has stored the value.</p>
 </details><details>

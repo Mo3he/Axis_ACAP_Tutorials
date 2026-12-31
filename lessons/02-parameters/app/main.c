@@ -19,6 +19,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     guint timer;
     gboolean enabled;
     gchar* message;
@@ -26,6 +27,8 @@ typedef struct {
     gint apply_pending;
 } App;
 
+// Asks the camera for a setting. Only for the start: later the camera may just be
+// sending a change, and then the app and the camera wait for each other.
 static gchar* get_param(App* app, const char* name) {
     GError* error = NULL;
     gchar* value  = NULL;
@@ -37,25 +40,27 @@ static gchar* get_param(App* app, const char* name) {
     return value;
 }
 
+// The newest value of a setting, as the camera sent it.
+static const gchar* get_setting(App* app, const char* name) {
+    const gchar* value = g_hash_table_lookup(app->settings, name);
+    return value ? value : "";
+}
+
 static gboolean on_tick(gpointer user_data) {
     App* app = user_data;
     syslog(LOG_INFO, "%s", app->message);
     return G_SOURCE_CONTINUE;
 }
 
-// Read every parameter and (re)start the timer to match them.
+// (Re)start the timer to match the settings.
 static gboolean apply_settings(gpointer user_data) {
     App* app = user_data;
     g_atomic_int_set(&app->apply_pending, 0);
 
-    gchar* enabled  = get_param(app, "Enabled");
-    gchar* interval = get_param(app, "IntervalSeconds");
     g_free(app->message);
-    app->message  = get_param(app, "Message");
-    app->enabled  = g_strcmp0(enabled, "yes") == 0;
-    app->interval = CLAMP(atoi(interval), 1, 3600);
-    g_free(enabled);
-    g_free(interval);
+    app->message  = g_strdup(get_setting(app, "Message"));
+    app->enabled  = g_strcmp0(get_setting(app, "Enabled"), "yes") == 0;
+    app->interval = CLAMP(atoi(get_setting(app, "IntervalSeconds")), 1, 3600);
 
     if (app->timer) {
         g_source_remove(app->timer);
@@ -73,14 +78,17 @@ static gboolean apply_settings(gpointer user_data) {
 }
 
 // Called by axparameter when a setting changes. It runs inside axparameter and
-// must not call ax_parameter_* (that would deadlock), so it only schedules
-// apply_settings() on the main loop, a moment later.
+// must not call ax_parameter_* (that would deadlock), so it only keeps the new
+// value and schedules apply_settings() on the main loop, a moment later.
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, "%s changed to '%s'", name, value);
     App* app = user_data;
+    // Keep the new value. The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     // Several settings often change at once, and the camera reports them one at
-    // a time. Reading the settings before it's done deadlocks too, so wait a
-    // moment (300 ms), then apply them together, once.
+    // a time. So wait a moment (300 ms), then apply them together, once.
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
@@ -102,6 +110,7 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
+    app.settings = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
 
     const char* names[] = {"Enabled", "Message", "IntervalSeconds"};
     for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {
@@ -109,6 +118,8 @@ int main(void) {
             syslog(LOG_ERR, "Could not watch %s: %s", names[i], error->message);
             return EXIT_FAILURE;
         }
+        // The first value. From now on the camera sends every change.
+        g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(&app, names[i]));
     }
 
     apply_settings(&app);
@@ -120,6 +131,7 @@ int main(void) {
 
     g_main_loop_unref(loop);
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_free(app.message);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

@@ -50,8 +50,8 @@ Every rule below comes from the free "Learn ACAP" tutorials. The link after a ru
 
 ## Settings (axparameter)
 
-1. Open with `ax_parameter_new(APP_NAME, &error)`, read each value once at start with `ax_parameter_get()`, and register changes with `ax_parameter_register_callback()`. Values are strings: convert and `CLAMP` them, and `g_free` what `ax_parameter_get` returns.
-2. Never call `ax_parameter_*` inside the callback: it deadlocks. The callback only logs and schedules the work with `g_timeout_add(300, apply_settings, app)`. Use an `apply_pending` flag (`g_atomic_int_compare_and_exchange`) so several changes apply once. [Foundations 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/)
+1. Open with `ax_parameter_new(APP_NAME, &error)`, register changes with `ax_parameter_register_callback()`, then read each value once at start with `ax_parameter_get()`. Values are strings: convert and `CLAMP` them, and `g_free` what `ax_parameter_get` returns.
+2. Never call `ax_parameter_*` inside the callback: it deadlocks. The callback only keeps the value it is given and schedules the work with `g_timeout_add(300, apply_settings, app)`. Use an `apply_pending` flag (`g_atomic_int_compare_and_exchange`) so several changes apply once. That work uses the kept values: `ax_parameter_get()` while the camera sends another change blocks both for 20 seconds. [Foundations 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/)
 3. In a frame loop, never call `ax_parameter_get()` per frame. Right after a settings page saves several values it can block about a minute and the app sees no frames. Keep the values in your own variables, updated by the callback. [CV 3](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/)
 
 ## Events (axevent)

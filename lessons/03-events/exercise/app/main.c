@@ -17,6 +17,7 @@
 #include <glib-unix.h>
 #include <glib.h>
 #include <stdlib.h>
+#include <string.h>
 #include <syslog.h>
 
 #define APP_NAME "tut_events"
@@ -24,6 +25,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     AXEventHandler* events;
     guint switch_id;
     guint heartbeat_id;
@@ -64,6 +66,8 @@ static void send(App* app, guint id, AXEventKeyValueSet* values) {
     ax_event_key_value_set_free(values);
 }
 
+// Asks the camera for a setting. Only for the start: later the camera may just be
+// sending a change, and then the app and the camera wait for each other.
 static gchar* get_param(App* app, const char* name) {
     gchar* value = NULL;
     if (!ax_parameter_get(app->params, name, &value, NULL)) {
@@ -72,14 +76,18 @@ static gchar* get_param(App* app, const char* name) {
     return value;
 }
 
+// The newest value of a setting, as the camera sent it.
+static const gchar* get_setting(App* app, const char* name) {
+    const gchar* value = g_hash_table_lookup(app->settings, name);
+    return value ? value : "";
+}
+
 static void send_switch(App* app) {
-    gchar* value     = get_param(app, "Switch");
-    gboolean active  = g_strcmp0(value, "yes") == 0;
+    gboolean active         = g_strcmp0(get_setting(app, "Switch"), "yes") == 0;
     AXEventKeyValueSet* set = ax_event_key_value_set_new();
     // TODO 6: Put active in the set as the bool field active and send it with send(app,
     //    app->switch_id, set).
     syslog(LOG_INFO, "Switch is now %s", active ? "ON" : "OFF");
-    g_free(value);
 }
 
 static gboolean on_heartbeat(gpointer user_data) {
@@ -93,9 +101,7 @@ static gboolean on_heartbeat(gpointer user_data) {
 }
 
 static void schedule_heartbeat(App* app) {
-    gchar* value = get_param(app, "HeartbeatSeconds");
-    int seconds  = CLAMP(atoi(value), 0, 3600);
-    g_free(value);
+    int seconds = CLAMP(atoi(get_setting(app, "HeartbeatSeconds")), 0, 3600);
     if (app->heartbeat_timer) {
         g_source_remove(app->heartbeat_timer);
         app->heartbeat_timer = 0;
@@ -115,9 +121,11 @@ static gboolean apply_settings(gpointer user_data) {
 }
 
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     App* app = user_data;
+    // Keep the new value. The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     // Several settings often change at once; once the camera has reported them
     // all, apply them together, once (Foundations 2).
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
@@ -140,7 +148,8 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
-    app.events = ax_event_handler_new();
+    app.settings = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    app.events   = ax_event_handler_new();
 
     // TODO 3: Declare the stateful Switch event: new_topic("Switch", "Switch"), a bool field
     //    active (FALSE to start) marked as data, then declare() it as not stateless into
@@ -149,8 +158,12 @@ int main(void) {
     // TODO 4: Declare the stateless Heartbeat event the same way, with an int field count (0 to
     //    start) marked as data, into app.heartbeat_id.
 
-    ax_parameter_register_callback(app.params, "Switch", on_param_changed, &app, NULL);
-    ax_parameter_register_callback(app.params, "HeartbeatSeconds", on_param_changed, &app, NULL);
+    // Watch the settings and read their first values (Foundations 2).
+    const char* names[] = {"Switch", "HeartbeatSeconds"};
+    for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {
+        ax_parameter_register_callback(app.params, names[i], on_param_changed, &app, NULL);
+        g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(&app, names[i]));
+    }
 
     // Give the event system a moment to publish the declarations first.
     g_timeout_add_seconds(2, apply_settings, &app);
@@ -164,6 +177,7 @@ int main(void) {
     // loop stopped, those calls wait 2 seconds for each event. The camera
     // removes the events when the app is gone.
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

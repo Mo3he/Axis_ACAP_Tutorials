@@ -34,11 +34,11 @@ This is the lesson's app with 6 pieces taken out. Fill in each TODO, then build 
 
    </details>
 
-5. `app/main.c`: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.
+5. `app/main.c`: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes. Then keep the first value of each in app.settings, with get_param().
 
    <details><summary>Hint</summary>
 
-   Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back.
+   Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back. on_param_changed() shows how to keep a value: g_hash_table_replace() with a copy of the name.
 
    </details>
 

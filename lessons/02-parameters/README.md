@@ -35,7 +35,7 @@ The `type` controls both what's allowed and how the web interface shows the sett
 
 An `enum` lists its choices after the colon, separated by commas, and writes each choice as `value|Label`. In lesson 5, the manifest has `enum:none|No bug,crash|Crash (segmentation fault),...`, and the app compares the setting with the value, for example `g_strcmp0(bug, "crash")`.
 
-![1. You change a setting in the app's Settings dialog, with cam.sh set or with param.cgi. The camera stores it under root.Tut_params, with Enabled, Message and IntervalSeconds. 2. The camera calls the app's callback, on_param_changed. 3. The callback only schedules apply_settings on the main loop, 300 ms later. 4. apply_settings reads the new values and restarts the timer. 5. The timer, on_tick, logs Message every IntervalSeconds.](images/how-it-works.webp)
+![1. You change a setting in the app's Settings dialog, with cam.sh set or with param.cgi. The camera stores it under root.Tut_params, with Enabled, Message and IntervalSeconds. 2. The camera calls the app's callback, on_param_changed, with the new value, and the callback keeps it. 3. 300 ms later, apply_settings uses the kept values and restarts the timer. 4. The timer, on_tick, logs Message every IntervalSeconds. Only at the start, the app reads the values from the camera itself.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -47,7 +47,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
-cam.sh install build/Tutorial_Parameters_1_0_1_aarch64.eap
+cam.sh install build/Tutorial_Parameters_1_0_2_aarch64.eap
 cam.sh start tut_params
 cam.sh logs tut_params
 ```
@@ -57,7 +57,7 @@ cam.sh logs tut_params
 ```sh
 cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Parameters_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Tutorial_Parameters_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=tut_params"
@@ -67,6 +67,9 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 <!-- /tabs -->
 
 ## What you should see
+
+> [!NOTE]
+> Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new `Settings:` line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.
 
 The app logs this:
 
@@ -151,15 +154,19 @@ app.params = ax_parameter_new(APP_NAME, &error);
 
 Passing the app's own name lets you use short names like `"Message"` instead of the full `root.Tut_params.Message`.
 
-Reading a value always gives you a **string**, which you convert yourself. The app's `get_param()` calls `ax_parameter_get` and returns the value:
+The app's `get_param()` calls `ax_parameter_get` and returns the value. The app does this once for each setting, when it starts, and keeps the values in a **hash table**, a table of names and values:
 
 ```c
-gchar* interval = get_param(app, "IntervalSeconds");
-app->interval   = CLAMP(atoi(interval), 1, 3600);
-g_free(interval);
+g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(&app, names[i]));
 ```
 
-`ax_parameter_get` allocates the string; free it with `g_free` when you're done. `CLAMP` keeps the number in a safe range even if someone bypasses the limits.
+The table owns its strings: it frees an old value when a new one takes its place. `get_setting()` looks a value up. It is always a **string**, which you convert yourself:
+
+```c
+app->interval = CLAMP(atoi(get_setting(app, "IntervalSeconds")), 1, 3600);
+```
+
+`CLAMP` keeps the number in a safe range even if someone bypasses the limits.
 
 ### 2. Run things on a timer with a main loop
 
@@ -189,21 +196,28 @@ ax_parameter_register_callback(app.params, "Message", on_param_changed, &app, &e
 The Axis device calls `on_param_changed` whenever `Message` changes. There's one important rule:
 
 > [!WARNING]
-> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with `g_timeout_add`:
+> **Never call `ax_parameter_*` functions from inside the callback.** The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. You don't need to: the callback gets the new value. Keep it, and schedule your work on the main loop with `g_timeout_add`:
 
 ```c
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, "%s changed to '%s'", name, value);   // the "changed to" log lines
     App* app = user_data;
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
 }
 ```
 
+The name comes in full, as `root.Tut_params.Message`. `strrchr` finds the last dot, so `dot + 1` is the short name, `Message`.
+
 `g_timeout_add(300, apply_settings, app)` calls `apply_settings` on the main loop 300 milliseconds later. It repeats until the function returns `G_SOURCE_REMOVE`, and `apply_settings` does, so it runs once.
 
-When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it's still reporting would deadlock as well, so the app waits until it's done.
+When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. The 300 milliseconds give it time to report them all.
+
+`apply_settings` uses the kept values and doesn't call `ax_parameter_get` again. If the camera were just reporting one more change, it would wait for the app while the app waits for the camera, and both would stand still for 20 seconds.
 
 The `apply_pending` flag makes sure the app then applies them once instead of three times. `g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)` checks if the flag is 0 and, if so, sets it to 1 and returns `TRUE`. Otherwise it changes nothing and returns `FALSE`. So only the first callback schedules the work. `apply_settings` sets the flag back to 0.
 
@@ -299,7 +313,7 @@ Both last as long as the values in the table above: they are kept when the app r
 
 ## Try it yourself
 
-1. **Add a setting.** Add `{ "name": "Prefix", "default": "[tut]", "type": "string" }` to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.
+1. **Add a setting.** Add `{ "name": "Prefix", "default": "[tut]", "type": "string" }` to the manifest and log it in front of the message. Add it to the list of names in `main()` too, so the app reads and watches it. Reinstall and change it from the web page.
 2. **Use an enum.** Change `Enabled` to `"type": "enum:off|Off,quiet|Every minute,on|At the interval"` and make the app behave differently for each choice. Each choice is `value|Label`, as explained in *The idea*, and the app reads the value. What does the web form look like now?
 3. **Change a default.** Change `Message` on the camera, then change its `default` in the manifest, raise the version and install the new package. Which value does the app use now, yours or the new default? And a setting you add in the new version?
 
@@ -346,11 +360,11 @@ cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
 
    </details>
 
-5. `app/main.c`: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.
+5. `app/main.c`: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes. Then keep the first value of each in app.settings, with get_param().
 
    <details><summary>Hint</summary>
 
-   Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back.
+   Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back. on_param_changed() shows how to keep a value: g_hash_table_replace() with a copy of the name.
 
    </details>
 
@@ -384,7 +398,7 @@ In lessons/02-parameters, add a new string setting called Prefix, with the defau
 
 **Check its work** before you keep it:
 
-- A new setting needs three things: an entry in the manifest's `paramConfig`, a read in `apply_settings()`, and its name in the list the app registers callbacks for. Without the last one, a change only shows up after a restart.
+- A new setting needs three things: an entry in the manifest's `paramConfig`, its use in `apply_settings()`, and its name in the list of settings the app reads and watches. Without the last one, the app never gets its value.
 - The old value is freed with `g_free()` before the new one is stored, and once more when the app stops.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
@@ -402,7 +416,7 @@ I changed Prefix with cam.sh set, but the log still shows the old prefix:
 <details>
 <summary>The app freezes after a setting changes</summary>
 
-The callback probably calls `ax_parameter_get` or another `ax_parameter_*` function directly. Move that work into a function scheduled with `g_timeout_add`, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: wait longer before reading them.
+The callback probably calls `ax_parameter_get` or another `ax_parameter_*` function directly. Move that work into a function scheduled with `g_timeout_add`, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: use the value the callback gets, as this app does, and call `ax_parameter_get` only when the app starts.
 
 </details>
 

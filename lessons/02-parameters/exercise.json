@@ -27,9 +27,9 @@
     },
     {
       "file": "app/main.c",
-      "cut": "    const char* names[] = {\"Enabled\", \"Message\", \"IntervalSeconds\"};\n    for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {\n        if (!ax_parameter_register_callback(app.params, names[i], on_param_changed, &app, &error)) {\n            syslog(LOG_ERR, \"Could not watch %s: %s\", names[i], error->message);\n            return EXIT_FAILURE;\n        }\n    }\n",
-      "todo": "Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.",
-      "hint": "Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back."
+      "cut": "    const char* names[] = {\"Enabled\", \"Message\", \"IntervalSeconds\"};\n    for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {\n        if (!ax_parameter_register_callback(app.params, names[i], on_param_changed, &app, &error)) {\n            syslog(LOG_ERR, \"Could not watch %s: %s\", names[i], error->message);\n            return EXIT_FAILURE;\n        }\n        // The first value. From now on the camera sends every change.\n        g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(&app, names[i]));\n    }\n",
+      "todo": "Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes. Then keep the first value of each in app.settings, with get_param().",
+      "hint": "Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &app as the user data, so on_param_changed gets it back. on_param_changed() shows how to keep a value: g_hash_table_replace() with a copy of the name."
     },
     {
       "file": "app/main.c",

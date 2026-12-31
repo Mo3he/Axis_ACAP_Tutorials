@@ -309,7 +309,7 @@ The editor shows each change as you go, the old line in red and the new one in g
 Review it like a teacher marking homework:
 
 - Is `Prefix` in the manifest's `paramConfig`, with the default you asked for?
-- Is it in the list of settings the app registers a callback for? Without that, a change only shows up after a restart.
+- Is it in the list of settings the app reads and watches? Without that, the app never gets its value.
 - Is the old value freed with `g_free()` before the new one is stored?
 - Did it change anything you didn't ask for? `AGENTS.md` asks it to keep changes small, but it can still slip; the list of changed files shows it.
 

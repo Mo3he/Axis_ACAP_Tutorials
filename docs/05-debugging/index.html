@@ -227,6 +227,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 <li>A loop whose exit condition is never met</li>
 <li>A blocking call (a network read, a file on a missing share) without a timeout</li>
 <li>Calling <code>ax_parameter_*</code> from inside a parameter callback (the deadlock from <a href="../02-parameters/">lesson 2</a>)</li>
+<li>Reading a setting with <code>ax_parameter_get</code> on a timer. If the setting changes at that moment, the device waits for your app and your app waits for the device, for 20 seconds. Read settings once at the start and let the parameter callback update your own variable, as this app does with <code>bug</code>.</li>
 <li>Doing heavy work inside a main loop callback. Even if it finishes eventually, everything else waits.</li>
 </ul>
 <div class="callout tip"><strong>Tip</strong><p>A regular heartbeat line at <code>LOG_INFO</code>, like this app&#39;s, makes hangs obvious: when the heartbeats stop, the main loop is stuck.</p>

@@ -71,6 +71,9 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
+> [!NOTE]
+> The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the log doesn't show your `Heartbeat every 5 s` or `Switch is now ON`, restart the app: it reads all settings when it starts.
+
 ```text
 tut_events[3326053]: Switch is now OFF
 tut_events[3326053]: Heartbeat every 5 s
