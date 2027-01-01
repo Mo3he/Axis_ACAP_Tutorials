@@ -145,7 +145,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Web
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_webui&quot;</code></pre></div>
-</div></div><p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
+</div></div>
+<p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
 <figure><img src="images/app-card.webp?v=81ef92de8c" alt="Tutorial Web UI in the Apps list, running, with an Open button" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>A small page with the app&#39;s uptime, a click counter and its message.</p>
@@ -218,24 +219,30 @@ g_socket_service_start(service);</code></pre></div>
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui/exercise
 ./build.sh</code></pre></div>
-<!-- exercise-steps --><ol>
+<!-- exercise-steps -->
+<ol>
 <li><p><code>app/manifest.json</code>: In configuration, add a reverseProxy entry with apiPath <code>api</code>, target <code>http://localhost:2300</code> and access <code>admin</code>, so the camera forwards /local/tut_webui/api/... to the app.</p>
-<details><summary>Hint</summary><p>reverseProxy is a list inside configuration, next to settingPage. Each entry has apiPath, target and access.</p>
+<details><summary>Hint</summary>
+<p>reverseProxy is a list inside configuration, next to settingPage. Each entry has apiPath, target and access.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Listen on 127.0.0.1, port PORT: add that address to the service with g_socket_listener_add_address() (log the error and return EXIT_FAILURE if it fails), connect on_request to the service&#39;s incoming signal, and start the service.</p>
-<details><summary>Hint</summary><p>The address is 127.0.0.1, the loopback, so only the camera&#39;s own web server can reach the app. g_inet_socket_address_new() turns the address and PORT into a socket address; free both after adding it. The signal is called &quot;incoming&quot;.</p>
+<details><summary>Hint</summary>
+<p>The address is 127.0.0.1, the loopback, so only the camera&#39;s own web server can reach the app. g_inet_socket_address_new() turns the address and PORT into a socket address; free both after adding it. The signal is called &quot;incoming&quot;.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Answer POST .../click: add one to app-&gt;clicks and send the status, like GET .../status above.</p>
-<details><summary>Hint</summary><p>GET .../status above already shows how to check the method and the end of the path, and send_status() writes the answer.</p>
+<details><summary>Hint</summary>
+<p>GET .../status above already shows how to check the method and the end of the path, and send_status() writes the answer.</p>
 </details>
 </li>
 <li><p><code>app/html/index.html</code>: Fetch &quot;api/&quot; + path with options and the header X-Tut-Action (any value), throw an Error if the answer isn&#39;t ok (say its status), and return the answer&#39;s JSON.</p>
-<details><summary>Hint</summary><p>{ ...options, headers: { &quot;X-Tut-Action&quot;: &quot;1&quot; } } is a copy of options with the header added. fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.</p>
+<details><summary>Hint</summary>
+<p>{ ...options, headers: { &quot;X-Tut-Action&quot;: &quot;1&quot; } } is a copy of options with the header added. fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps -->
+<p>The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -255,14 +262,22 @@ g_socket_service_start(service);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The page says "The app did not answer: 503"</summary><p>The camera couldn&#39;t reach your app on port 2300. Check that the app is running, and look for <code>Could not listen on 127.0.0.1:2300</code> in its log: another app may already use that port. Pick a different port in both <code>main.c</code> and the manifest.</p>
-</details><details>
-<summary>The page shows, but the API returns 404</summary><p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404&nbsp;not&nbsp;found</code> for anything else.</p>
-</details><details>
-<summary>The API returns 403 and "missing X-Tut-Action header"</summary><p>A <code>POST</code> needs the header <code>X-Tut-Action</code>. In the page, send requests with <code>call()</code>, which adds it. With curl, add <code>-H&nbsp;&#39;X-Tut-Action:&nbsp;1&#39;</code>.</p>
-</details><details>
-<summary>There's no Open button</summary><p><code>settingPage</code> must name a file that exists in <code>app/html/</code>. Rebuild after adding it.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary>The page says "The app did not answer: 503"</summary>
+<p>The camera couldn&#39;t reach your app on port 2300. Check that the app is running, and look for <code>Could not listen on 127.0.0.1:2300</code> in its log: another app may already use that port. Pick a different port in both <code>main.c</code> and the manifest.</p>
+</details>
+<details>
+<summary>The page shows, but the API returns 404</summary>
+<p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404&nbsp;not&nbsp;found</code> for anything else.</p>
+</details>
+<details>
+<summary>The API returns 403 and "missing X-Tut-Action header"</summary>
+<p>A <code>POST</code> needs the header <code>X-Tut-Action</code>. In the page, send requests with <code>call()</code>, which adds it. With curl, add <code>-H&nbsp;&#39;X-Tut-Action:&nbsp;1&#39;</code>.</p>
+</details>
+<details>
+<summary>There's no Open button</summary>
+<p><code>settingPage</code> must name a file that exists in <code>app/html/</code>. Rebuild after adding it.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener"><code>web-server</code></a>: a web server behind the camera&#39;s reverse proxy.</li>

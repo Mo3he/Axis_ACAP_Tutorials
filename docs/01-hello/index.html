@@ -261,7 +261,8 @@ docker cp &quot;$(docker create --platform linux/amd64 tut-hello)&quot;:/opt/app
   --build-arg VENDOR=&quot;$VENDOR&quot; --build-arg VENDOR_ID=&quot;$VENDOR_ID&quot; .
 rm -rf build
 podman cp &quot;$(podman create --platform linux/amd64 tut-hello)&quot;:/opt/app ./build</code></pre></div>
-</div></div><ol>
+</div></div>
+<ol>
 <li><strong><code>build</code></strong> follows the <code>Dockerfile</code>: it starts the Axis SDK, copies <code>app/</code> in and runs <code>acap-build</code>. The result is a container <em>image</em> called <code>tut-hello</code>, with the finished app in its <code>/opt/app</code> folder.</li>
 <li><strong><code>rm</code>, <code>create</code> and <code>cp</code></strong> remove the old <code>build</code> folder (otherwise <code>cp</code> would put the new one <em>inside</em> it), make a container from the image, and copy <code>/opt/app</code> out to <code>./build</code> on your computer. The <code>.eap</code> is in there, next to the compiled program and some build files.</li>
 </ol>
@@ -297,7 +298,8 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <figure><img src="images/app-menu.webp?v=e8f074e69e" alt="The app menu with Open-source license, App log and Delete" loading="lazy"></figure>
 </li>
 </ol>
-</div></div><h3 id="what-cam-sh-runs"><a class="anchor" href="#what-cam-sh-runs" aria-hidden="true">#</a>What cam.sh runs</h3>
+</div></div>
+<h3 id="what-cam-sh-runs"><a class="anchor" href="#what-cam-sh-runs" aria-hidden="true">#</a>What cam.sh runs</h3>
 <p><code>cam.sh</code> prints each request before running it, so you can watch it work:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ cam.sh start tut_hello
 $ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/applications/control.cgi?action=start&amp;package=tut_hello&#39;
@@ -423,25 +425,38 @@ LDLIBS += $(shell pkg-config --libs $(PKGS))</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>'vendorId' is a required property</code> (or another manifest error) during the build</summary><p><code>acap-build</code> checks the manifest against the ACAP schema before compiling. The message names the field that&#39;s missing or wrong. Compare with the manifest above.</p>
-</details><details>
-<summary>Build fails with <code>tar: ... Error is not recoverable</code></summary><p>The <code>friendlyName</code> contains a character that can&#39;t be in a file name, most often a colon (<code>:</code>). Use letters, digits, spaces, <code>-</code> and <code>_</code> only.</p>
-</details><details>
-<summary>Install fails with <code>Error: 27</code></summary><p>An app with the same <code>appName</code> is already installed, but with different vendor details: for example after you set or change <code>VENDOR_ID</code>, or when the signed package from the releases page is installed. The camera won&#39;t replace an app with one from another vendor. Remove the old one first, then install again:</p>
+<summary><code>'vendorId' is a required property</code> (or another manifest error) during the build</summary>
+<p><code>acap-build</code> checks the manifest against the ACAP schema before compiling. The message names the field that&#39;s missing or wrong. Compare with the manifest above.</p>
+</details>
+<details>
+<summary>Build fails with <code>tar: ... Error is not recoverable</code></summary>
+<p>The <code>friendlyName</code> contains a character that can&#39;t be in a file name, most often a colon (<code>:</code>). Use letters, digits, spaces, <code>-</code> and <code>_</code> only.</p>
+</details>
+<details>
+<summary>Install fails with <code>Error: 27</code></summary>
+<p>An app with the same <code>appName</code> is already installed, but with different vendor details: for example after you set or change <code>VENDOR_ID</code>, or when the signed package from the releases page is installed. The camera won&#39;t replace an app with one from another vendor. Remove the old one first, then install again:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh remove tut_hello
 cam.sh install build/Tutorial_Hello_1_0_1_aarch64.eap</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=remove&amp;package=tut_hello&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Hello_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
-</div></div></details><details>
-<summary>Install fails with <code>Error: 53</code> (AXIS OS 13)</summary><p>The app&#39;s <code>vendorId</code> doesn&#39;t match the Developer Mode app. If Developer Mode isn&#39;t installed at all, the error is <code>Error:&nbsp;2</code>, as below. Open <code>https://&lt;camera address&gt;/local/developer_mode/index.html</code>, put the vendor ID it shows in <code>camera.env</code> as <code>export&nbsp;VENDOR_ID=...</code>, run <code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code> and build again.</p>
-</details><details>
-<summary>Install fails with <code>Error: 2</code> or <code>Error: 5</code></summary><p><code>Error:&nbsp;2</code> means the package isn&#39;t signed and the camera doesn&#39;t accept unsigned apps. On AXIS OS 11 and 12, turn on <strong>Apps -&gt; Allow unsigned apps</strong>; on AXIS OS 13, install Developer Mode (see <a href="../00-setup/">lesson 0</a>).</p>
+</div></div>
+</details>
+<details>
+<summary>Install fails with <code>Error: 53</code> (AXIS OS 13)</summary>
+<p>The app&#39;s <code>vendorId</code> doesn&#39;t match the Developer Mode app. If Developer Mode isn&#39;t installed at all, the error is <code>Error:&nbsp;2</code>, as below. Open <code>https://&lt;camera address&gt;/local/developer_mode/index.html</code>, put the vendor ID it shows in <code>camera.env</code> as <code>export&nbsp;VENDOR_ID=...</code>, run <code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code> and build again.</p>
+</details>
+<details>
+<summary>Install fails with <code>Error: 2</code> or <code>Error: 5</code></summary>
+<p><code>Error:&nbsp;2</code> means the package isn&#39;t signed and the camera doesn&#39;t accept unsigned apps. On AXIS OS 11 and 12, turn on <strong>Apps -&gt; Allow unsigned apps</strong>; on AXIS OS 13, install Developer Mode (see <a href="../00-setup/">lesson 0</a>).</p>
 <p><code>Error:&nbsp;5</code> means the package doesn&#39;t fit the camera: the architecture is wrong (an <code>aarch64</code> package can&#39;t be installed on an <code>armv7hf</code> camera), or the AXIS OS version is outside <code>compatibleOsVersions</code>. <code>cam.sh&nbsp;info</code> shows both. The lessons are written for AXIS OS 11.11 up to 13.</p>
-</details><details>
-<summary><code>cam.sh logs</code> prints nothing</summary><p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with <code>cam.sh&nbsp;logs&nbsp;tut_hello</code> or the <code>systemlog.cgi</code> request from <em>Install and run it</em>.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+</details>
+<details>
+<summary><code>cam.sh logs</code> prints nothing</summary>
+<p>The app hasn&#39;t run yet, or its lines have scrolled out of the log. Start it again and read the log right after, with <code>cam.sh&nbsp;logs&nbsp;tut_hello</code> or the <code>systemlog.cgi</code> request from <em>Install and run it</em>.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/hello-world" target="_blank" rel="noopener"><code>hello-world</code></a>: the smallest app, logging a line.</li>

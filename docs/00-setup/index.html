@@ -183,10 +183,12 @@ sudo usermod -aG docker &quot;$USER&quot;</code></pre></div>
 </li>
 </ul>
 <p>For other distributions, see the <a href="https://docs.docker.com/engine/install/" target="_blank" rel="noopener">Docker</a> or <a href="https://podman.io/docs/installation" target="_blank" rel="noopener">Podman</a> install guides.</p>
-</div></div><p>Check that the runtime works:</p>
+</div></div>
+<p>Check that the runtime works:</p>
 <div class="tabs" data-group="runtime"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="docker" aria-selected="true">Docker</button><button type="button" role="tab" data-tab="podman" aria-selected="false">Podman</button></div><div class="tab-panel" role="tabpanel" data-tab="docker"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm hello-world</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="podman" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>podman run --rm docker.io/library/hello-world</code></pre></div>
-</div></div><p>You should see a &quot;Hello from Docker!&quot; message (Podman prints the same text).</p>
+</div></div>
+<p>You should see a &quot;Hello from Docker!&quot; message (Podman prints the same text).</p>
 <h2 id="2-get-the-tutorial-code"><a class="anchor" href="#2-get-the-tutorial-code" aria-hidden="true">#</a>2. Get the tutorial code</h2>
 <p>The lessons use a folder called <code>acap</code> in your home folder for all the tutorial code:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap
@@ -221,7 +223,8 @@ END</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,\
 Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&quot;</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&#39;
+</div></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$ curl -sS --fail --anyauth -u &#39;root:****&#39; &#39;http://192.168.0.90/axis-cgi/param.cgi?action=list&amp;group=Brand.ProdFullName,Properties.Firmware.Version,Properties.System.Soc,Properties.System.Architecture,Properties.EmbeddedDevelopment.EmbeddedDevelopment&#39;
 Brand.ProdFullName=AXIS P3288-LV Dome Camera
 Properties.Firmware.Version=12.11.77
 Properties.System.Soc=Axis Artpec-9
@@ -250,7 +253,8 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh allow-unsigned</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/config.cgi?action=set&amp;name=AllowUnsigned&amp;value=true&quot;</code></pre></div>
-</div></div><h3 id="axis-os-13-and-newer-turn-on-developer-mode"><a class="anchor" href="#axis-os-13-and-newer-turn-on-developer-mode" aria-hidden="true">#</a>AXIS OS 13 and newer: turn on Developer Mode</h3>
+</div></div>
+<h3 id="axis-os-13-and-newer-turn-on-developer-mode"><a class="anchor" href="#axis-os-13-and-newer-turn-on-developer-mode" aria-hidden="true">#</a>AXIS OS 13 and newer: turn on Developer Mode</h3>
 <p>From AXIS OS 13, every app must be signed, and <strong>unsigned apps can only be installed when Developer Mode is on</strong>. Developer Mode is a small, free app from Axis made for your camera only. It also gives each of your apps an SSH login, which <a href="../05-debugging/">lesson 5</a> uses for debugging.</p>
 <ol>
 <li><p><strong>Collect two values from the camera:</strong> its <strong>serial number</strong> and its <strong>Owner Authentication Key (OAK)</strong>. The quickest way is the camera tool from step 3:</p>
@@ -302,21 +306,36 @@ Running ./build.sh in lessons/01-hello prints this error. What does it mean, and
 </ul>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary><p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl&nbsp;--shutdown</code> in PowerShell).</p>
-</details><details>
-<summary><code>/usr/bin/env: 'sh\r': No such file or directory</code></summary><p>The code was cloned with Windows line endings, which happens when you clone it with Git for Windows instead of inside Ubuntu. Delete the folder and clone it again from the Ubuntu window, as in step 2.</p>
-</details><details>
-<summary><code>Cannot connect to Podman</code> on macOS</summary><p>The Podman virtual machine is not running. Start it with <code>podman&nbsp;machine&nbsp;start</code>.</p>
-</details><details>
-<summary>Podman asks which registry to use for an image</summary><p>Always use full image names, such as <code>docker.io/library/hello-world</code>. The tutorial Dockerfiles already do.</p>
-</details><details>
-<summary><code>Clock skew detected</code> or <code>modification time ... in the future</code> during a build</summary><p>The clock of the Podman or Docker virtual machine has drifted, usually after your computer slept. The build still works. To fix the clock, restart the virtual machine: <code>podman machine stop &amp;&amp; podman machine start</code>, or restart Docker Desktop.</p>
-</details><details>
-<summary><code>cam.sh info</code> prints <code>curl: (22) ... 401</code></summary><p>Wrong user name or password, or the account is not an administrator. Check <code>CAM_USER</code> and <code>CAM_PASS</code>. If the password contains special characters, keep it in single quotes.</p>
-</details><details>
-<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary><p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>https://&lt;camera&nbsp;address&gt;</code> in a browser. If HTTPS works but <code>cam.sh</code> doesn&#39;t, the camera probably only allows HTTPS: see the next entry.</p>
-</details><details>
-<summary>The camera only allows HTTPS</summary><p>This is the default on AXIS OS 13. Remove the <code>#</code> from the <code>CAM_SCHEME=https</code> and <code>CAM_INSECURE=1</code> lines in <code>camera.env</code> (step 3), and load it again. <code>CAM_INSECURE=1</code> accepts the camera&#39;s default self-signed certificate; only use it on a network you trust.</p>
+<summary><code>permission denied while trying to connect to the Docker daemon socket</code></summary>
+<p>Your user is not in the <code>docker</code> group yet. Run <code>sudo usermod -aG docker &quot;$USER&quot;</code>, then log out and back in (on WSL: close every Ubuntu window and run <code>wsl&nbsp;--shutdown</code> in PowerShell).</p>
+</details>
+<details>
+<summary><code>/usr/bin/env: 'sh\r': No such file or directory</code></summary>
+<p>The code was cloned with Windows line endings, which happens when you clone it with Git for Windows instead of inside Ubuntu. Delete the folder and clone it again from the Ubuntu window, as in step 2.</p>
+</details>
+<details>
+<summary><code>Cannot connect to Podman</code> on macOS</summary>
+<p>The Podman virtual machine is not running. Start it with <code>podman&nbsp;machine&nbsp;start</code>.</p>
+</details>
+<details>
+<summary>Podman asks which registry to use for an image</summary>
+<p>Always use full image names, such as <code>docker.io/library/hello-world</code>. The tutorial Dockerfiles already do.</p>
+</details>
+<details>
+<summary><code>Clock skew detected</code> or <code>modification time ... in the future</code> during a build</summary>
+<p>The clock of the Podman or Docker virtual machine has drifted, usually after your computer slept. The build still works. To fix the clock, restart the virtual machine: <code>podman machine stop &amp;&amp; podman machine start</code>, or restart Docker Desktop.</p>
+</details>
+<details>
+<summary><code>cam.sh info</code> prints <code>curl: (22) ... 401</code></summary>
+<p>Wrong user name or password, or the account is not an administrator. Check <code>CAM_USER</code> and <code>CAM_PASS</code>. If the password contains special characters, keep it in single quotes.</p>
+</details>
+<details>
+<summary><code>cam.sh info</code> hangs or prints <code>Could not connect</code></summary>
+<p>Your computer can&#39;t reach the camera. Check the IP address, and that you can open <code>https://&lt;camera&nbsp;address&gt;</code> in a browser. If HTTPS works but <code>cam.sh</code> doesn&#39;t, the camera probably only allows HTTPS: see the next entry.</p>
+</details>
+<details>
+<summary>The camera only allows HTTPS</summary>
+<p>This is the default on AXIS OS 13. Remove the <code>#</code> from the <code>CAM_SCHEME=https</code> and <code>CAM_INSECURE=1</code> lines in <code>camera.env</code> (step 3), and load it again. <code>CAM_INSECURE=1</code> accepts the camera&#39;s default self-signed certificate; only use it on a network you trust.</p>
 </details>
 
       <nav class="pager" aria-label="Lesson navigation">

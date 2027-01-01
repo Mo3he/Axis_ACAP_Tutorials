@@ -149,7 +149,8 @@ code .</code></pre></div>
 <p>It also adds Microsoft&#39;s package repository, so VS Code updates with the rest of your system. Other distributions: see <a href="https://code.visualstudio.com/docs/setup/linux" target="_blank" rel="noopener">VS Code on Linux</a>. Then open the tutorials:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials
 code .</code></pre></div>
-</div></div><p>When VS Code asks <strong>Do you trust the authors of the files in this folder?</strong>, choose <strong>Yes, I trust the authors</strong>. In Restricted Mode, the tasks and Copilot&#39;s tools don&#39;t run.</p>
+</div></div>
+<p>When VS Code asks <strong>Do you trust the authors of the files in this folder?</strong>, choose <strong>Yes, I trust the authors</strong>. In Restricted Mode, the tasks and Copilot&#39;s tools don&#39;t run.</p>
 <p>VS Code then suggests the <strong>C/C++</strong> extension from Microsoft, because the repository recommends it. Click <strong>Install</strong>. It gives you code completion, error squiggles and go-to-definition for C.</p>
 <h2 id="2-turn-on-github-copilot"><a class="anchor" href="#2-turn-on-github-copilot" aria-hidden="true">#</a>2. Turn on GitHub Copilot</h2>
 <ol>
@@ -221,7 +222,8 @@ podman run --rm --platform linux/amd64 docker.io/axisecp/acap-native-sdk:12.10.0
     -C /opt/axis/acapsdk/sysroots/aarch64/usr include lib/glib-2.0/include -C /tmp gcc-include&#39; |
   tar -C .sdk/aarch64 -xf -
 chmod -R u+w .sdk</code></pre></div>
-</div></div><p>Three small files in the repository tell the tools about <code>.sdk/</code>:</p>
+</div></div>
+<p>Three small files in the repository tell the tools about <code>.sdk/</code>:</p>
 <table>
 <thead>
 <tr>
@@ -307,7 +309,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
-</div></div><p>If your <code>camera.env</code> is somewhere else, change its path in each task in <code>.vscode/tasks.json</code>.</p>
+</div></div>
+<p>If your <code>camera.env</code> is somewhere else, change its path in each task in <code>.vscode/tasks.json</code>.</p>
 <h2 id="5-tell-the-assistant-about-the-project-agents-md"><a class="anchor" href="#5-tell-the-assistant-about-the-project-agents-md" aria-hidden="true">#</a>5. Tell the assistant about the project: <code>AGENTS.md</code></h2>
 <p>An assistant starts every chat knowing nothing about your project. <code>AGENTS.md</code>, in the top folder of each tutorial repository, is a short note written <em>for</em> the assistant. Copilot adds it to every chat in this folder automatically, and other assistants read it too. Open it and read it; it&#39;s short. It says, among other things:</p>
 <ul>
@@ -357,7 +360,8 @@ cam.sh logs tut_params</code></pre></div>
   --data-urlencode &#39;root.tut_params.Prefix=[AI]&#39;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3683567]: root.Tut_params.Prefix changed to &#39;[AI]&#39;
+</div></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3683567]: root.Tut_params.Prefix changed to &#39;[AI]&#39;
 tut_params[3683567]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39; Prefix=&#39;[AI]&#39;
 tut_params[3683567]: [AI] Hello from parameters
 tut_params[3683567]: [AI] Hello from parameters</code></pre></div>
@@ -418,20 +422,34 @@ What&#39;s wrong?
 <p>Try the exercise yourself first, then with the assistant, and compare the two.</p>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>Red squiggles under <code>#include</code> lines and ACAP functions</summary><p>The editor can&#39;t find the SDK headers. Run <code>tools/sdk-headers.sh</code> in the repository&#39;s top folder (or the task <strong>ACAP: copy the SDK headers for code completion</strong>), then run <strong>C/C++: Reset IntelliSense Database</strong> from the Command Palette (<strong>Ctrl+Shift+P</strong>, macOS: <strong>Cmd+Shift+P</strong>). Also check that you opened the repository&#39;s top folder, <code>Axis_ACAP_Tutorials</code>, not a lesson folder: the settings in <code>.vscode/</code> only apply then.</p>
-</details><details>
-<summary>A task says "Open a file inside a lesson folder first"</summary><p>The tasks work out which lesson you mean from the file that&#39;s open in the editor. Click a file of the lesson, such as its <code>main.c</code> or <code>README.md</code>, and run the task again.</p>
-</details><details>
-<summary>A task says <code>camera.env: No such file or directory</code></summary><p>The tasks load <code>~/acap/Axis_ACAP_Tutorials/camera.env</code>. Create it as shown in <a href="../00-setup/#3-tell-the-tools-where-your-camera-is">lesson 0</a>, or change the path in <code>.vscode/tasks.json</code> if you keep it elsewhere. On Windows, check that the window shows <strong>WSL: Ubuntu</strong> in the bottom-left corner.</p>
-</details><details>
-<summary>Windows: tasks fail with <code>./build.sh</code> or <code>sh</code> not found</summary><p>The folder is open on the Windows side, not in WSL. Close the window, open <strong>Ubuntu</strong>, and run <code>code&nbsp;.</code> in <code>~/acap/Axis_ACAP_Tutorials</code>.</p>
-</details><details>
-<summary>The chat says to sign in, or Copilot does nothing</summary><p>Check the Copilot icon in the status bar. If the folder is in Restricted Mode (a banner at the top says so), choose <strong>Trust</strong> first. If your Free allowance is used up, the status bar menu says so; it renews every month.</p>
-</details><details>
-<summary>The assistant opened <code>camera.env</code> or showed my password</summary><p>Change the camera password now: <strong>System -&gt; Accounts</strong> on the camera. Then add a stronger line to <code>AGENTS.md</code>, keep <strong>Manual permissions</strong> on, and click <strong>Skip</strong> on any request to read that file. Copilot can also be told to exclude files; see <a href="https://docs.github.com/en/copilot/how-tos/configure-content-exclusion/exclude-content-from-copilot" target="_blank" rel="noopener">content exclusion</a>.</p>
-</details><details>
-<summary>The new setting doesn't appear on the camera</summary><p>Settings are read from the manifest when the app is installed. Check that the build really made a new package and that it installed without an error. If the install says error 27, the package has another vendorId than the installed app: build it with the task, which loads <code>camera.env</code>, not with the assistant&#39;s <code>./build.sh</code>.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<summary>Red squiggles under <code>#include</code> lines and ACAP functions</summary>
+<p>The editor can&#39;t find the SDK headers. Run <code>tools/sdk-headers.sh</code> in the repository&#39;s top folder (or the task <strong>ACAP: copy the SDK headers for code completion</strong>), then run <strong>C/C++: Reset IntelliSense Database</strong> from the Command Palette (<strong>Ctrl+Shift+P</strong>, macOS: <strong>Cmd+Shift+P</strong>). Also check that you opened the repository&#39;s top folder, <code>Axis_ACAP_Tutorials</code>, not a lesson folder: the settings in <code>.vscode/</code> only apply then.</p>
+</details>
+<details>
+<summary>A task says "Open a file inside a lesson folder first"</summary>
+<p>The tasks work out which lesson you mean from the file that&#39;s open in the editor. Click a file of the lesson, such as its <code>main.c</code> or <code>README.md</code>, and run the task again.</p>
+</details>
+<details>
+<summary>A task says <code>camera.env: No such file or directory</code></summary>
+<p>The tasks load <code>~/acap/Axis_ACAP_Tutorials/camera.env</code>. Create it as shown in <a href="../00-setup/#3-tell-the-tools-where-your-camera-is">lesson 0</a>, or change the path in <code>.vscode/tasks.json</code> if you keep it elsewhere. On Windows, check that the window shows <strong>WSL: Ubuntu</strong> in the bottom-left corner.</p>
+</details>
+<details>
+<summary>Windows: tasks fail with <code>./build.sh</code> or <code>sh</code> not found</summary>
+<p>The folder is open on the Windows side, not in WSL. Close the window, open <strong>Ubuntu</strong>, and run <code>code&nbsp;.</code> in <code>~/acap/Axis_ACAP_Tutorials</code>.</p>
+</details>
+<details>
+<summary>The chat says to sign in, or Copilot does nothing</summary>
+<p>Check the Copilot icon in the status bar. If the folder is in Restricted Mode (a banner at the top says so), choose <strong>Trust</strong> first. If your Free allowance is used up, the status bar menu says so; it renews every month.</p>
+</details>
+<details>
+<summary>The assistant opened <code>camera.env</code> or showed my password</summary>
+<p>Change the camera password now: <strong>System -&gt; Accounts</strong> on the camera. Then add a stronger line to <code>AGENTS.md</code>, keep <strong>Manual permissions</strong> on, and click <strong>Skip</strong> on any request to read that file. Copilot can also be told to exclude files; see <a href="https://docs.github.com/en/copilot/how-tos/configure-content-exclusion/exclude-content-from-copilot" target="_blank" rel="noopener">content exclusion</a>.</p>
+</details>
+<details>
+<summary>The new setting doesn't appear on the camera</summary>
+<p>Settings are read from the manifest when the app is installed. Check that the build really made a new package and that it installed without an error. If the install says error 27, the package has another vendorId than the installed app: build it with the task, which loads <code>camera.env</code>, not with the assistant&#39;s <code>./build.sh</code>.</p>
+</details>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>That&#39;s the foundations: you can build, configure, connect and debug an ACAP, with or without an AI assistant. <strong>Pick a track</strong> and build something real: <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/">OpenCV</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">overlays</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>, <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/">inputs and outputs</a> or <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/">industrial</a>. Each track repository has its own <code>AGENTS.md</code> and <code>tools/sdk-headers.sh</code>: open it with <code>code&nbsp;.</code> and run the script once.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
